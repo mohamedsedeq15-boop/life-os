@@ -370,7 +370,7 @@ fieldset.rng{border:1px solid var(--line);border-radius:10px;padding:6px 10px 10
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '1128-2210';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '1128-2251';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -681,11 +681,21 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   function dayWindow(state, day) {
     const s = state.settings; return { start: toMin(s.dayStart), end: Math.max(toMin(s.sleepTime), toMin(s.dayStart) + 60) };
   }
+  /** 28 Nov: «طالما الأوراد فوق ما تحطهاش تحت مع المواعيد». A worship goal that repeats a wird (القيام، الأذكار، السنن…)
+   *  is ticked in the awrad card, so it never takes a slot in the day plan. The sport goal stays: it gives the wird its time. */
+  const wNorm = x => String(x || '').replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  const wWords = x => wNorm(x).split(/[^\u0621-\u064A]+/).map(w => w.replace(/^و?(ال)?/, '')).filter(w => w.length >= 3 && !['علي', 'نبي', 'صلي', 'الله', 'عليه', 'وسلم', 'سلم', 'نصف', 'ساعه'].includes(w));
+  function isWirdTask(state, t) {
+    if (!t || t.area !== 'worship' || !String(t.id).startsWith('goal:') || t.id === 'goal:g-sport' || t.id === 'goal:g-q-asr' || /قرآن|قران/.test(wNorm(t.title))) return false;
+    const mine = new Set(wWords(t.title));
+    return (state.awrad || []).some(w => wWords(w.title).some(x => mine.has(x)));
+  }
   function taskInstances(state, day, today) {
     today = today || day;
     const wd = weekday(day), out = [];
     for (const t of state.tasks) {
       if (t.status !== 'active' && t.status !== 'todo') continue;
+      if (isWirdTask(state, t)) continue;
       if (t.recurrence) { if (t.recurrence.days.includes(wd)) out.push(inst(t, day)); continue; }
       if (t.perWeek) { // N sessions a week, on whichever days have room
         const ws = weekStart(day); let count = 0;
@@ -2190,7 +2200,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   }
 
   const API = { AREAS, CATS, AREA_TO_CAT, DAY_NAMES, SLOT, hm, toMin, dateStr, parseDate, addDays, weekday, localStamp, relMin, daysBetween, weekStart, range, uid, clone, ar, fmtDur, hash,
-    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranUndo, quranUndoEntry, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
+    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranUndo, quranUndoEntry, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
     eventsOn, eventView, planDay, savePlan, currentPlan, replanDay, diffPlans, capacity, taskInstances, logActivity, addIncident, addEnergy, instanceDone,
     periodRange, analyze, reportText, weekStats, weekReview, suggest, REVIEW_AREAS, assistant, assistantContext, pearson };
   g.LifeOS = API;
@@ -3433,7 +3443,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const comp = completion(plan);
     const log = (S.awradLog || {})[d] || {};
     const isQ = b => (S.qplan && S.qplan.prog && (b.type === 'quran' || b.taskId === 'goal:g-q-asr')) || b.taskId === 'goal:g-sport'; // shown inside the Quran element / the awrad instead
-    const items = plan.blocks.filter(b => b.type !== 'prayer' && b.type !== 'routine' && !isQ(b));
+    const isW = b => b.taskId && E.isWirdTask(S, S.tasks.find(t => t.id === b.taskId)); // ticked in the awrad card above, not here
+    const items = plan.blocks.filter(b => b.type !== 'prayer' && b.type !== 'routine' && !isQ(b) && !isW(b));
     const energy = (S.energy.filter(e => e.date === d).slice(-1)[0] || {}).level;
     return `${!SNAP && !Object.keys(S.events || {}).length ? `<div class="card" style="margin-bottom:14px;border-color:var(--accent)"><h2>أهلًا، خطوة واحدة</h2><div class="small">النسخة المنشورة لا تحمل بياناتك الشخصية. اختر ملف النسخة الاحتياطية (من فولدر Life OS في الدرايف) مرة واحدة، وبعدها كل شيء يبقى على هذا الجهاز.</div><label class="btn primary" style="margin-top:8px">استعادة نسختي<input type="file" accept=".json,application/json" data-a="restore" hidden></label></div>` : ''}
     ${GCID() && calAgeMin() > 12 * 60 ? `<div class="card noprint" style="margin-bottom:12px;padding:10px 14px"><div class="row"><span class="small" style="flex:1">${S.sync.lastSync.calendar ? 'التقويم ماتزامنش من ' + fmtTs(S.sync.lastSync.calendar) + '، فممكن يكون فيه حاجات اتمسحت أو اتغيرت هناك.' : 'التقويم لسه ماتزامنش مع جوجل.'}</span><button class="btn sm primary" data-a="gsync">زامن التقويم</button></div></div>` : ''}
@@ -3442,6 +3453,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <div class="card"><h2>الآن</h2>${cur ? `<div style="font-weight:600">${esc(cur.title)}</div><div class="muted small"><bdi dir="ltr">${cur.start}–${cur.end}</bdi></div>` : '<div class="muted">وقت متاح</div>'}<div class="muted small" style="margin-top:4px">غير محجوز حتى النوم: ${D(freeAfterNow(plan))}</div></div>
       <div class="card"><h2>إنجاز اليوم</h2><div class="row"><div class="ring" style="--p:${comp.pct}"><span>${E.ar(comp.pct)}٪</span></div><div class="small muted">${D(comp.done)} من ${D(comp.total)}<br>اضغط «تم» أو التقييم في الجدول، ولا شيء غيره.</div></div></div>
     </div>
+      <div class="card" data-s="worship" style="margin-top:14px"><h2>الأوراد والعادات</h2><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${log[w.id] ? '✓ ' : ''}${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>
     <div class="card" style="margin-top:14px"><h2>مواعيد اليوم<span class="sp"></span><button class="btn sm ghost" data-a="log">تسجيل نشاط</button><button class="btn sm" data-a="incident">طارئ أو تأخير</button><button class="btn sm primary" data-a="replan">إعادة تخطيط اليوم</button></h2>
       <div class="tl">${[...items.map(b => [b.startMin, todayRow(b, d, n)]), ...E.extraDone(S, d).map(l => [E.toMin(l.start || '00:00'), extraRow(l)])].sort((x, y) => x[0] - y[0]).map(x => x[1]).join('')}</div>
       ${removedLine(d)}
@@ -3502,11 +3514,6 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     if (es.cancel) return es.cancel === 'lazy' ? `<button class="tag bad linkish" ${undo}>اتلغى بدون عذر</button>` : `<button class="tag linkish" ${undo}>اتلغى بعذر</button>`;
     if (es.asking) return `<span class="act row"><span class="small muted">اتلغى:</span><button class="btn sm" data-a="ev-st" data-k="${K}" data-v="excused">بعذر</button><button class="btn sm ghost danger" data-a="ev-st" data-k="${K}" data-v="lazy">بدون عذر</button><button class="btn sm ghost" ${undo}>↩</button></span>`;
     return `<span class="act row">${doneBtn}<button class="btn sm ghost" data-a="ev-st" data-k="${K}" data-v="ask">اتلغى</button></span>`;
-  }
-  /** Daily ticks for the awrad. Lives in the worship page, not in Today: they repeat every day (28 Nov: «الحاجات دي متتحطش في جدول اليوم»). */
-  function wirdsTickCard() {
-    const d = today(), plan = ensureTodayPlan(), log = (S.awradLog || {})[d] || {};
-    return `<div class="card" data-s="worship"><h2>أوراد النهارده</h2><div class="small muted" style="margin-bottom:6px">بتتكرر كل يوم، فمش في جدول اليوم. علّم هنا على اللي عملته.</div><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${log[w.id] ? '✓ ' : ''}${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>`;
   }
   /** Each wird has its own time, taken from today's plan (23 Nov: «الأوراد ما تبقاش مفتوحة، ليها ساعة محددة»). */
   function wirdWhen(w, plan) {
@@ -3618,7 +3625,7 @@ ${onceCard}
     const gs = (S.bigGoals || []).filter(g => g.file === f.id);
     const goalsCard = `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}</span></li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
     let extra = '';
-    if (f.id === 'worship') extra = wirdsTickCard() + `<div class="card"><h2>الأوراد والعادات</h2><div class="small muted" style="margin-bottom:6px">غيّر الاسم أو الوقت أو الأيام من هنا. الوقت ممكن يبقى ساعة (07:30) أو كلام (بعد العصر). لو سبته فاضي بيتحسب لوحده من جدولك.</div><ul class="list">${(S.awrad || []).map((w, i) => `<li style="flex-wrap:wrap;gap:6px"><input type="text" value="${esc(w.title)}" data-a="wird-edit" data-f="title" data-i="${i}" style="flex:2;min-width:140px"><input type="text" value="${esc(w.time || '')}" placeholder="${esc(wirdWhen(w, ensureTodayPlan()).txt) || 'الوقت'}" data-a="wird-edit" data-f="time" data-i="${i}" style="flex:1;min-width:110px"><span class="days">${[0, 1, 2, 3, 4, 5, 6].map(k => `<label title="${E.DAY_NAMES[k]}"><input type="checkbox" data-a="wird-day" data-i="${i}" data-k="${k}" ${!w.days || w.days.includes(k) ? 'checked' : ''}>${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'][k]}</label>`).join('')}</span>${streak(w.id) !== '٠' ? `<span class="small muted">${streak(w.id)} يوم ورا بعض</span>` : ''}<button class="btn sm ghost danger" data-a="wird-del" data-i="${i}" aria-label="حذف">✕</button></li>`).join('')}</ul><form class="row" data-form="wird-add" style="margin-top:6px;flex-wrap:wrap"><input type="text" name="title" placeholder="ورد أو عادة جديدة" required style="flex:2"><input type="text" name="time" placeholder="الوقت (اختياري)" style="flex:1"><button class="btn sm">إضافة</button></form></div>` + V.quran() + (window.QuranMapUI ? window.QuranMapUI.html(S) : '');
+    if (f.id === 'worship') extra = `<div class="card"><h2>الأوراد والعادات</h2><div class="small muted" style="margin-bottom:6px">غيّر الاسم أو الوقت أو الأيام من هنا. الوقت ممكن يبقى ساعة (07:30) أو كلام (بعد العصر). لو سبته فاضي بيتحسب لوحده من جدولك.</div><ul class="list">${(S.awrad || []).map((w, i) => `<li style="flex-wrap:wrap;gap:6px"><input type="text" value="${esc(w.title)}" data-a="wird-edit" data-f="title" data-i="${i}" style="flex:2;min-width:140px"><input type="text" value="${esc(w.time || '')}" placeholder="${esc(wirdWhen(w, ensureTodayPlan()).txt) || 'الوقت'}" data-a="wird-edit" data-f="time" data-i="${i}" style="flex:1;min-width:110px"><span class="days">${[0, 1, 2, 3, 4, 5, 6].map(k => `<label title="${E.DAY_NAMES[k]}"><input type="checkbox" data-a="wird-day" data-i="${i}" data-k="${k}" ${!w.days || w.days.includes(k) ? 'checked' : ''}>${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'][k]}</label>`).join('')}</span>${streak(w.id) !== '٠' ? `<span class="small muted">${streak(w.id)} يوم ورا بعض</span>` : ''}<button class="btn sm ghost danger" data-a="wird-del" data-i="${i}" aria-label="حذف">✕</button></li>`).join('')}</ul><form class="row" data-form="wird-add" style="margin-top:6px;flex-wrap:wrap"><input type="text" name="title" placeholder="ورد أو عادة جديدة" required style="flex:2"><input type="text" name="time" placeholder="الوقت (اختياري)" style="flex:1"><button class="btn sm">إضافة</button></form></div>` + V.quran() + (window.QuranMapUI ? window.QuranMapUI.html(S) : '');
     if (f.id === 'knowledge') extra = V.knowledge();
     if (f.id === 'projects') return `<div class="row noprint" style="margin-bottom:10px"><a class="btn" href="#files">→ كل الملفات</a></div>${projectsFile()}`;
     if (f.id === 'work' || f.id === 'charity') return bizPage(f.id);
