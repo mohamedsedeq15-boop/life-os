@@ -408,6 +408,11 @@ fieldset.rng{border:1px solid var(--line);border-radius:10px;padding:6px 10px 10
 .qm-open{font-size:16px;line-height:1.9;color:var(--ink);margin:6px 0 2px}
 .qm-oref{font-size:11.5px;color:var(--muted);margin-inline-start:6px}
 .qm-neigh{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.9}
+.qz-drop{position:relative;height:24px;margin-top:2px}
+.qz-drop:before{content:"↓";position:absolute;right:8px;top:0;font-size:17px;font-weight:700;color:var(--accent)}
+.qm-spine.qz .qm-node:after{content:"";position:absolute;right:-10px;top:14px;border-top:4px solid transparent;border-bottom:4px solid transparent;border-right:6px solid var(--line2)}
+a.qm-hz{text-decoration:none;color:inherit}
+a.qm-tag{text-decoration:none}
 </style>
 </head>
 <body>
@@ -2884,7 +2889,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const SECTIONS = [
     ['today', 'اليوم'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['goals2', 'الأهداف: الأرشيف والشهر'], ['files', 'الملفات'], ['file', 'الملف'], ['appts', 'المواعيد الثابتة'], ['report', 'التقرير'],
     ['home', 'لوحة التحكم'], ['day', 'التخطيط اليومي'], ['week', 'التخطيط الأسبوعي'], ['goals', 'الأهداف طويلة المدى'],
-    ['projects', 'المشروعات'], ['phd', 'المشروع العلمي والبحث العلمي'], ['quran', 'حفظ القرآن ومراجعته'], ['qmap', 'خريطة السور'], ['qmapall', 'خريطة القرآن'], ['qlearn', 'ربع ربع'], ['qdrill', 'اختبر نفسك'], ['books', 'الكتب والمتون والدروس'],
+    ['projects', 'المشروعات'], ['phd', 'المشروع العلمي والبحث العلمي'], ['quran', 'حفظ القرآن ومراجعته'], ['qmap', 'خريطة السور'], ['qmapall', 'خريطة القرآن'], ['qhizb', 'خريطة الحزب'], ['qlearn', 'ربع ربع'], ['qdrill', 'اختبر نفسك'], ['books', 'الكتب والمتون والدروس'],
     ['work', 'العمل والعملاء والدخل'], ['family', 'الأسرة والحياة الشخصية'], ['health', 'الصحة والنوم والطاقة'], ['time', 'إدارة الوقت وتحليله'],
     ['reports', 'التقارير'], ['settings', 'الإعدادات والتكاملات'], ['ideas', 'الأفكار'], ['cal', 'التقويم'],
   ];
@@ -3293,7 +3298,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       const opn = qmOpen(g.k), rs0 = qmRS(g.k);
       out += `<div class="qm-node"><div class="qm-dot">${E.ar(g.k)}</div><div class="qm-card">
         <div class="qm-open">«${opn}»<span class="qm-oref">${SN[rs0.s - 1].name} ${E.ar(rs0.a)}</span></div>
-        <div class="qm-head"><b>ربع ${E.ar(g.k)}</b><span class="qm-range">${E.ar(sid)}:${E.ar(g.from)}${g.to > g.from ? '–' + E.ar(g.to) : ''}</span><span class="sp"></span><span class="qm-tag">ج${E.ar(g.juz)} · ح${E.ar(g.hizb)}</span>${qmTag(g.k, inSec)}</div>
+        <div class="qm-head"><b>ربع ${E.ar(g.k)}</b><span class="qm-range">${E.ar(sid)}:${E.ar(g.from)}${g.to > g.from ? '–' + E.ar(g.to) : ''}</span><span class="sp"></span><a class="qm-tag" href="#qhizb?k=${g.hizb}">ج${E.ar(g.juz)} · ح${E.ar(g.hizb)}</a>${qmTag(g.k, inSec)}</div>
         <div class="qm-full">الربع كامل: ${qmTxt(g.k)}${qmShared(g.k) ? ' <span class="qm-share">مشترك</span>' : ''}</div>
         <div class="qm-neigh">${g.k > 1 ? `اللي قبله «${qmOpen(g.k - 1)}»` : ''}${g.k > 1 && g.k < 240 ? ' · ' : ''}${g.k < 240 ? `اللي بعده «${qmOpen(g.k + 1)}»` : ''}</div>
         ${bits.length ? `<div class="qm-note">${bits.join(' · ')}</div>` : ''}
@@ -3325,7 +3330,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         const c = `<a class="qm-cell s${inSec[k] || 'c'}${sh ? ' sh' : ''}${firstOfSurah ? ' first' : ''}" style="--sh:${(rs.s * 47) % 360}" href="#qlearn?s=${rs.s}&i=${k - qmFirstOf(rs.s)}" title="«${qmOpen(k)}» · ${qmTxt(k)}">${sh ? '<i class="qm-sh"></i>' : ''}<i class="qm-sc"></i>${E.ar(k)}</a>`; (x < 4 ? A : B).push(c); }
       const jS = (j - 1) * 8 + 1, jE = j * 8;
       rows.push(`<div class="qm-jrow2"><div class="jn">ج${E.ar(j)}</div><div style="flex:1">
-        <div class="qm-hzrow"><span class="qm-hz">حزب ${E.ar(2 * j - 1)}</span><span class="qm-hz">حزب ${E.ar(2 * j)}</span></div>
+        <div class="qm-hzrow"><a class="qm-hz" href="#qhizb?k=${2 * j - 1}">حزب ${E.ar(2 * j - 1)}</a><a class="qm-hz" href="#qhizb?k=${2 * j}">حزب ${E.ar(2 * j)}</a></div>
         <div class="qm-jcells"><div class="qm-grid">${A.join('')}</div><span class="qm-vline"></span><div class="qm-grid">${B.join('')}</div></div>
         <div class="qm-jrange">من ${jFrom(jS)} إلى ${jTo(jE)}</div></div></div>`);
       const items = [];
@@ -3334,9 +3339,33 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     }
     return `<div class="card" data-s="worship"><h2>خريطة القرآن<span class="sp"></span><span class="small muted">٣٠ جزء · ٦٠ حزب · ٢٤٠ ربع · ١١٤ سورة</span></h2>${qmTabs('all')}
       <div style="margin-top:10px">${rows.join('')}</div>
-      <div class="small muted" style="margin-top:6px">الرقم جوه المربع = ربع المصحف. الشريط الملوّن فوق الخانة = السورة، والإطار الأغمق = أول ربع في سورة، والنقطة = ربع مشترك بين سورتين. دوس على الخانة يفتح كارت الربع.</div>
+      <div class="small muted" style="margin-top:6px">الرقم جوه المربع = ربع المصحف. الشريط الملوّن فوق الخانة = السورة، والإطار الأغمق = أول ربع في سورة، والنقطة = ربع مشترك بين سورتين. دوس على الخانة يفتح كارت الربع، ودوس على اسم الحزب يفتحه بأرباعه الأربعة بأوائلها.</div>
       <div class="qm-nav"><a class="btn sm" href="#qdrill?t=juz&k=1">اختبر نفسك في الأجزاء</a><a class="btn sm ghost" href="#qdrill?t=hizb&k=1">في الأحزاب</a></div></div>
       <div class="card" data-s="worship"><h2>الأرباع بالنطاق الكامل</h2>${list.join('')}</div>`;
+  };
+
+  /** خريطة الحزب: رقمه فوق، وتحته أرباعه الأربعة بأوائل آياتها. */
+  V.qhizb = (q) => {
+    const SN = qmSN(), inSec = qmIn();
+    const h = Math.min(60, Math.max(1, +q.get('k') || 1)), k1 = 4 * h - 3, k2 = 4 * h;
+    const POSH = ['أول الحزب', 'ربع الحزب', 'نصف الحزب', 'ثلاثة أرباع الحزب'];
+    const from = qmRS(k1), to = qmRE(k2), nodes = [];
+    for (let k = k1; k <= k2; k++) {
+      const a = qmRS(k);
+      nodes.push(`<div class="qm-node"><div class="qm-dot">${E.ar(k)}</div><div class="qm-card">
+        <div class="qm-open">«${qmOpen(k)}»<span class="qm-oref">${SN[a.s - 1].name} ${E.ar(a.a)}</span></div>
+        <div class="qm-head"><b>ربع ${E.ar(k)}</b><span class="qm-tag">${POSH[k - k1]}</span><span class="sp"></span><a class="qm-tag" href="#qhizb?k=${qmHizb(k)}">ج${E.ar(qmJuz(k))} · ح${E.ar(qmHizb(k))}</a>${qmTag(k, inSec)}</div>
+        <div class="qm-full">الربع كامل: ${qmTxt(k)}${qmShared(k) ? ' <span class="qm-share">مشترك</span>' : ''}</div>
+        <div class="small muted" style="margin-top:4px">صفحة ${E.ar(a.p)}</div>
+      </div></div>`);
+    }
+    return `<div class="card" data-s="worship"><h2>الحزب ${E.ar(h)}<span class="sp"></span><span class="small muted">الجزء ${E.ar(qmJuz(k1))} · ${(h - 1) % 2 === 0 ? 'الحزب الأول فيه' : 'الحزب الثاني فيه'}</span></h2>
+      ${qmTabs('all')}
+      <div class="qm-open" style="margin-top:6px">«${qmOpen(k1)}»<span class="qm-oref">بداية الحزب: ${SN[from.s - 1].name} ${E.ar(from.a)}</span></div>
+      <div class="small muted">الحزب كاملًا: من ${SN[from.s - 1].name} ${E.ar(from.a)} إلى ${SN[to.s - 1].name} ${E.ar(to.a)} · أرباع ${E.ar(k1)}–${E.ar(k2)} · يبدأ من صفحة ${E.ar(from.p)}</div>
+      <div class="qz-drop"></div>
+      <div class="qm-spine qz">${nodes.join('')}</div>
+      <div class="qm-nav">${h > 1 ? `<a class="btn sm ghost" href="#qhizb?k=${h - 1}">→ الحزب ${E.ar(h - 1)}</a>` : ''}${h < 60 ? `<a class="btn sm ghost" href="#qhizb?k=${h + 1}">الحزب ${E.ar(h + 1)} ←</a>` : ''}<a class="btn sm" href="#qdrill?t=hizb&k=${h}">اختبر الحزب</a><a class="btn sm ghost" href="#qmapall">خريطة القرآن</a></div></div>`;
   };
 
   /** ماشي بالسورة ربع ربع: التالي/السابق بيكملوا عبر حدود السور. */
@@ -3360,7 +3389,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     if (b.s !== sid) bits.push(`بدء الربع التالي: ${qmNext(k)}`);
     return `<div class="card" data-s="worship"><h2>${SN[sid - 1].name} ربع ربع<span class="sp"></span><span class="small muted">${E.ar(i + 1)} من ${E.ar(q2 - q1 + 1)}</span></h2>
       <div class="small muted">ده الترتيب اللي بتحفظ بيه: الربع زي ما هو في المصحف، مش مقصوص على السورة.</div>
-      <div class="qm-card" style="margin-top:8px"><div class="qm-open">«${qmOpen(k)}»<span class="qm-oref">${SN[a.s - 1].name} ${E.ar(a.a)}</span></div><div class="qm-head"><b>ربع ${E.ar(k)}</b><span class="qm-range">${E.ar(sid)}:${E.ar(from)}${to > from ? '–' + E.ar(to) : ''}</span><span class="sp"></span><span class="qm-tag">ج${E.ar(qmJuz(k))} · ح${E.ar(qmHizb(k))}</span></div>
+      <div class="qm-card" style="margin-top:8px"><div class="qm-open">«${qmOpen(k)}»<span class="qm-oref">${SN[a.s - 1].name} ${E.ar(a.a)}</span></div><div class="qm-head"><b>ربع ${E.ar(k)}</b><span class="qm-range">${E.ar(sid)}:${E.ar(from)}${to > from ? '–' + E.ar(to) : ''}</span><span class="sp"></span><a class="qm-tag" href="#qhizb?k=${qmHizb(k)}">ج${E.ar(qmJuz(k))} · ح${E.ar(qmHizb(k))}</a></div>
         <div class="qm-full">الربع كامل: ${qmTxt(k)}${qmShared(k) ? ' <span class="qm-share">مشترك</span>' : ''}</div>
         <div class="qm-neigh">${k > 1 ? `اللي قبله «${qmOpen(k - 1)}»` : ''}${k > 1 && k < 240 ? ' · ' : ''}${k < 240 ? `اللي بعده «${qmOpen(k + 1)}»` : ''}</div>
         ${bits.length ? `<div class="qm-note">${bits.join(' · ')}</div>` : ''}
@@ -4574,7 +4603,7 @@ ${onceCard}
   function render() {
     while (charts.length) charts.pop().destroy();
     const r = route(), q = new URLSearchParams(location.hash.split('?')[1] || ''), sec = SECTIONS.find(s => s[0] === r) || SECTIONS[0];
-    const navOn = MAIN.some(m => m[0] === sec[0]) ? sec[0] : sec[0] === 'goals2' || sec[0] === 'report' || sec[0] === 'file' || sec[0] === 'appts' || ['quran', 'qmap', 'qmapall', 'qlearn', 'qdrill', 'phd', 'books', 'work', 'projects', 'family', 'health', 'ideas'].includes(sec[0]) ? 'files' : sec[0] === 'day' ? 'today' : sec[0] === 'reports' || sec[0] === 'time' ? 'report' : 'today';
+    const navOn = MAIN.some(m => m[0] === sec[0]) ? sec[0] : sec[0] === 'goals2' || sec[0] === 'report' || sec[0] === 'file' || sec[0] === 'appts' || ['quran', 'qmap', 'qmapall', 'qhizb', 'qlearn', 'qdrill', 'phd', 'books', 'work', 'projects', 'family', 'health', 'ideas'].includes(sec[0]) ? 'files' : sec[0] === 'day' ? 'today' : sec[0] === 'reports' || sec[0] === 'time' ? 'report' : 'today';
     $('#nav').innerHTML = MAIN.map(([id, name]) => `<a href="#${id}" class="${id === navOn ? 'on' : ''}"><span class="n">${NAV_ICON[id]}</span>${name}</a>`).join('');
     $('#title').textContent = sec[0] === 'file' ? ((E.FILES.find(f => f.id === q.get('f')) || {}).name || 'الملف') : sec[1];
     $('#today').textContent = `${fmtDate(today())} · ${nowStamp().slice(11, 16)}`;
