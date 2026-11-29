@@ -564,6 +564,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     for (const k of Object.keys(base)) if (s[k] === undefined) s[k] = base[k];
     s.settings = Object.assign(defaultSettings(), s.settings);
     s.schemaVersion = SCHEMA_VERSION;
+    if (s.qmistakes) delete s.qmistakes; // 29 Nov (user): mistake logging moved out of the app; no archive kept inside
     return s;
   }
 
@@ -2452,10 +2453,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     let lastJ = 0;
     const mk = all.map(m => { const r = M.quarter(m.q), head = r.juz !== lastJ ? `<li class="qm-jt" style="border:0">${M.juzName(r.juz)}</li>` : ''; lastJ = r.juz;
       return head + `<li><div class="small"><b>${esc(M.NAMES[m.s - 1])} ${ar(m.a)}</b> <span class="muted">· الحزب ${ar(r.hizb)} · ${r.pos} · ${esc(r.appLabel)}</span></div>${m.ayah ? `<div class="qm-ay">${esc(m.ayah)}</div>` : ''}${mkHTML(m, true)}</li>`; }).join('');
-    return `<div class="card" data-s="worship" id="qm-mistakes"><h2>غلطات التسميع<span class="sp"></span><button class="btn mic" data-qm="add" aria-label="سجّل غلطة">🎤</button><button class="btn sm" data-qm="add">سجّل غلطة</button></h2>
-        <div class="small muted" style="margin-bottom:6px">وانت بتسمّع: دوس 🎤 وقول «بقولها … والصح …»، والتطبيق يدوّر على الآية ويحطها في مكانها (الجزء والحزب والربع).</div>
-        ${all.length ? `<ul class="qm-mlist">${mk}</ul>` : '<div class="empty">لسه مفيش غلطات متسجلة.</div>'}</div>
-      <div class="card" data-s="worship" id="qm-map"><h2>خريطة المصحف<span class="sp"></span><span class="stat">٣٠ جزء · ٦٠ حزب · ٢٤٠ ربع</span></h2>
+    return `<div class="card" data-s="worship" id="qm-map"><h2>خريطة المصحف<span class="sp"></span><span class="stat">٣٠ جزء · ٦٠ حزب · ٢٤٠ ربع</span></h2>
         <div class="small muted" style="margin-bottom:8px">دوس على السورة تشوف أجزاءها، وكل جزء حزبين، وكل حزب ٤ أرباع بأوائلها. جنب كل ربع علّم جيد / متوسط / ضعيف. الأرباع الباهتة من سورة تانية في نفس الجزء.</div>
         <div class="qm-tools"><input type="text" data-qm="filter" placeholder="دوّر على سورة (اسم أو رقم)" value="${esc(filter)}"></div>
         <div class="chips qm-lvf" style="margin-bottom:8px">${lvFilterHTML(S)}</div>
@@ -2471,68 +2469,12 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return loading = loading || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'quran-text.js'; sc.onload = () => { try { M.setText(window.LIFEOS_QURAN); res(true); } catch (e) { rej(e); } }; sc.onerror = () => { loading = null; rej(new Error('load')); }; document.head.appendChild(sc); });
   }
 
-  // ------------------------------------------------------------ the dialog
-  function addDialog() {
-    const { modal, closeModal, save, render, toast } = L(); const S = L().state; if (!modal) return;
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let chosen = null;
-    modal(`<h2>غلطة في التسميع</h2>
-      <div class="small muted">دوس 🎤 وقول مثلاً: «بقولها يا قومي إنكم والصح يا قوم إنكم». أو اكتب في الخانتين. مش لازم تقول السورة ولا رقم الآية.</div>
-      <div class="row" style="margin-top:8px"><button type="button" class="btn mic" id="qm-mic" aria-label="اتكلم">🎤</button><span class="small muted" id="qm-st"></span></div>
-      <label class="f">قلتها كده<input type="text" name="said" autocomplete="off"></label>
-      <label class="f">والصح<input type="text" name="correct" autocomplete="off"></label>
-      <div class="row"><button type="button" class="btn" id="qm-find">دوّر على الآية</button></div>
-      <div id="qm-c"></div>
-      <details style="margin-top:8px"><summary class="small">أو اختار المكان بنفسك</summary><div class="qm-man"><select name="s">${M.NAMES.map((n, i) => `<option value="${i + 1}">${ar(i + 1)}. ${esc(n)}</option>`).join('')}</select><input type="number" name="a" min="1" placeholder="رقم الآية" inputmode="numeric"></div><div id="qm-mp" class="small" style="margin-top:6px"></div></details>
-      <label class="f" style="margin-top:8px">ملاحظة (اختياري)<input type="text" name="note" autocomplete="off" placeholder="مثلاً: بتتلخبط مع آية الأعراف"></label>
-      <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="qm-save" disabled>احفظ</button><button type="button" class="btn ghost" id="qm-cancel">إلغاء</button></div>`, m => {
-      const $ = s => m.querySelector(s), said = $('[name=said]'), cor = $('[name=correct]'), stt = $('#qm-st'), box = $('#qm-c'), sv = $('#qm-save');
-      const pick = (s, a) => { chosen = { s, a }; sv.disabled = false; box.querySelectorAll('.qm-cand').forEach(b => b.classList.toggle('on', +b.dataset.s === s && +b.dataset.a === a)); };
-      async function find() {
-        const c = cor.value.trim(), w = said.value.trim(); if (!c && !w) { box.innerHTML = '<div class="small muted" style="margin-top:6px">اكتب أو قول الآية الأول.</div>'; return; }
-        box.innerHTML = '<div class="small muted" style="margin-top:6px">بيدوّر…</div>';
-        try { await ensureText(); } catch (e) { box.innerHTML = '<div class="small" style="margin-top:6px;color:var(--bad)">مقدرتش أحمّل نص المصحف (محتاج نت أول مرة). اختار المكان بنفسك من تحت.</div>'; return; }
-        const r = M.findAyah(c || w, c ? w : '', 3);
-        if (!r.length) { box.innerHTML = '<div class="small muted" style="margin-top:6px">ملقتهاش. جرّب كلمات أكتر من الآية، أو اختار المكان بنفسك.</div>'; chosen = null; sv.disabled = true; return; }
-        box.innerHTML = `<div class="small muted" style="margin-top:8px">${r.length > 1 ? 'دي أقرب آيات. الأولى هي الأرجح، دوس على الصح:' : 'دي الآية:'}</div><div class="qm-cands">${r.map(x => `<button type="button" class="qm-cand" data-s="${x.s}" data-a="${x.a}"><div class="small"><b>${esc(M.where(x.s, x.a))}</b></div><div class="qm-ay">${esc(M.ayahText(x.s, x.a))}</div></button>`).join('')}</div>`;
-        box.querySelectorAll('.qm-cand').forEach(b => b.addEventListener('click', () => pick(+b.dataset.s, +b.dataset.a)));
-        pick(r[0].s, r[0].a);
-      }
-      $('#qm-find').addEventListener('click', find);
-      const ms = $('[name=s]'), ma = $('[name=a]'), mp = $('#qm-mp');
-      const manual = async () => { const s = +ms.value, a = +ma.value; if (!(a >= 1 && a <= M.AYAT[s - 1])) { mp.textContent = a ? `${M.NAMES[s - 1]} فيها ${ar(M.AYAT[s - 1])} آية بس.` : ''; return; }
-        box.innerHTML = ''; pick(s, a); mp.innerHTML = `<b>${esc(M.where(s, a))}</b>`; try { await ensureText(); mp.innerHTML += `<div class="qm-ay">${esc(M.ayahText(s, a))}</div>`; } catch (e) { } };
-      ms.addEventListener('change', manual); ma.addEventListener('input', manual);
-      $('#qm-cancel').addEventListener('click', closeModal);
-      sv.addEventListener('click', async () => {
-        if (!chosen) return; let ayah = ''; try { await ensureText(); ayah = M.ayahText(chosen.s, chosen.a); } catch (e) { }
-        const x = M.addMistake(S, { s: chosen.s, a: chosen.a, said: said.value, correct: cor.value, note: $('[name=note]').value, ayah });
-        open.add(x.s); save(); closeModal(); render(); toast('اتسجلت: ' + M.where(x.s, x.a));
-      });
-      [said, cor].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); find(); } }));
-      // the mic only fills the boxes; nothing is saved until you press «احفظ»
-      const mic = $('#qm-mic'); let rec = null;
-      const kb = why => { stt.textContent = why + ' استخدم مايك الكيبورد: دوس في الخانة وبعدين 🎤 اللي في الكيبورد.'; said.focus(); };
-      mic.addEventListener('click', () => {
-        if (rec) { rec.stop(); return; }
-        if (!SR) return kb('المتصفح ده مفيهوش التعرف على الصوت.');
-        try { rec = new SR(); } catch (e) { return kb('المايك مش متاح هنا.'); }
-        let text = ''; rec.lang = 'ar-EG'; rec.interimResults = true; rec.continuous = true; mic.classList.add('on'); stt.textContent = 'اتكلم… ودوس تاني لما تخلص';
-        rec.onresult = ev => { text = Array.from(ev.results).map(x => x[0].transcript).join(' '); const p = M.splitSpoken(text); said.value = p.said; cor.value = p.correct; };
-        rec.onerror = ev => { stt.textContent = ev.error === 'no-speech' ? 'مسمعتش حاجة، جرّب تاني.' : ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'المايك مش مسموح له من إعدادات المتصفح.' : `المايك وقف (${ev.error}).`; };
-        rec.onend = () => { mic.classList.remove('on'); rec = null; if (text) { stt.textContent = cor.value ? '' : 'مسمعتش كلمة «والصح»، فحطيت كلامك في أول خانة. اكتب الصح أو قوله تاني.'; find(); } };
-        try { rec.start(); } catch (e) { mic.classList.remove('on'); rec = null; kb('المايك مش متاح هنا.'); }
-      });
-    });
-  }
-
   function showAll(S) { lvFilter = ''; filter = ''; const inp = document.querySelector('[data-qm=filter]'); if (inp) inp.value = ''; const f = document.querySelector('.qm-lvf'); if (f) f.innerHTML = lvFilterHTML(S);
     document.querySelectorAll('details[data-qm-s]').forEach(x => { x.hidden = false; }); }
 
   // ------------------------------------------------------------ events
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-qm]'); if (!t) return; const a = t.dataset.qm, { state: S, save, render, toast } = L();
-    if (a === 'add') { e.preventDefault(); addDialog(); }
     if (a === 'lv') { e.preventDefault(); e.stopPropagation(); const q = +t.dataset.q, v = M.setLevel(S, q, t.dataset.lv); save();
       document.querySelectorAll(`.qm-lv button[data-q="${q}"]`).forEach(b => { const on = b.dataset.lv === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       document.querySelectorAll('.qm-sum[data-s]').forEach(x => { x.innerHTML = surahSum(S, +x.dataset.s); });
@@ -2553,7 +2495,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     document.querySelectorAll('details[data-qm-s]').forEach(d => { d.hidden = !matches(+d.dataset.qmS, L().state); });
   });
 
-  window.QuranMapUI = { html, ensureText, addDialog };
+  window.QuranMapUI = { html, ensureText };
 })();
 </script>
 <script>
