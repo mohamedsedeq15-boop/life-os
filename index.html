@@ -375,6 +375,14 @@ fieldset.rng{border:1px solid var(--line);border-radius:10px;padding:6px 10px 10
 .qm-cell{height:26px;border-radius:5px;font-size:9px;display:flex;align-items:center;justify-content:center;color:#3b4a44;border:1px solid rgba(0,0,0,.06);text-decoration:none}
 .qm-cell.sa{background:#cfe4dc}.qm-cell.sb{background:#d3e0f0}.qm-cell.sc{background:#eddfc6}
 .qm-cell.sh{outline:2px solid #b08968;outline-offset:-2px}
+.qm-cell{position:relative;overflow:hidden}
+.qm-cell .qm-sc{position:absolute;top:0;right:0;left:0;height:5px;background:hsl(var(--sh,150) 62% 45%);border-radius:5px 5px 0 0}
+.qm-cell .qm-sh{position:absolute;top:2px;left:3px;width:5px;height:5px;border-radius:50%;background:#8a5a2b}
+.qm-cell.first{border:2px solid #2f4a42}
+.qm-seg.hstart{box-shadow:inset -3px 0 0 #b08968}
+.qm-hsep{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin:8px 0}
+.qm-hsep:before,.qm-hsep:after{content:'';flex:1;border-top:1px solid var(--line2)}
+
 .qm-jrow{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .qm-jrow .jn{width:26px;flex:0 0 26px;font-size:11px;color:var(--muted);text-align:center}
 .qm-jrow .qm-grid{flex:1;margin:0}
@@ -2419,7 +2427,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return sp.juz.map(x => `<div class="qm-j"><div class="qm-jh">${M.juzName(x.j)}<span class="small muted" style="font-weight:400">${x.full ? 'كامل في السورة' : ''}</span></div>
       ${[2 * x.j - 1, 2 * x.j].map(h => `<div class="qm-h"><div class="qm-hh">الحزب ${ar(h)}</div><ol>${[1, 2, 3, 4].map(i => { const q = (h - 1) * 4 + i, r = M.quarter(q), ms = mq[q] || [];
         return `<li class="qm-r ${inS.has(q) ? '' : 'out'}" data-q="${q}"><span class="qm-i" title="${r.pos}">${ar(i)}</span><div style="flex:1;min-width:0"><div class="qm-rt"><div class="qm-w">${esc(r.start)}</div>${lvButtons(S, q)}</div>
-          <div class="qm-meta">${r.pos} · ${esc(r.surah)} ${ar(r.a)} · ص ${ar(r.page)} · ${esc(r.appLabel)}${ms.length ? ` <span class="qm-bad">${ar(ms.length)} غلطة</span>` : ''}</div>
+          <div class="qm-meta">ربع ${ar(q)} · ${r.pos} · ${esc(r.surah)} ${ar(r.a)} · ص ${ar(r.page)} · ${esc(r.appLabel)}${ms.length ? ` <span class="qm-bad">${ar(ms.length)} غلطة</span>` : ''}</div>
           ${inS.has(q) ? ms.map(m => mkHTML(m, false)).join('') : ''}</div></li>`; }).join('')}</ol></div>`).join('')}</div>`).join('');
   }
   function matches(s, S) {
@@ -2455,6 +2463,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       return head + `<li><div class="small"><b>${esc(M.NAMES[m.s - 1])} ${ar(m.a)}</b> <span class="muted">· الحزب ${ar(r.hizb)} · ${r.pos} · ${esc(r.appLabel)}</span></div>${m.ayah ? `<div class="qm-ay">${esc(m.ayah)}</div>` : ''}${mkHTML(m, true)}</li>`; }).join('');
     return `<div class="card" data-s="worship" id="qm-map"><h2>خريطة المصحف<span class="sp"></span><span class="stat">٣٠ جزء · ٦٠ حزب · ٢٤٠ ربع</span></h2>
         <div class="small muted" style="margin-bottom:8px">دوس على السورة تشوف أجزاءها، وكل جزء حزبين، وكل حزب ٤ أرباع بأوائلها. جنب كل ربع علّم جيد / متوسط / ضعيف. الأرباع الباهتة من سورة تانية في نفس الجزء.</div>
+        <div class="row" style="margin-bottom:8px"><a class="btn sm" href="#qmapall">خريطة القرآن كله · ٣٠ جزء في نظرة</a></div>
         <div class="qm-tools"><input type="text" data-qm="filter" placeholder="دوّر على سورة (اسم أو رقم)" value="${esc(filter)}"></div>
         <div class="chips qm-lvf" style="margin-bottom:8px">${lvFilterHTML(S)}</div>
         <div class="qm-list">${list}</div>
@@ -3242,17 +3251,20 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const qmRS = k => { const x = qmQQ()[k - 1]; return { s: x[0], a: x[1], p: x[2] }; };
   const qmRE = k => { const QQ = qmQQ(); if (k >= 240) return { s: 114, a: qmAY(113) }; const s1 = QQ[k][0], a1 = QQ[k][1] - 1; if (a1 >= 1) return { s: s1, a: a1 }; const s0 = s1 - 1; return { s: s0, a: qmAY(s0 - 1) }; };
   const qmRof = (s, a) => { const QQ = qmQQ(); let r = 1; for (let i = 0; i < 240; i++) { const x = QQ[i]; if (x[0] < s || (x[0] === s && x[1] <= a)) r = i + 1; } return r; };
+  /** أول ربع بيحتوي أول آية في السورة (حتى لو الربع ده بدأ في السورة اللي قبلها). */
+  const qmFirstOf = (s) => { const r = qmRof(s, 1); return (r > 1 && qmRE(r - 1).s === s) ? r - 1 : r; };
   const qmTxt = k => { const SN = qmSN(), a = qmRS(k), b = qmRE(k); return a.s === b.s ? `${SN[a.s - 1].name} ${E.ar(a.a)}–${E.ar(b.a)}` : `${SN[a.s - 1].name} ${E.ar(a.a)} → ${SN[b.s - 1].name} ${E.ar(b.a)}`; };
   const qmShared = k => qmRS(k).s !== qmRE(k).s;
   const qmNext = k => { if (k >= 240) return null; const a = qmRS(k + 1); return `${qmSN()[a.s - 1].name} ${E.ar(a.a)}`; };
   const qmIn = () => { const o = {}; if (S.qplan) { const sc = E.qSections(S); for (const k of sc.A) o[k] = 'a'; for (const k of sc.B) o[k] = 'b'; for (const k of sc.C) o[k] = 'c'; } return o; };
   const qmTag = (k, inSec) => inSec[k] ? `<span class="qm-tag">${inSec[k] === 'a' ? 'ق١' : inSec[k] === 'b' ? 'ق٢' : 'ق٣'}</span>` : '';
+  const qmTabs = (active) => `<div class="chips" style="margin:2px 0 8px"><a class="btn sm ${active === 'all' ? '' : 'ghost'}" href="#qmapall">خريطة القرآن كله</a><a class="btn sm ${active === 'surah' ? '' : 'ghost'}" href="#qmap">خريطة السورة</a></div>`;
 
   /** خريطة السورة: كل أرباعها بترتيبها، برقم الربع الحقيقي في المصحف. */
   V.qmap = (q) => {
     const QQ = qmQQ(), SN = qmSN(), sid = Math.min(114, Math.max(1, +q.get('s') || 2)), n = qmAY(sid - 1);
     const inSec = qmIn();
-    const q1 = qmRof(sid, 1), q2 = qmRof(sid, n), segs = [];
+    const q1 = qmFirstOf(sid), q2 = qmRof(sid, n), segs = [];
     for (let k = q1; k <= q2; k++) {
       const a = qmRS(k), b = qmRE(k);
       const from = a.s === sid ? a.a : 1, to = b.s === sid ? b.a : n;
@@ -3260,13 +3272,17 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         before: a.s !== sid ? a : null, after: b.s !== sid ? b : null });
     }
     const groups = []; segs.forEach(g => { const l = groups[groups.length - 1]; if (l && l.juz === g.juz) l.w += g.to - g.from + 1; else groups.push({ juz: g.juz, w: g.to - g.from + 1 }); });
-    const bar = segs.map(g => `<i class="qm-seg j${(g.juz - 1) % 6}${g.before || g.after ? ' open' : ''}" style="flex:${g.to - g.from + 1}"></i>`).join('');
+    const hgroups = []; segs.forEach(g => { const l = hgroups[hgroups.length - 1]; if (l && l.hizb === g.hizb) l.w += g.to - g.from + 1; else hgroups.push({ hizb: g.hizb, w: g.to - g.from + 1 }); });
+    let ph = null;
+    const bar = segs.map(g => { const hb = ph !== null && g.hizb !== ph; ph = g.hizb; return `<i class="qm-seg j${(g.juz - 1) % 6}${g.before || g.after ? ' open' : ''}${hb ? ' hstart' : ''}" style="flex:${g.to - g.from + 1}"></i>`; }).join('');
     const juzrow = groups.map(g => `<span style="flex:${g.w}">ج${E.ar(g.juz)}</span>`).join('');
-    let prevJ = null;
+    const hizbrow = hgroups.map(g => `<span style="flex:${g.w}">ح${E.ar(g.hizb)}</span>`).join('');
+    let prevJ = null, prevH = null;
     const nodes = segs.map(g => {
       let out = '';
+      if (prevH !== null && g.hizb !== prevH && g.juz === prevJ) out += `<div class="qm-hsep">الحزب ${E.ar(g.hizb)} يبدأ</div>`;
       if (prevJ !== null && g.juz !== prevJ) out += `<div class="small" style="margin:10px 0;color:var(--muted);border-top:1px dashed var(--line2);padding-top:8px">الجزء ${E.ar(g.juz)} يبدأ · ${E.ar(sid)}:${E.ar(g.from)} · ص ${E.ar(g.page)}</div>`;
-      prevJ = g.juz;
+      prevJ = g.juz; prevH = g.hizb;
       const bits = [];
       if (g.before) bits.push(`الربع بيبدأ في ${SN[g.before.s - 1].name} ${E.ar(g.before.a)}`);
       if (g.after) bits.push(`بدء الربع التالي: ${qmNext(g.k)}`);
@@ -3282,10 +3298,11 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const pv = sid > 1 ? `<a class="btn sm ghost" href="#qmap?s=${sid - 1}">→ ${SN[sid - 2].name}</a>` : `<span class="small muted">أول سورة</span>`;
     const nx = sid < 114 ? `<a class="btn sm ghost" href="#qmap?s=${sid + 1}">${SN[sid].name} ←</a>` : `<span class="small muted">آخر سورة</span>`;
     return `<div class="card" data-s="worship"><h2>خريطة السورة<span class="sp"></span><span class="small muted">${E.ar(n)} آية · ${E.ar(segs.length)} ربع · ج ${E.ar(segs[0].juz)}${segs[segs.length - 1].juz > segs[0].juz ? '–' + E.ar(segs[segs.length - 1].juz) : ''}</span></h2>
+      ${qmTabs('surah')}
       <div class="row" style="gap:8px;flex-wrap:wrap"><select onchange="location.hash='#qmap?s='+this.value" style="flex:1;min-width:170px">${opts}</select><a class="btn sm ghost" href="#qmapall">كل الأجزاء</a></div>
       <div class="qm-bar">${bar}</div><div class="qm-juzrow">${juzrow}</div>
       <div class="small muted">كل قطعة ربع، ورقمها هو ربعها في المصحف. المخطط يعني ربع مشترك مع سورة تانية.</div>
-      <div class="qm-nav">${pv}<a class="btn sm" href="#qlearn?s=${sid}">امشي بالسورة ربع ربع</a><a class="btn sm ghost" href="#qdrill?t=rub&k=${q1}">اختبر نفسك</a>${nx}</div></div>
+      <div class="qm-nav">${pv}<a class="btn sm" href="#qlearn?s=${sid}">امشي بالسورة ربع ربع</a><a class="btn sm ghost" href="#qdrill?t=surah&k=${q1}">اختبر السورة</a><a class="btn sm ghost" href="#qdrill?t=rub&k=${q1}">سؤال ربع</a>${nx}</div></div>
       <div class="qm-spine">${nodes}</div>`;
   };
 
@@ -3296,7 +3313,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const jTo = k => { const b = qmRE(k); return `${SN[b.s - 1].name} ${E.ar(b.a)}`; };
     for (let j = 1; j <= 30; j++) {
       const A = [], B = [];
-      for (let x = 0; x < 8; x++) { const k = (j - 1) * 8 + x + 1; const c = `<a class="qm-cell s${inSec[k] || 'c'}${qmShared(k) ? ' sh' : ''}" href="#qmap?s=${qmRS(k).s}">${E.ar(k)}</a>`; (x < 4 ? A : B).push(c); }
+      for (let x = 0; x < 8; x++) { const k = (j - 1) * 8 + x + 1;
+        const rs = qmRS(k), re2 = qmRE(k), firstOfSurah = (rs.a === 1 || re2.s !== rs.s), sh = qmShared(k);
+        const c = `<a class="qm-cell s${inSec[k] || 'c'}${sh ? ' sh' : ''}${firstOfSurah ? ' first' : ''}" style="--sh:${(rs.s * 47) % 360}" href="#qlearn?s=${rs.s}&i=${k - qmFirstOf(rs.s)}" title="${qmTxt(k)}">${sh ? '<i class="qm-sh"></i>' : ''}<i class="qm-sc"></i>${E.ar(k)}</a>`; (x < 4 ? A : B).push(c); }
       const jS = (j - 1) * 8 + 1, jE = j * 8;
       rows.push(`<div class="qm-jrow2"><div class="jn">ج${E.ar(j)}</div><div style="flex:1">
         <div class="qm-hzrow"><span class="qm-hz">حزب ${E.ar(2 * j - 1)}</span><span class="qm-hz">حزب ${E.ar(2 * j)}</span></div>
@@ -3306,9 +3325,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       for (let k = (j - 1) * 8 + 1; k <= j * 8; k++) items.push(`<li style="display:flex;gap:6px;align-items:baseline"><span class="qm-tag">${E.ar(k)}</span><span class="small" style="flex:1">${qmTxt(k)}${qmShared(k) ? ' <span class="qm-share">مشترك</span>' : ''}</span></li>`);
       list.push(`<details style="margin-bottom:6px"><summary class="small"><b>الجزء ${E.ar(j)}</b> · من ${qmTxt((j - 1) * 8 + 1).split(' → ')[0]} · حزب ${E.ar(2 * j - 1)}–${E.ar(2 * j)}</summary><ul class="list" style="margin-top:6px">${items.join('')}</ul></details>`);
     }
-    return `<div class="card" data-s="worship"><h2>خريطة القرآن<span class="sp"></span><span class="small muted">٣٠ جزء · ٦٠ حزب · ٢٤٠ ربع · ١١٤ سورة</span></h2>
+    return `<div class="card" data-s="worship"><h2>خريطة القرآن<span class="sp"></span><span class="small muted">٣٠ جزء · ٦٠ حزب · ٢٤٠ ربع · ١١٤ سورة</span></h2>${qmTabs('all')}
       <div style="margin-top:10px">${rows.join('')}</div>
-      <div class="small muted" style="margin-top:6px">الرقم جوه المربع = ربع المصحف. دوس عليه تروح للسورة اللي الربع بيبدأ فيها. تحت كل جزء: من أول ربع فيه لآخر ربع.</div>
+      <div class="small muted" style="margin-top:6px">الرقم جوه المربع = ربع المصحف. الشريط الملوّن فوق الخانة = السورة، والإطار الأغمق = أول ربع في سورة، والنقطة = ربع مشترك بين سورتين. دوس على الخانة يفتح كارت الربع.</div>
       <div class="qm-nav"><a class="btn sm" href="#qdrill?t=juz&k=1">اختبر نفسك في الأجزاء</a><a class="btn sm ghost" href="#qdrill?t=hizb&k=1">في الأحزاب</a></div></div>
       <div class="card" data-s="worship"><h2>الأرباع بالنطاق الكامل</h2>${list.join('')}</div>`;
   };
@@ -3316,13 +3335,19 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   /** ماشي بالسورة ربع ربع: التالي/السابق بيكملوا عبر حدود السور. */
   V.qlearn = (q) => {
     const SN = qmSN(), sid = Math.min(114, Math.max(1, +q.get('s') || 1));
-    const q1 = qmRof(sid, 1), q2 = qmRof(sid, qmAY(sid - 1));
+    const q1 = qmFirstOf(sid), q2 = qmRof(sid, qmAY(sid - 1));
     let i = Math.min(q2 - q1, Math.max(0, +(q.get('i') || 0)));
     const k = q1 + i, a = qmRS(k), b = qmRE(k), n = qmAY(sid - 1);
     const from = a.s === sid ? a.a : 1, to = b.s === sid ? b.a : n;
     const atFirst = (k === 1), atLast = (k === 240);
-    const prevL = atFirst ? '<span class="small muted">ده أول ربع في المصحف</span>' : (i > 0 ? `<a class="btn sm ghost" href="#qlearn?s=${sid}&i=${i - 1}">→ السابق</a>` : `<a class="btn sm ghost" href="#qlearn?s=${qmRS(k - 1).s}&i=0">→ آخر ربع في ${SN[qmRS(k - 1).s - 1].name}</a>`);
-    const nextL = atLast ? '<span class="small muted">ده آخر ربع في المصحف</span>' : (i < q2 - q1 ? `<a class="btn sm ghost" href="#qlearn?s=${sid}&i=${i + 1}">التالي ←</a>` : `<a class="btn sm ghost" href="#qlearn?s=${qmRS(k + 1).s}&i=0">أول ربع في ${SN[qmRS(k + 1).s - 1].name} ←</a>`);
+    let ps = sid - 1;
+    while (ps >= 1 && qmFirstOf(ps) >= k) ps--;
+    const pLast = ps >= 1 ? qmRof(ps, qmAY(ps - 1)) : 0;
+    const prevL = atFirst ? '<span class="small muted">ده أول ربع في المصحف</span>' : (i > 0 ? `<a class="btn sm ghost" href="#qlearn?s=${sid}&i=${i - 1}">→ السابق</a>` : (pLast === k ? `<a class="btn sm ghost" href="#qlearn?s=${ps}&i=${pLast - qmFirstOf(ps) - 1}">→ قبل الربع المشترك (${SN[ps - 1].name})</a>` : `<a class="btn sm ghost" href="#qlearn?s=${ps}&i=${pLast - qmFirstOf(ps)}">→ آخر ربع في ${SN[ps - 1].name}</a>`));
+    let ns = sid + 1;
+    while (ns <= 114 && qmRof(ns, qmAY(ns - 1)) <= k) ns++;
+    const nf = ns <= 114 ? qmFirstOf(ns) : 0;
+    const nextL = atLast ? '<span class="small muted">ده آخر ربع في المصحف</span>' : (i < q2 - q1 ? `<a class="btn sm ghost" href="#qlearn?s=${sid}&i=${i + 1}">التالي ←</a>` : (ns > 114 ? '<span class="small muted">ده آخر ربع في المصحف</span>' : (nf === k ? `<a class="btn sm ghost" href="#qlearn?s=${ns}&i=1">التالي ← (${SN[ns - 1].name}، بعد الربع المشترك)</a>` : `<a class="btn sm ghost" href="#qlearn?s=${ns}&i=0">أول ربع في ${SN[ns - 1].name} ←</a>`)));
     const bits = [];
     if (a.s !== sid) bits.push(`الربع بيبدأ في ${SN[a.s - 1].name} ${E.ar(a.a)} (الآية ${E.ar(a.a)} من السورة اللي قبل)`);
     if (b.s !== sid) bits.push(`بدء الربع التالي: ${qmNext(k)}`);
@@ -3333,13 +3358,13 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         ${bits.length ? `<div class="qm-note">${bits.join(' · ')}</div>` : ''}
         <div class="small muted" style="margin-top:4px">صفحة ${E.ar(a.p)}</div></div>
       <div class="qm-nav">${prevL}${nextL}</div>
-      <div class="qm-nav"><a class="btn sm ghost" href="#qmap?s=${sid}">كل أرباع ${SN[sid - 1].name}</a><a class="btn sm ghost" href="#qdrill?t=rub&k=${k}">سؤال على الربع ده</a></div></div>`;
+      <div class="qm-nav"><a class="btn sm ghost" href="#qmap?s=${sid}">كل أرباع ${SN[sid - 1].name}</a><a class="btn sm ghost" href="#qdrill?t=surah&k=${k}">اختبر السورة</a><a class="btn sm ghost" href="#qdrill?t=rub&k=${k}">سؤال على الربع ده</a></div></div>`;
   };
 
   /** تدريب: سؤال واحد بإجابة واحدة صحيحة بالبناء (بداية الربع/الحزب/الجزء)، وبيتحفظ في S.qmastery. */
   V.qdrill = (q) => {
     const QQ = qmQQ(), SN = qmSN();
-    const t = ['juz', 'hizb', 'rub', 'order'][Math.max(0, ['juz', 'hizb', 'rub', 'order'].indexOf(q.get('t')))];
+    const t = ['juz', 'hizb', 'rub', 'order', 'surah'][Math.max(0, ['juz', 'hizb', 'rub', 'order', 'surah'].indexOf(q.get('t')))];
     const K = Math.min(240, Math.max(1, +(q.get('k') || 1)));
     const rot = (arr, r) => arr.map((_, i) => arr[(i - r + arr.length) % arr.length]);
     let qq, correct, o1, o2, item, unit;
@@ -3359,6 +3384,24 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       correct = 'ربع ' + E.ar(K);
       const w = two(correct, [K + 1, K + 2, K - 1].map(x => 'ربع ' + E.ar(((x - 1 + 240) % 240) + 1)));
       o1 = w[0]; o2 = w[1]; item = 'rub:' + K;
+    } else if (t === 'surah') {
+      const s2 = Math.min(114, Math.max(1, +(q.get('s') || qmRS(K).s)));
+      const n2 = qmAY(s2 - 1), f2 = qmFirstOf(s2), l2 = qmRof(s2, n2), cnt2 = l2 - f2 + 1;
+      const kk = Math.min(l2, Math.max(f2, K)), pos2 = kk - f2 + 1, kind2 = (cnt2 < 3 && kk % 3 === 1) ? 2 : kk % 3;
+      if (kind2 === 0) {
+        qq = `في سورة ${SN[s2 - 1].name}: إيه الربع اللي بعد ربع ${E.ar(kk)}؟`;
+        if (pos2 === cnt2) { correct = 'ده آخر ربع في السورة'; const w0 = two(correct, ['ربع ' + E.ar(kk + 1), 'ربع ' + E.ar(kk - 1), 'ربع ' + E.ar(kk + 2)]); o1 = w0[0]; o2 = w0[1]; }
+        else { const nk = kk + 1; correct = 'ربع ' + E.ar(nk) + ' (' + qmTxt(nk) + ')'; const w0 = two(correct, ['ربع ' + E.ar(nk + 1) + ' (' + qmTxt(Math.min(240, nk + 1)) + ')', 'ربع ' + E.ar(kk - 1) + ' (' + qmTxt(Math.max(1, kk - 1)) + ')', 'ربع ' + E.ar(nk + 2) + ' (' + qmTxt(Math.min(240, nk + 2)) + ')']); o1 = w0[0]; o2 = w0[1]; }
+      } else if (kind2 === 1) {
+        qq = `ربع ${E.ar(kk)} في سورة ${SN[s2 - 1].name} هو رقم كام من أرباعها؟`;
+        correct = 'الربع ' + E.ar(pos2) + ' من ' + E.ar(cnt2);
+        const w0 = two(correct, [pos2 + 1, pos2 - 1, pos2 + 2].map(x => 'الربع ' + E.ar(((x - 1 + cnt2) % cnt2) + 1) + ' من ' + E.ar(cnt2))); o1 = w0[0]; o2 = w0[1];
+      } else {
+        qq = `ربع ${E.ar(kk)} في سورة ${SN[s2 - 1].name}: في أي جزء وحزب؟`;
+        const j2 = qmJuz(kk); correct = 'الجزء ' + E.ar(j2) + ' · الحزب ' + E.ar(qmHizb(kk));
+        const w0 = two(correct, [j2 + 1, j2 - 1, j2 + 2].map(x => { const jj = ((x - 1 + 30) % 30) + 1; return 'الجزء ' + E.ar(jj) + ' · الحزب ' + E.ar(2 * jj - 1); })); o1 = w0[0]; o2 = w0[1];
+      }
+      item = 'surah:' + kk;
     } else {
       const s = Math.max(1, Math.min(114, K % 115 || 1)); qq = `بعد سورة ${SN[s - 1].name} تجي أي سورة؟`;
       const nx = s === 114 ? 1 : s + 1; correct = SN[nx - 1].name;
@@ -3379,7 +3422,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const nextK = t === 'hizb' ? (Math.min(60,Math.max(1,K)) >= 60 ? 1 : Math.min(60,Math.max(1,K)) + 1) : (K >= 240 ? 1 : K + 1);
     const nxLabel = t === 'hizb' ? 'حزب تاني' : (t === 'order' ? 'سورة تانية' : 'ربع تاني');
     const mastered = Object.values(M.items).filter(v => typeof v === 'number' && v >= 2).length;
-    const tabs = [['juz', 'جزء'], ['hizb', 'حزب'], ['rub', 'ربع'], ['order', 'ترتيب السور']].map(([k2, lb]) => `<a class="btn sm ${t === k2 ? '' : 'ghost'}" href="#qdrill?t=${k2}&k=${k2 === 'hizb' ? Math.min(60, K) : K}">${lb}</a>`).join('');
+    const tabs = [['juz', 'جزء'], ['hizb', 'حزب'], ['rub', 'ربع'], ['order', 'ترتيب السور'], ['surah', 'تدريب السورة']].map(([k2, lb]) => `<a class="btn sm ${t === k2 ? '' : 'ghost'}" href="#qdrill?t=${k2}&k=${k2 === 'hizb' ? Math.min(60, K) : K}">${lb}</a>`).join('');
     return `<div class="card" data-s="worship"><h2>اختبر نفسك في الترتيب<span class="sp"></span><span class="small muted">${E.ar(M.ok)} إجابة صح · ${E.ar(M.bad)} غلط</span></h2>
       <div class="small muted" style="margin-top:4px">ده سكور تدريب مش قياس إتقان: بيتحسب لما تجاوب. الإتقان الحقيقي محتاج مراجعة متباعدة، وده لسه مش متقاس هنا.</div>
       <div class="qm-nav" style="margin-top:0">${tabs}</div>
@@ -3388,7 +3431,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         ${fb}
         <div class="small muted" style="margin-top:6px">${answered ? '' : 'اختار إجابة الأول، والنتيجة بتتحفظ في الجهاز.'}</div>
       </div>
-      <div class="qm-nav"><a class="btn sm" href="#qdrill?t=${t}&k=${nextK}">${nxLabel} ←</a><a class="btn sm ghost" href="#qmapall">خريطة القرآن</a></div>
+      <div class="qm-nav"><a class="btn sm" href="#qdrill?t=${t}&k=${nextK}">${nxLabel} ←</a><a class="btn sm ghost" href="#qmap?s=${t === 'surah' ? Math.min(114, Math.max(1, +(q.get('s') || qmRS(K).s))) : 2}">خريطة السورة</a><a class="btn sm ghost" href="#qmapall">خريطة القرآن</a></div>
       <div class="small muted" style="margin-top:6px">التقدّم بيتحفظ مع بيانات التطبيق على الجهاز، وبيرجع زي ما هو بعد ما تقفل وتفتح.</div></div>`;
   };
   V.knowledge = () => {
