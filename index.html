@@ -76,6 +76,8 @@ strong,b{font-weight:600}
 .blk.past{opacity:.55} .blk.now{background:var(--panel);border-color:var(--line2);border-inline-start-color:var(--c,#999);box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--accent)) 30%,transparent)}
 .blk .ra{display:flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap} .blk .more{padding:3px 10px;font-weight:700;letter-spacing:1px} .removed{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .blk .t{font-weight:500} .blk.done .t{text-decoration:line-through;color:var(--muted)}
+.now-hl{padding:12px 14px} .now-hl .t{font-size:16px;font-weight:600}
+.achv{flex-wrap:nowrap} .achv-s{min-width:0} .achv-n{font-size:17px;font-weight:700;white-space:nowrap}
 .blk .tm{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;direction:ltr;text-align:right}
 .tag{font-size:11.5px;padding:1px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);white-space:nowrap;font-weight:500}
 .tag[data-s]{background:color-mix(in srgb,var(--sc) 10%,var(--panel));border-color:transparent;color:var(--sc)}
@@ -106,7 +108,8 @@ label.f>*{color:var(--ink);font-size:14px;font-weight:400}
 .modal{position:fixed;inset:0;background:rgba(15,18,20,.4);display:grid;place-items:center;z-index:50;padding:16px}
 .modal .card{width:min(640px,100%);max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.18)}
 .toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.2)}
-.fab{position:fixed;bottom:18px;inset-inline-end:18px;z-index:40}
+.fab{position:fixed;bottom:18px;inset-inline-end:18px;z-index:40;transition:transform .25s,opacity .25s}
+.fab-hide{transform:translateY(180%);opacity:0;pointer-events:none}
 .chat{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto;margin-bottom:8px}
 .chat .q{align-self:flex-start;background:var(--panel2);padding:6px 10px;border-radius:10px}
 .chat .a{align-self:flex-end;background:color-mix(in srgb,var(--accent) 12%,var(--panel));padding:8px 12px;border-radius:10px;white-space:pre-wrap}
@@ -180,7 +183,10 @@ pre.rep{white-space:pre-wrap;font-family:inherit;background:var(--panel2);paddin
   .side{position:fixed;inset-block:auto 0;inset-inline:0;top:auto;height:auto;width:auto;z-index:45;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-inline-end:0;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.05)}
   .brand{display:none} .nav{grid-template-columns:repeat(5,1fr);gap:2px}
   .nav a{flex-direction:column;gap:1px;padding:5px 2px;font-size:11.5px;justify-content:center;text-align:center} .nav .n{font-size:16px;width:auto}
-  .menu-btn{display:none!important} .main{padding:14px 14px 96px}
+  .menu-btn{display:none!important} .main{padding:14px 14px 136px}
+  .btn{min-height:42px;padding-top:8px;padding-bottom:8px} .btn.sm{min-height:38px;font-size:13.5px;padding-top:5px;padding-bottom:5px}
+  .card h2{flex-wrap:wrap} .nav a{min-width:0;font-size:11px}
+  .qc-lv button{min-height:38px;font-size:13.5px} .qc-did .linkbtn{display:inline-block;padding:12px 8px 6px;font-size:13px}
   .top h1{font-size:19px}
   .fab{bottom:78px}
   .g2,.g3,.g4,.hub{grid-template-columns:1fr} .blk{grid-template-columns:78px 1fr} .blk .act{grid-column:1/-1} .blk .ra{grid-column:1/-1}
@@ -3676,10 +3682,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return `${!SNAP && !Object.keys(S.events || {}).length ? `<div class="card" style="margin-bottom:14px;border-color:var(--accent)"><h2>أهلًا، خطوة واحدة</h2><div class="small">النسخة المنشورة لا تحمل بياناتك الشخصية. اختر ملف النسخة الاحتياطية (من فولدر Life OS في الدرايف) مرة واحدة، وبعدها كل شيء يبقى على هذا الجهاز.</div><label class="btn primary" style="margin-top:8px">استعادة نسختي<input type="file" accept=".json,application/json" data-a="restore" hidden></label></div>` : ''}
     ${GCID() && calAgeMin() > 12 * 60 ? `<div class="card noprint" style="margin-bottom:12px;padding:10px 14px"><div class="row"><span class="small" style="flex:1">${S.sync.lastSync.calendar ? 'التقويم ماتزامنش من ' + fmtTs(S.sync.lastSync.calendar) + '، فممكن يكون فيه حاجات اتمسحت أو اتغيرت هناك.' : 'التقويم لسه ماتزامنش مع جوجل.'}</span><button class="btn sm primary" data-a="gsync">زامن التقويم</button></div></div>` : ''}
     ${GCID() && (daysSinceDrive() == null || daysSinceDrive() >= 2) ? `<div class="card noprint" style="margin-bottom:12px;padding:10px 14px"><div class="row"><span class="small" style="flex:1">${daysSinceDrive() == null ? 'لسه مفيش نسخة من بياناتك على درايف.' : `آخر نسخة على درايف من ${E.ar(daysSinceDrive())} أيام.`}</span><button class="btn sm primary" data-a="drive-backup">احفظ على درايف</button></div></div>` : ''}
-    <div class="grid g2 keep">
-      <div class="card"><h2>الآن</h2>${cur ? `<div style="font-weight:600">${esc(cur.title)}</div><div class="muted small"><bdi dir="ltr">${cur.start}–${cur.end}</bdi></div>` : '<div class="muted">وقت متاح</div>'}<div class="muted small" style="margin-top:4px">غير محجوز حتى النوم: ${D(freeAfterNow(plan))}</div></div>
-      <div class="card"><h2>إنجاز اليوم</h2><div class="row"><div class="ring" style="--p:${comp.pct}"><span>${E.ar(comp.pct)}٪</span></div><div class="small muted">${D(comp.done)} من ${D(comp.total)}<br>اضغط «تم» أو التقييم في الجدول، ولا شيء غيره.</div></div></div>
-    </div>
+    <div class="card"><h2>الآن</h2>${cur ? todayRow(cur, d, n).replace('class="blk ', 'class="blk now-hl ') : '<div class="muted">وقت متاح</div>'}<div class="muted small" style="margin-top:6px">غير محجوز حتى النوم: ${D(freeAfterNow(plan))}</div></div>
+    <div class="card" style="margin-top:14px"><h2>إنجاز اليوم</h2><div class="row achv"><div class="ring" style="--p:${comp.pct}"><span>${E.ar(comp.pct)}٪</span></div><div class="achv-s"><div class="achv-n"><bdi>${D(comp.done)}</bdi> من <bdi>${D(comp.total)}</bdi></div><div class="small muted">اضغط «تم» في الجدول عند الانتهاء، وقيّم حصص القرآن من سطرها.</div></div></div></div>
       <div class="card" data-s="worship" style="margin-top:14px"><h2>الأوراد والعادات</h2><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${log[w.id] ? '✓ ' : ''}${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>
     <div class="card" style="margin-top:14px"><h2>مواعيد اليوم<span class="sp"></span><button class="btn sm ghost" data-a="log">تسجيل نشاط</button><button class="btn sm" data-a="incident">طارئ أو تأخير</button><button class="btn sm primary" data-a="replan">إعادة تخطيط اليوم</button></h2>
       <div class="tl">${[...items.map(b => [b.startMin, todayRow(b, d, n)]), ...E.extraDone(S, d).map(l => [E.toMin(l.start || '00:00'), extraRow(l)])].sort((x, y) => x[0] - y[0]).map(x => x[1]).join('')}</div>
@@ -4617,6 +4621,13 @@ ${onceCard}
     document.body.innerHTML = `<div class="app"><aside class="side"><div class="brand"><span class="dot"></span>Life OS</div><nav class="nav" id="nav" aria-label="الأقسام"></nav></aside>
       <main class="main"><div class="top"><button class="btn menu-btn" data-a="menu" aria-label="القائمة">☰</button><h1 id="title"></h1><span class="pill" id="today"></span><span class="pill" id="savebadge">…</span></div><div id="view"></div></main></div>
       <button class="btn primary fab" data-a="assistant">المساعد</button>`;
+    { // «المساعد» ظاهر فوق بس؛ نزلت تقرا؟ يختفي ويفضل مختفي لحد ما تطلع تاني — كده مش بيغطي المحتوى خالص
+      let y0 = 0;
+      addEventListener('scroll', () => {
+        const f = document.querySelector('.fab'); if (!f) return;
+        const y = scrollY; f.classList.toggle('fab-hide', y > 140 && y > y0); y0 = y;
+      }, { passive: true });
+    }
     await Store.open();
     const gBack = takeGoogleReturn();
     S = E.bootstrap(await Store.load(), SNAP);

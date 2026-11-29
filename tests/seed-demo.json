@@ -1,0 +1,35 @@
+{
+  "_comment": "Synthetic demo state for tests/ux-today.mjs --seed. NOT real user data: it only models the shape of an initialized profile (one event, awrad, a qplan with all four sections active, recent Drive/calendar sync) so the Today screen renders its real working layout. Injected into localStorage of a throwaway browser profile only.",
+  "savedAt": "2026-11-29T05:00:00.000Z",
+  "events": {
+    "ev-tasmia": { "id": "ev-tasmia", "title": "تسميع للشيخ", "start": "2026-11-29T16:00", "end": "2026-11-29T17:00", "kind": "fixed" }
+  },
+  "awrad": [
+    { "id": "w-adhkar-am", "title": "أذكار الصباح" },
+    { "id": "w-adhkar-pm", "title": "أذكار المساء" },
+    { "id": "w-rawatib", "title": "السنن الرواتب" },
+    { "id": "w-salawat", "title": "الصلاة على النبي ﷺ" },
+    { "id": "w-qiyam", "title": "قيام الليل" }
+  ],
+  "awradLog": { "2026-11-29": { "w-adhkar-am": true } },
+  "qplan": {
+    "v": 5, "start": "2026-11-15", "ramadan": "2027-02-18", "cycle": 7,
+    "aEnd": 208, "cPerDay": 1, "cBase": 0, "ismailQ": 83,
+    "prog": { "a": 15, "b": 12, "c": 6, "r": 14 },
+    "hist": [
+      { "part": "c", "u": 5, "date": "2026-11-28", "qs": [213] },
+      { "part": "a", "u": 14, "date": "2026-11-29", "level": "good" }
+    ],
+    "ismail": [
+      { "date": "2026-11-27", "quarters": [209, 210] },
+      { "date": "2026-11-28", "quarters": [211, 212, 213] }
+    ],
+    "skip": {}, "redo": {}, "log": {}
+  },
+  "sync": {
+    "log": [{ "id": "s-seed", "at": "2026-11-29T05:00:00.000Z", "source": "seed", "action": "init", "counts": {}, "details": [] }],
+    "lastDrive": "2026-11-29",
+    "lastSync": { "calendar": "2026-11-29T06:55:00.000Z" },
+    "rules": {}
+  }
+}
