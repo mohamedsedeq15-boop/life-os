@@ -408,7 +408,7 @@ fieldset.rng{border:1px solid var(--line);border-radius:10px;padding:6px 10px 10
 .qm-open{font-size:16px;line-height:1.9;color:var(--ink);margin:6px 0 2px}
 .qm-oref{font-size:11.5px;color:var(--muted);margin-inline-start:6px;white-space:nowrap}
 .qm-neigh{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.9}
-.qm-spine.qz .qm-node{margin-bottom:8px} .qm-card.qz-c{padding:8px 10px} .qm-det{margin-top:3px} .qm-det>summary{font-size:11.5px;color:var(--muted);cursor:pointer;list-style:none} .qm-det>summary:before{content:"▾ ";color:var(--accent)} .qm-det[open]>summary:before{content:"▴ "} body.sec-qhizb .fab{display:none} .qz-drop{position:relative;height:24px;margin-top:2px}
+.qm-hzview .qz-drop:before{right:50%;transform:translateX(50%)} .qz-strip{overflow-x:auto;margin:0 -18px;padding:0 18px 8px} .qz-fan{position:relative;display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:10px;height:20px} .qz-fan:before{content:"";position:absolute;top:0;right:12%;left:12%;border-top:2px solid var(--line2)} .qz-fan span{text-align:center;font-size:11px;color:var(--accent);line-height:20px;position:relative} .qz-grid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:10px} .qm-spine.qz .qm-node{margin-bottom:8px} .qm-card.qz-c{padding:8px 10px} .qm-det{margin-top:3px} .qm-det>summary{font-size:11.5px;color:var(--muted);cursor:pointer;list-style:none} .qm-det>summary:before{content:"▾ ";color:var(--accent)} .qm-det[open]>summary:before{content:"▴ "} body.sec-qhizb .fab{display:none} .qz-drop{position:relative;height:24px;margin-top:2px}
 .qz-drop:before{content:"↓";position:absolute;right:8px;top:0;font-size:17px;font-weight:700;color:var(--accent)}
 .qm-spine.qz .qm-node:after{content:"";position:absolute;right:-10px;top:14px;border-top:4px solid transparent;border-bottom:4px solid transparent;border-right:6px solid var(--line2)}
 a.qm-hz{text-decoration:none;color:inherit}
@@ -3349,20 +3349,20 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const SN = qmSN(), inSec = qmIn();
     const h = Math.min(60, Math.max(1, +q.get('k') || 1)), k1 = 4 * h - 3, k2 = 4 * h;
     const POSH = ['أول الحزب', 'ربع الحزب', 'نصف الحزب', 'ثلاثة أرباع الحزب'];
-    const from = qmRS(k1), to = qmRE(k2), nodes = [];
+    const from = qmRS(k1), to = qmRE(k2), cards = [];
     for (let k = k1; k <= k2; k++) {
       const a = qmRS(k);
-      nodes.push(`<div class="qm-node"><div class="qm-dot">${E.ar(k)}</div><div class="qm-card qz-c">
-        <div class="qm-open" style="margin-top:0">«${qmOpen(k)}»<span class="qm-oref">${SN[a.s - 1].name} ${E.ar(a.a)}</span></div>
-        <div class="qm-head"><b>ربع ${E.ar(k)}</b><span class="qm-tag">${POSH[k - k1]}</span><span class="sp"></span>${qmTag(k, inSec)}</div>
+      cards.push(`<div class="qm-card qz-c">
+        <div class="qm-head"><b>ربع ${E.ar(k)}</b><span class="qm-tag">${POSH[k - k1]}</span>${qmTag(k, inSec)}</div>
+        <div class="qm-open" style="margin-top:2px">«${qmOpen(k)}»<span class="qm-oref">${SN[a.s - 1].name} ${E.ar(a.a)}</span></div>
         <details class="qm-det"><summary>تفاصيل الربع</summary><div class="qm-full">الربع كامل: ${qmTxt(k)}${qmShared(k) ? ' <span class="qm-share">مشترك</span>' : ''} · صفحة ${E.ar(a.p)}</div></details>
-      </div></div>`);
+      </div>`);
     }
     return `<div class="card qm-hzview" data-s="worship"><h2>الحزب ${E.ar(h)}<span class="sp"></span><span class="small muted">الجزء ${E.ar(qmJuz(k1))} · ${(h - 1) % 2 === 0 ? 'الحزب الأول فيه' : 'الحزب الثاني فيه'}</span></h2>
       <div class="qm-open">«${qmOpen(k1)}»<span class="qm-oref">بداية الحزب: ${SN[from.s - 1].name} ${E.ar(from.a)}</span></div>
       <details class="qm-det"><summary>نطاق الحزب</summary><div class="small muted">من ${SN[from.s - 1].name} ${E.ar(from.a)} إلى ${SN[to.s - 1].name} ${E.ar(to.a)} · أرباع ${E.ar(k1)}–${E.ar(k2)} · يبدأ من صفحة ${E.ar(from.p)}</div></details>
       <div class="qz-drop"></div>
-      <div class="qm-spine qz">${nodes.join('')}</div>
+      <div class="qz-strip"><div class="qz-fan"><span>▼</span><span>▼</span><span>▼</span><span>▼</span></div><div class="qz-grid">${cards.join('')}</div></div>
       <div class="qm-nav">${h > 1 ? `<a class="btn sm ghost" href="#qhizb?k=${h - 1}">→ الحزب ${E.ar(h - 1)}</a>` : ''}${h < 60 ? `<a class="btn sm ghost" href="#qhizb?k=${h + 1}">الحزب ${E.ar(h + 1)} ←</a>` : ''}<a class="btn sm" href="#qdrill?t=hizb&k=${h}">اختبر الحزب</a><a class="btn sm ghost" href="#qmapall">خريطة القرآن</a></div></div>`;
   };
 
