@@ -349,6 +349,54 @@ fieldset.rng{border:1px solid var(--line);border-radius:10px;padding:6px 10px 10
 .qm-st.lv-good b{color:var(--ok)} .qm-st.lv-mid b{color:var(--warn)} .qm-st.lv-weak b{color:var(--bad)}
 .qm-st-l{margin-top:4px;line-height:2}
 
+
+/* ---- خريطة السور (qmap) ---- */
+.qm-bar{display:flex;height:44px;border-radius:10px;overflow:hidden;border:1px solid var(--line2);margin:6px 0 2px}
+.qm-seg{display:block;border-left:1px solid rgba(255,255,255,.85)}
+.qm-seg:last-child{border-left:0}
+.qm-seg.j0{background:#cfe4dc}.qm-seg.j1{background:#e9e4d8}.qm-seg.j2{background:#dfe3ef}
+.qm-seg.j3{background:#f0e2d8}.qm-seg.j4{background:#e6e9dc}.qm-seg.j5{background:#efe0e6}
+.qm-seg.open{background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.07) 0 4px,transparent 4px 8px)}
+.qm-juzrow{display:flex;font-size:11px;color:var(--muted);margin-bottom:2px}
+.qm-juzrow span{text-align:center;border-right:1px dashed var(--line2);padding:2px 0}
+.qm-juzrow span:first-child{border-right:0}
+.qm-spine{position:relative;padding-right:32px;margin-top:10px}
+.qm-spine:before{content:"";position:absolute;right:15px;top:8px;bottom:8px;width:2px;background:var(--line2)}
+.qm-node{position:relative;margin:0 0 10px}
+.qm-node:before{content:"";position:absolute;right:-22px;top:18px;width:14px;height:2px;background:var(--line2)}
+.qm-dot{position:absolute;right:-33px;top:10px;min-width:22px;height:22px;border-radius:11px;background:var(--panel);border:2px solid var(--accent);color:var(--accent);font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 3px}
+.qm-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.qm-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.qm-head b{font-size:14.5px}
+.qm-range{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13px}
+.qm-note{font-size:11.5px;color:var(--warn)}
+.qm-full{font-size:12px;color:var(--ink2);margin-top:3px}
+.qm-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:6px}
+.qm-cell{height:26px;border-radius:5px;font-size:9px;display:flex;align-items:center;justify-content:center;color:#3b4a44;border:1px solid rgba(0,0,0,.06);text-decoration:none}
+.qm-cell.sa{background:#cfe4dc}.qm-cell.sb{background:#d3e0f0}.qm-cell.sc{background:#eddfc6}
+.qm-cell.sh{outline:2px solid #b08968;outline-offset:-2px}
+.qm-jrow{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.qm-jrow .jn{width:26px;flex:0 0 26px;font-size:11px;color:var(--muted);text-align:center}
+.qm-jrow .qm-grid{flex:1;margin:0}
+.qm-jrow2{display:flex;gap:6px;margin-bottom:10px}
+.qm-jrow2 .jn{width:26px;flex:0 0 26px;font-size:11px;color:var(--muted);text-align:center;padding-top:2px}
+.qm-hzrow{display:flex;gap:6px;font-size:10.5px;color:var(--muted)}
+.qm-hzrow .qm-hz{flex:1;text-align:center;border-bottom:1px solid var(--line2);padding-bottom:1px}
+.qm-jcells{display:flex;align-items:center;gap:6px;margin-top:3px}
+.qm-jcells .qm-grid{flex:1;margin:0;grid-template-columns:repeat(4,1fr)}
+.qm-vline{width:2px;height:26px;background:var(--line2);border-radius:2px;flex:0 0 2px}
+.qm-jrange{font-size:10.5px;color:var(--muted);margin-top:3px}
+.qm-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.qm-sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
+.qm-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.qm-opt{display:block;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;margin:6px 0;text-decoration:none;color:inherit;background:var(--panel)}
+.qm-opt.ok{border-color:#2e7d5b;background:#e6f4ec}
+.qm-opt.no{border-color:#b4453c;background:#fbeae8}
+.qm-fb{font-size:13px;margin-top:8px}
+.qm-fb.ok{color:#2e7d5b;font-weight:700}
+.qm-fb.no{color:#b4453c;font-weight:700}
+.qm-tag{font-size:10.5px;border:1px solid var(--line2);border-radius:6px;padding:1px 6px;color:var(--muted)}
+.qm-share{font-size:11px;color:#8a5a2b;background:#f6ecdf;border-radius:6px;padding:1px 6px}
 </style>
 </head>
 <body>
@@ -2199,7 +2247,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     return out;
   }
 
-  const API = { AREAS, CATS, AREA_TO_CAT, DAY_NAMES, SLOT, hm, toMin, dateStr, parseDate, addDays, weekday, localStamp, relMin, daysBetween, weekStart, range, uid, clone, ar, fmtDur, hash,
+  const API = { Q_QUARTERS, qSections, AREAS, CATS, AREA_TO_CAT, DAY_NAMES, SLOT, hm, toMin, dateStr, parseDate, addDays, weekday, localStamp, relMin, daysBetween, weekStart, range, uid, clone, ar, fmtDur, hash,
     prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranUndo, quranUndoEntry, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
     eventsOn, eventView, planDay, savePlan, currentPlan, replanDay, diffPlans, capacity, taskInstances, logActivity, addIncident, addEnergy, instanceDone,
     periodRange, analyze, reportText, weekStats, weekReview, suggest, REVIEW_AREAS, assistant, assistantContext, pearson };
@@ -2882,7 +2930,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const SECTIONS = [
     ['today', 'اليوم'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['goals2', 'الأهداف: الأرشيف والشهر'], ['files', 'الملفات'], ['file', 'الملف'], ['appts', 'المواعيد الثابتة'], ['report', 'التقرير'],
     ['home', 'لوحة التحكم'], ['day', 'التخطيط اليومي'], ['week', 'التخطيط الأسبوعي'], ['goals', 'الأهداف طويلة المدى'],
-    ['projects', 'المشروعات'], ['phd', 'المشروع العلمي والبحث العلمي'], ['quran', 'حفظ القرآن ومراجعته'], ['books', 'الكتب والمتون والدروس'],
+    ['projects', 'المشروعات'], ['phd', 'المشروع العلمي والبحث العلمي'], ['quran', 'حفظ القرآن ومراجعته'], ['qmap', 'خريطة السور'], ['qmapall', 'خريطة القرآن'], ['qlearn', 'ربع ربع'], ['qdrill', 'اختبر نفسك'], ['books', 'الكتب والمتون والدروس'],
     ['work', 'العمل والعملاء والدخل'], ['family', 'الأسرة والحياة الشخصية'], ['health', 'الصحة والنوم والطاقة'], ['time', 'إدارة الوقت وتحليله'],
     ['reports', 'التقارير'], ['settings', 'الإعدادات والتكاملات'], ['ideas', 'الأفكار'], ['cal', 'التقويم'],
   ];
@@ -3227,7 +3275,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const rec = part('r');
     const byDay = {}; QP.hist.forEach((h, i) => (byDay[h.date] = byDay[h.date] || []).push(Object.assign({ i }, h)));
     const hist = Object.keys(byDay).sort().reverse().slice(0, 14);
-    return `<div class="card intro" data-s="worship"><div class="small">ده أرشيف الخطة. التعليم بيتم من عنصر «القرآن» في صفحة <a href="#today">اليوم</a> بس. اللي يفوت بيترحل لوحده، واللي تزوّده بيقدّم الخطة.</div></div>
+    return `<div class="card intro" data-s="worship"><div class="small" style="margin-bottom:6px"><a href="#qmap?s=2"><strong>خريطة السور</strong></a> — السورة كاملة وأرباعها وحدود الأجزاء. <a href="#qmapall">خريطة القرآن كله</a> · <a href="#qlearn?s=1">ربع ربع</a> · <a href="#qdrill?t=rub&k=1">اختبر نفسك</a>.</div><div class="small">ده أرشيف الخطة. التعليم بيتم من عنصر «القرآن» في صفحة <a href="#today">اليوم</a> بس. اللي يفوت بيترحل لوحده، واللي تزوّده بيقدّم الخطة.</div></div>
     <div class="grid g2">
       <div class="card" data-s="worship"><h2>الأقسام<span class="sp"></span><span class="stat">باقي على رمضان <strong>${E.ar(x.daysLeft)}</strong> يوم</span></h2><ul class="list">
         <li><span style="flex:1"><strong>القسم ١</strong> <span class="small muted">الفاتحة ← التوبة، المسمَّع للشيخ</span></span><span class="small">دورة كل ${E.ar(x.cycle)} أيام · خلصت ${E.ar(Math.floor(part('a').done / x.cycle))} دورة</span></li>
@@ -3242,6 +3290,155 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   };
 
   const kMethod = it => it.method != null ? it.method : (it.steps || []).map(x => x.t).join('\n'); // old checklist steps become plain text
+
+  /** أدوات الأرباع: مصدر البيانات Q_QUARTERS (٢٤٠ ربع) + AYAT + Q_SURAH. */
+  const qmQQ = () => E.Q_QUARTERS;
+  const qmSN = () => E.SURAHS();
+  const qmAY = i => E.SURAHS()[i].ayat;
+  const qmJuz = k => Math.floor((k - 1) / 8) + 1;
+  const qmHizb = k => Math.floor((k - 1) / 4) + 1;
+  const qmRS = k => { const x = qmQQ()[k - 1]; return { s: x[0], a: x[1], p: x[2] }; };
+  const qmRE = k => { const QQ = qmQQ(); if (k >= 240) return { s: 114, a: qmAY(113) }; const s1 = QQ[k][0], a1 = QQ[k][1] - 1; if (a1 >= 1) return { s: s1, a: a1 }; const s0 = s1 - 1; return { s: s0, a: qmAY(s0 - 1) }; };
+  const qmRof = (s, a) => { const QQ = qmQQ(); let r = 1; for (let i = 0; i < 240; i++) { const x = QQ[i]; if (x[0] < s || (x[0] === s && x[1] <= a)) r = i + 1; } return r; };
+  const qmTxt = k => { const SN = qmSN(), a = qmRS(k), b = qmRE(k); return a.s === b.s ? `${SN[a.s - 1].name} ${E.ar(a.a)}–${E.ar(b.a)}` : `${SN[a.s - 1].name} ${E.ar(a.a)} → ${SN[b.s - 1].name} ${E.ar(b.a)}`; };
+  const qmShared = k => qmRS(k).s !== qmRE(k).s;
+  const qmIn = () => { const o = {}; if (S.qplan) { const sc = E.qSections(S); for (const k of sc.A) o[k] = 'a'; for (const k of sc.B) o[k] = 'b'; for (const k of sc.C) o[k] = 'c'; } return o; };
+  const qmTag = (k, inSec) => inSec[k] ? `<span class="qm-tag">${inSec[k] === 'a' ? 'ق١' : inSec[k] === 'b' ? 'ق٢' : 'ق٣'}</span>` : '';
+
+  /** خريطة السورة: كل أرباعها بترتيبها، برقم الربع الحقيقي في المصحف. */
+  V.qmap = (q) => {
+    const QQ = qmQQ(), SN = qmSN(), sid = Math.min(114, Math.max(1, +q.get('s') || 2)), n = qmAY(sid - 1);
+    const inSec = qmIn();
+    const q1 = qmRof(sid, 1), q2 = qmRof(sid, n), segs = [];
+    for (let k = q1; k <= q2; k++) {
+      const a = qmRS(k), b = qmRE(k);
+      const from = a.s === sid ? a.a : 1, to = b.s === sid ? b.a : n;
+      segs.push({ k, from, to, juz: qmJuz(k), hizb: qmHizb(k), page: a.p,
+        before: a.s !== sid ? a : null, after: b.s !== sid ? b : null });
+    }
+    const groups = []; segs.forEach(g => { const l = groups[groups.length - 1]; if (l && l.juz === g.juz) l.w += g.to - g.from + 1; else groups.push({ juz: g.juz, w: g.to - g.from + 1 }); });
+    const bar = segs.map(g => `<i class="qm-seg j${(g.juz - 1) % 6}${g.before || g.after ? ' open' : ''}" style="flex:${g.to - g.from + 1}"></i>`).join('');
+    const juzrow = groups.map(g => `<span style="flex:${g.w}">ج${E.ar(g.juz)}</span>`).join('');
+    let prevJ = null;
+    const nodes = segs.map(g => {
+      let out = '';
+      if (prevJ !== null && g.juz !== prevJ) out += `<div class="small" style="margin:10px 0;color:var(--muted);border-top:1px dashed var(--line2);padding-top:8px">الجزء ${E.ar(g.juz)} يبدأ · ${E.ar(sid)}:${E.ar(g.from)} · ص ${E.ar(g.page)}</div>`;
+      prevJ = g.juz;
+      const bits = [];
+      if (g.before) bits.push(`الربع بيبدأ في ${SN[g.before.s - 1].name} ${E.ar(g.before.a)}`);
+      if (g.after) bits.push(`وبيكمل في ${SN[g.after.s - 1].name} ${E.ar(g.after.a)}`);
+      out += `<div class="qm-node"><div class="qm-dot">${E.ar(g.k)}</div><div class="qm-card">
+        <div class="qm-head"><b>ربع ${E.ar(g.k)}</b><span class="qm-range">${E.ar(sid)}:${E.ar(g.from)}${g.to > g.from ? '–' + E.ar(g.to) : ''}</span><span class="sp"></span><span class="qm-tag">ج${E.ar(g.juz)} · ح${E.ar(g.hizb)}</span>${qmTag(g.k, inSec)}</div>
+        <div class="qm-full">الربع كامل: ${qmTxt(g.k)}${qmShared(g.k) ? ' <span class="qm-share">مشترك</span>' : ''}</div>
+        ${bits.length ? `<div class="qm-note">${bits.join(' · ')}</div>` : ''}
+        <div class="small muted" style="margin-top:4px">صفحة ${E.ar(g.page)}</div>
+      </div></div>`;
+      return out;
+    }).join('');
+    const opts = SN.map(s => `<option value="${s.n}" ${s.n === sid ? 'selected' : ''}>${s.n}. ${s.name}</option>`).join('');
+    const pv = sid > 1 ? `<a class="btn sm ghost" href="#qmap?s=${sid - 1}">→ ${SN[sid - 2].name}</a>` : `<span class="small muted">أول سورة</span>`;
+    const nx = sid < 114 ? `<a class="btn sm ghost" href="#qmap?s=${sid + 1}">${SN[sid].name} ←</a>` : `<span class="small muted">آخر سورة</span>`;
+    return `<div class="card" data-s="worship"><h2>خريطة السورة<span class="sp"></span><span class="small muted">${E.ar(n)} آية · ${E.ar(segs.length)} ربع · ج ${E.ar(segs[0].juz)}${segs[segs.length - 1].juz > segs[0].juz ? '–' + E.ar(segs[segs.length - 1].juz) : ''}</span></h2>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><select onchange="location.hash='#qmap?s='+this.value" style="flex:1;min-width:170px">${opts}</select><a class="btn sm ghost" href="#qmapall">كل الأجزاء</a></div>
+      <div class="qm-bar">${bar}</div><div class="qm-juzrow">${juzrow}</div>
+      <div class="small muted">كل قطعة ربع، ورقمها هو ربعها في المصحف. المخطط يعني ربع مشترك مع سورة تانية.</div>
+      <div class="qm-nav">${pv}<a class="btn sm" href="#qlearn?s=${sid}">امشي بالسورة ربع ربع</a><a class="btn sm ghost" href="#qdrill?t=rub&k=${q1}">اختبر نفسك</a>${nx}</div></div>
+      <div class="qm-spine">${nodes}</div>`;
+  };
+
+  /** خريطة القرآن: ٣٠ جزء × ٨ أرباع. كل ربع بنطاقه الكامل، ولو مشترك يبان. */
+  V.qmapall = () => {
+    const QQ = qmQQ(), SN = qmSN(), inSec = qmIn(), rows = [], list = [];
+    const jFrom = k => { const a = qmRS(k); return `${SN[a.s - 1].name} ${E.ar(a.a)}`; };
+    const jTo = k => { const b = qmRE(k); return `${SN[b.s - 1].name} ${E.ar(b.a)}`; };
+    for (let j = 1; j <= 30; j++) {
+      const A = [], B = [];
+      for (let x = 0; x < 8; x++) { const k = (j - 1) * 8 + x + 1; const c = `<a class="qm-cell s${inSec[k] || 'c'}${qmShared(k) ? ' sh' : ''}" href="#qmap?s=${qmRS(k).s}">${E.ar(k)}</a>`; (x < 4 ? A : B).push(c); }
+      const jS = (j - 1) * 8 + 1, jE = j * 8;
+      rows.push(`<div class="qm-jrow2"><div class="jn">ج${E.ar(j)}</div><div style="flex:1">
+        <div class="qm-hzrow"><span class="qm-hz">حزب ${E.ar(2 * j - 1)}</span><span class="qm-hz">حزب ${E.ar(2 * j)}</span></div>
+        <div class="qm-jcells"><div class="qm-grid">${A.join('')}</div><span class="qm-vline"></span><div class="qm-grid">${B.join('')}</div></div>
+        <div class="qm-jrange">من ${jFrom(jS)} إلى ${jTo(jE)}</div></div></div>`);
+      const items = [];
+      for (let k = (j - 1) * 8 + 1; k <= j * 8; k++) items.push(`<li style="display:flex;gap:6px;align-items:baseline"><span class="qm-tag">${E.ar(k)}</span><span class="small" style="flex:1">${qmTxt(k)}${qmShared(k) ? ' <span class="qm-share">مشترك</span>' : ''}</span></li>`);
+      list.push(`<details style="margin-bottom:6px"><summary class="small"><b>الجزء ${E.ar(j)}</b> · من ${qmTxt((j - 1) * 8 + 1).split(' → ')[0]} · حزب ${E.ar(2 * j - 1)}–${E.ar(2 * j)}</summary><ul class="list" style="margin-top:6px">${items.join('')}</ul></details>`);
+    }
+    return `<div class="card" data-s="worship"><h2>خريطة القرآن<span class="sp"></span><span class="small muted">٣٠ جزء · ٦٠ حزب · ٢٤٠ ربع · ١١٤ سورة</span></h2>
+      <div style="margin-top:10px">${rows.join('')}</div>
+      <div class="small muted" style="margin-top:6px">الرقم جوه المربع = ربع المصحف. دوس عليه تروح للسورة اللي الربع بيبدأ فيها. تحت كل جزء: من أول ربع فيه لآخر ربع.</div>
+      <div class="qm-nav"><a class="btn sm" href="#qdrill?t=juz&k=1">اختبر نفسك في الأجزاء</a><a class="btn sm ghost" href="#qdrill?t=hizb&k=1">في الأحزاب</a></div></div>
+      <div class="card" data-s="worship"><h2>الأرباع بالنطاق الكامل</h2>${list.join('')}</div>`;
+  };
+
+  /** ماشي بالسورة ربع ربع: التالي/السابق بيكملوا عبر حدود السور. */
+  V.qlearn = (q) => {
+    const SN = qmSN(), sid = Math.min(114, Math.max(1, +q.get('s') || 1));
+    const q1 = qmRof(sid, 1), q2 = qmRof(sid, qmAY(sid - 1));
+    let i = Math.min(q2 - q1, Math.max(0, +(q.get('i') || 0)));
+    const k = q1 + i, a = qmRS(k), b = qmRE(k), n = qmAY(sid - 1);
+    const from = a.s === sid ? a.a : 1, to = b.s === sid ? b.a : n;
+    const atFirst = (k === 1), atLast = (k === 240);
+    const prevL = atFirst ? '<span class="small muted">ده أول ربع في المصحف</span>' : (i > 0 ? `<a class="btn sm ghost" href="#qlearn?s=${sid}&i=${i - 1}">→ السابق</a>` : `<a class="btn sm ghost" href="#qlearn?s=${qmRS(k - 1).s}&i=0">→ آخر ربع في ${SN[qmRS(k - 1).s - 1].name}</a>`);
+    const nextL = atLast ? '<span class="small muted">ده آخر ربع في المصحف</span>' : (i < q2 - q1 ? `<a class="btn sm ghost" href="#qlearn?s=${sid}&i=${i + 1}">التالي ←</a>` : `<a class="btn sm ghost" href="#qlearn?s=${qmRS(k + 1).s}&i=0">أول ربع في ${SN[qmRS(k + 1).s - 1].name} ←</a>`);
+    const bits = [];
+    if (a.s !== sid) bits.push(`الربع بيبدأ في ${SN[a.s - 1].name} ${E.ar(a.a)} (الآية ${E.ar(a.a)} من السورة اللي قبل)`);
+    if (b.s !== sid) bits.push(`وبيكمل في ${SN[b.s - 1].name} من ${E.ar(b.a + 1)}`);
+    return `<div class="card" data-s="worship"><h2>${SN[sid - 1].name} ربع ربع<span class="sp"></span><span class="small muted">${E.ar(i + 1)} من ${E.ar(q2 - q1 + 1)}</span></h2>
+      <div class="small muted">ده الترتيب اللي بتحفظ بيه: الربع زي ما هو في المصحف، مش مقصوص على السورة.</div>
+      <div class="qm-card" style="margin-top:8px"><div class="qm-head"><b>ربع ${E.ar(k)}</b><span class="qm-range">${E.ar(sid)}:${E.ar(from)}${to > from ? '–' + E.ar(to) : ''}</span><span class="sp"></span><span class="qm-tag">ج${E.ar(qmJuz(k))} · ح${E.ar(qmHizb(k))}</span></div>
+        <div class="qm-full">الربع كامل: ${qmTxt(k)}${qmShared(k) ? ' <span class="qm-share">مشترك</span>' : ''}</div>
+        ${bits.length ? `<div class="qm-note">${bits.join(' · ')}</div>` : ''}
+        <div class="small muted" style="margin-top:4px">صفحة ${E.ar(a.p)}</div></div>
+      <div class="qm-nav">${prevL}${nextL}</div>
+      <div class="qm-nav"><a class="btn sm ghost" href="#qmap?s=${sid}">كل أرباع ${SN[sid - 1].name}</a><a class="btn sm ghost" href="#qdrill?t=rub&k=${k}">سؤال على الربع ده</a></div></div>`;
+  };
+
+  /** تدريب: سؤال واحد بإجابة واحدة صحيحة بالبناء (بداية الربع/الحزب/الجزء)، وبيتحفظ في S.qmastery. */
+  V.qdrill = (q) => {
+    const QQ = qmQQ(), SN = qmSN();
+    const t = ['juz', 'hizb', 'rub', 'order'][Math.max(0, ['juz', 'hizb', 'rub', 'order'].indexOf(q.get('t')))];
+    const K = Math.min(240, Math.max(1, +(q.get('k') || 1)));
+    const rot = (arr, r) => arr.map((_, i) => arr[(i - r + arr.length) % arr.length]);
+    let qq, correct, o1, o2, item, unit;
+    if (t === 'juz') {
+      const j = qmJuz(K); qq = `ربع ${E.ar(K)} (${qmTxt(K)}) في أي جزء؟`;
+      correct = 'الجزء ' + E.ar(j); o1 = 'الجزء ' + E.ar(j === 30 ? 29 : j + 1); o2 = 'الجزء ' + E.ar(j === 1 ? 2 : j - 1); item = 'juz:' + K;
+    } else if (t === 'hizb') {
+      const hh = Math.min(60, Math.max(1, K)); qq = `الحزب ${E.ar(hh)} (أرباع ${E.ar(4 * hh - 3)}–${E.ar(4 * hh)}) يبدأ من أي سورة؟`;
+      const s = qmRS(4 * hh - 3).s; correct = SN[s - 1].name; o1 = SN[(s % 114)].name; o2 = SN[(s + 6) % 114].name; item = 'hizb:' + hh;
+    } else if (t === 'rub') {
+      const s = qmRS(K).s, a = qmRS(K).a; qq = `${SN[s - 1].name} ${E.ar(a)} في أي ربع؟`;
+      correct = 'ربع ' + E.ar(K); o1 = 'ربع ' + E.ar(K === 240 ? 239 : K + 1); o2 = 'ربع ' + E.ar(K === 1 ? 2 : K - 1); item = 'rub:' + K;
+    } else {
+      const s = Math.max(1, Math.min(114, K % 115 || 1)); qq = `بعد سورة ${SN[s - 1].name} تجي أي سورة؟`;
+      const nx = s === 114 ? 1 : s + 1; correct = SN[nx - 1].name; o1 = SN[(nx + 1) % 114].name; o2 = SN[(nx + 10) % 114].name; item = 'order:' + s;
+    }
+    const r = K % 3, opts = rot([correct, o1, o2], r), ci = r;
+    const ans = q.get('a'); const answered = ans !== null && ans !== undefined && ans !== '';
+    const M = S.qmastery = S.qmastery || { items: {}, ok: 0, bad: 0, last: '' };
+    let fb = '';
+    if (answered) {
+      const pick = Math.max(0, Math.min(2, +ans)); const right = pick === ci;
+      const key = item + ':' + pick;
+      if (M.last !== key) { M.last = key; const cur = (typeof M.items[item] === 'number' ? M.items[item] : 0); if (right) { M.items[item] = cur + 1; M.ok++; } else { M.items[item] = 0; M.bad++; } try { Store.save(S); } catch (e) { } }
+      fb = right ? `<div class="qm-fb ok">صح ✓ — ${correct}</div>` : `<div class="qm-fb no">غلط ✗ — الإجابة الصح: ${correct}. اللي اخترته: ${opts[pick]}</div>`;
+    }
+    const btn = (o, i) => { const cls = answered ? (i === ci ? ' ok' : (String(i) === String(ans) ? ' no' : '')) : ''; return `<a class="qm-opt${cls}" href="#qdrill?t=${t}&k=${K}&a=${i}">${o}</a>`; };
+    const nextK = t === 'hizb' ? (Math.min(60,Math.max(1,K)) >= 60 ? 1 : Math.min(60,Math.max(1,K)) + 1) : (K >= 240 ? 1 : K + 1);
+    const nxLabel = t === 'hizb' ? 'حزب تاني' : (t === 'order' ? 'سورة تانية' : 'ربع تاني');
+    const mastered = Object.values(M.items).filter(v => typeof v === 'number' && v >= 2).length;
+    const tabs = [['juz', 'جزء'], ['hizb', 'حزب'], ['rub', 'ربع'], ['order', 'ترتيب السور']].map(([k2, lb]) => `<a class="btn sm ${t === k2 ? '' : 'ghost'}" href="#qdrill?t=${k2}&k=${k2 === 'hizb' ? Math.min(60, K) : K}">${lb}</a>`).join('');
+    return `<div class="card" data-s="worship"><h2>اختبر نفسك في الترتيب<span class="sp"></span><span class="small muted">${E.ar(M.ok)} إجابة صح · ${E.ar(M.bad)} غلط</span></h2>
+      <div class="small muted" style="margin-top:4px">ده سكور تدريب مش قياس إتقان: بيتحسب لما تجاوب. الإتقان الحقيقي محتاج مراجعة متباعدة، وده لسه مش متقاس هنا.</div>
+      <div class="qm-nav" style="margin-top:0">${tabs}</div>
+      <div class="qm-card" style="margin-top:8px"><div class="qm-head"><b>${qq}</b></div>
+        ${opts.map(btn).join('')}
+        ${fb}
+        <div class="small muted" style="margin-top:6px">${answered ? '' : 'اختار إجابة الأول، والنتيجة بتتحفظ في الجهاز.'}</div>
+      </div>
+      <div class="qm-nav"><a class="btn sm" href="#qdrill?t=${t}&k=${nextK}">${nxLabel} ←</a><a class="btn sm ghost" href="#qmapall">خريطة القرآن</a></div>
+      <div class="small muted" style="margin-top:6px">التقدّم بيتحفظ مع بيانات التطبيق على الجهاز، وبيرجع زي ما هو بعد ما تقفل وتفتح.</div></div>`;
+  };
   V.knowledge = () => {
     const K = S.knowledge; if (!K) return V.books();
     const st = (it) => `<select data-a="k-edit" data-id="${it.id}" data-f="status">${Object.entries(E.K_STATUS).map(([k, v]) => `<option value="${k}" ${it.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
@@ -4374,7 +4571,7 @@ ${onceCard}
   function render() {
     while (charts.length) charts.pop().destroy();
     const r = route(), q = new URLSearchParams(location.hash.split('?')[1] || ''), sec = SECTIONS.find(s => s[0] === r) || SECTIONS[0];
-    const navOn = MAIN.some(m => m[0] === sec[0]) ? sec[0] : sec[0] === 'goals2' || sec[0] === 'report' || sec[0] === 'file' || sec[0] === 'appts' || ['quran', 'phd', 'books', 'work', 'projects', 'family', 'health', 'ideas'].includes(sec[0]) ? 'files' : sec[0] === 'day' ? 'today' : sec[0] === 'reports' || sec[0] === 'time' ? 'report' : 'today';
+    const navOn = MAIN.some(m => m[0] === sec[0]) ? sec[0] : sec[0] === 'goals2' || sec[0] === 'report' || sec[0] === 'file' || sec[0] === 'appts' || ['quran', 'qmap', 'qmapall', 'qlearn', 'qdrill', 'phd', 'books', 'work', 'projects', 'family', 'health', 'ideas'].includes(sec[0]) ? 'files' : sec[0] === 'day' ? 'today' : sec[0] === 'reports' || sec[0] === 'time' ? 'report' : 'today';
     $('#nav').innerHTML = MAIN.map(([id, name]) => `<a href="#${id}" class="${id === navOn ? 'on' : ''}"><span class="n">${NAV_ICON[id]}</span>${name}</a>`).join('');
     $('#title').textContent = sec[0] === 'file' ? ((E.FILES.find(f => f.id === q.get('f')) || {}).name || 'الملف') : sec[1];
     $('#today').textContent = `${fmtDate(today())} · ${nowStamp().slice(11, 16)}`;
