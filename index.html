@@ -940,7 +940,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       const need = Math.ceil(S.quran.minutes / SLOT);
       const plan = state.quran.plan[day];
       const qd = state.qplan ? quranDay(state, day) : null;
-      const qTitle = state.qplan && state.qplan.prog ? 'مراجعة القرآن: الأقسام الثلاثة' : qd ? `مراجعة القرآن (يوم ${ar(qd.k)} من ${ar(qd.n)}): ${qd.aText}${qd.restText ? ' · ' + qd.restText : ''}` : 'حصة القرآن' + (plan ? ` — جديد: ${plan.new.replace(/^حضّر: /, '')}` : '');
+      const qTitle = state.qplan && state.qplan.prog ? 'مراجعة القرآن: القديم المتراكم' : qd ? `مراجعة القرآن (يوم ${ar(qd.k)} من ${ar(qd.n)}): ${qd.aText}${qd.restText ? ' · ' + qd.restText : ''}` : 'حصة القرآن' + (plan ? ` — جديد: ${plan.new.replace(/^حضّر: /, '')}` : '');
       const at = findRun(Math.max(idx(qStart), fromIdx), need, { forward: true });
       if (at != null) push(mk(win.start + at * SLOT, win.start + (at + need) * SLOT, { type: 'quran', kind: 'hard', title: qTitle, area: 'quran', cat: 'worship', instance: 'quran@' + day, detail: plan ? { near: plan.near, far: plan.far } : null }));
       else notes.push('لم أجد وقتًا متصلًا لحصة القرآن بعد موعدها؛ راجع اليوم.');
@@ -1482,8 +1482,14 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     if (q.ismailQ == null) { let last = 0; for (let i = 1; i <= 240; i++) if (qPage(i) <= q.ismailPos) last = i; q.ismailQ = last; q.hizbQ = 4; }
     return q;
   }
+  /** 5 Dec (user): two sections only. Old = quarters 1..88 (Fatiha to Hud 11:5) plus whatever was recited to the Sheikh since; New = quarter 89 (Hud 11:6) to An-Nas, 8 quarters a session. */
   function qSections(state) {
-    const q = qUnits(state), all = PG(1, 240), A = all.filter(i => qPage(i) <= q.aEnd), B = all.filter(i => Q_B.includes(qPage(i))), C = all.filter(i => qPage(i) > q.aEnd && qPage(i) < 440 && !B.includes(i));
+    const q = qUnits(state), all = PG(1, 240), cStart = (q.cStart || 89);
+    return { A: [], B: [], C: all.filter(i => i >= cStart) };
+  }
+  /** The v5 sections, kept only to read old history during the v6 migration. */
+  function qSectionsV5(state) {
+    const q = state.qplan, all = PG(1, 240), A = all.filter(i => qPage(i) <= q.aEnd), B = all.filter(i => Q_B.includes(qPage(i))), C = all.filter(i => qPage(i) > q.aEnd && qPage(i) < 440 && !B.includes(i));
     return { A, B, C };
   }
   const daysBetweenD = (a, b) => Math.round((parseDate(b) - parseDate(a)) / 864e5);
@@ -1527,8 +1533,8 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   /** Each section is a queue of daily amounts. Ticking «تم» moves its pointer on; a day not ticked stays first (it rolls to the next day by itself, red);
    *  doing more than today's amount moves ahead. The plan is on track when every pointer has reached the days already passed.
    *  28 Nov (user): what was recited from section 3 (Yunus onwards, to Sheikh Ismail) is memorized, so it joins the 10-day review as its own queue «r». */
-  const Q_PARTS = [['a', 'القسم ١', 'المسمَّع للشيخ'], ['b', 'القسم ٢', 'القوي'], ['r', 'القسم ٣', 'المسمَّع من يونس (من «تم» الجديد)'], ['c', 'الحفظ الجديد', 'ربع كل يوم لحد يس']];
-  const Q_REVIEW = ['a', 'b', 'r'];
+  const Q_PARTS = [['c', 'الجديد للشيخ إسماعيل', 'جزء كل جلسة (الجمعة والأحد) لحد الناس'], ['r', 'القديم المتراكم', 'كله بيتراجع كل ١٠ أيام، ويكبر مع كل جلسة']];
+  const Q_REVIEW = ['r'];
   function seedQuranV5(state) {
     const q = state.qplan; if (!q || (q.v || 0) >= 5) return false;
     q.aEnd = 208; // section 3 starts at the beginning of Yunus, section 1 ends with al-Tawba (user, 23 Nov)
@@ -1539,17 +1545,35 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     for (const d of days) for (const k of ['a', 'b']) if (log[d][k]) q.hist.push({ part: k, u: q.prog[k]++, date: d });
     q.skip = {}; q.v = 5; return true;
   }
-  /** Section 3 quarters already recited to the Sheikh = the new quarters ticked «تم» (user, 28 Nov): memorized, so they are reviewed in the cycle. */
+  const isSess = d => { const w = weekday(d); return w === 5 || w === 0; };
+  /** Session days (Friday, Sunday) in [a, b). */
+  function sessCount(a, b) { let n = 0; for (let d = a; d < b; d = addDays(d, 1)) if (isSess(d)) n++; return n; }
+  /** The calendar day of the n-th (0-based) session counted from `start`. */
+  function sessDate(start, n) { let d = start; for (let i = 0; i < 400; i++, d = addDays(d, 1)) if (isSess(d)) { if (n <= 0) return d; n--; } return d; }
+  /** New quarters already ticked «تم»: recited to the Sheikh, so they join the old material. */
   function qRecited(state) {
-    const q = state.qplan, C = qSections(state).C, back = new Set(qRedo(q, 'c').flatMap(u => C.slice(u * q.cPerDay, (u + 1) * q.cPerDay)));
-    return C.slice(0, (q.prog.c || 0) * q.cPerDay).filter(i => !back.has(i));
+    const q = state.qplan, C = qSections(state).C, per = q.cPerDay || 8, back = new Set(qRedo(q, 'c').flatMap(u => C.slice(u * per, (u + 1) * per)));
+    return C.slice(0, (q.prog.c || 0) * per).filter(i => !back.has(i));
   }
-  /** How many daily amounts make one round of a section: the cycle, or fewer while section 3's recited part is under 10 quarters. */
-  function qCycleLen(state, part) { const n = state.qplan.cycle; return part === 'r' ? Math.min(n, qRecited(state).length) : n; }
+  /** The old material: quarters 1..oldQ plus what was recited since. */
+  function qOld(state) { const q = state.qplan, n = q.oldQ || 88, out = []; for (let i = 1; i <= n; i++) out.push(i); return out.concat(qRecited(state)); }
+  function qCycleLen(state, part) { return state.qplan.cycle; }
+  /** One amount of a section. Old: round = floor(u/10); the pool of a round is locked once that round has begun, later rounds are only projected. */
   function qUnitQuarters(state, part, u) {
     const q = state.qplan, sec = qSections(state);
+    if (part === 'c') return sec.C.slice(u * (q.cPerDay || 8), (u + 1) * (q.cPerDay || 8));
+    if (part !== 'r') return [];
+    const n = q.cycle, R = Math.floor(u / n), cur = Math.floor((q.prog.r || 0) / n); q.rPool = q.rPool || {};
+    let pool; if (R <= cur) pool = q.rPool[R] || (q.rPool[R] = qOld(state)); else pool = qOld(state);
+    const i = ((u % n) + n) % n;
+    return pool.slice(Math.floor(i * pool.length / n), Math.floor((i + 1) * pool.length / n));
+  }
+  function qUnitQuartersV5(state, part, u) {
+    const q = state.qplan, sec = qSectionsV5(state);
     if (part === 'c') return sec.C.slice(u * q.cPerDay, (u + 1) * q.cPerDay);
-    const arr = part === 'a' ? sec.A : part === 'b' ? sec.B : qRecited(state), n = qCycleLen(state, part); if (!n) return [];
+    const back = new Set((q.redo.c || []).flatMap(x => sec.C.slice(x * q.cPerDay, (x + 1) * q.cPerDay)));
+    const rec = sec.C.slice(0, (q.prog.c || 0) * q.cPerDay).filter(i => !back.has(i));
+    const arr = part === 'a' ? sec.A : part === 'b' ? sec.B : rec, n = part === 'r' ? Math.min(q.cycle, rec.length) : q.cycle; if (!n) return [];
     const i = u % n; return arr.slice(Math.floor(i * arr.length / n), Math.floor((i + 1) * arr.length / n));
   }
   /** The quarters of a «اللي اتعلّم» entry (section 3 entries keep their own, since that section grows). */
@@ -1560,23 +1584,24 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   /** Everything the «اليوم» Quran element needs for `day`. */
   function quranToday(state, day) {
     const q = state.qplan; if (!q || !q.prog) return null;
-    const sec = qSections(state), expected = Math.max(0, daysBetweenD(q.start, day)), daysLeft = Math.max(0, daysBetweenD(day, q.ramadan));
-    if (q.prog.r == null || !qCycleLen(state, 'r')) q.prog.r = expected; // section 3 review starts the day something is recited, not late
-    const cTotal = Math.ceil(sec.C.length / q.cPerDay);
+    const sec = qSections(state), per = q.cPerDay || 8, expected = Math.max(0, daysBetweenD(q.start, day)) + (q.rBase || 0), daysLeft = Math.max(0, daysBetweenD(day, q.ramadan));
+    const sessExp = sessCount(q.start, day) + (q.cBase || 0), sessLeft = sessCount(day, q.ramadan);
+    if (q.prog.r == null) q.prog.r = expected;
+    const cTotal = Math.ceil(sec.C.length / per);
     const parts = Q_PARTS.map(([key, name, sub]) => {
-      const len = key === 'c' ? 0 : qCycleLen(state, key), empty = key === 'r' && !len, exp = expected + (key === 'c' ? (q.cBase || 0) : 0);
-      const done = q.prog[key] - qRedo(q, key).length, behind = empty ? 0 : Math.max(0, exp - done), finished = key === 'c' && done >= cTotal;
+      const len = key === 'c' ? 0 : qCycleLen(state, key), exp = key === 'c' ? sessExp : expected;
+      const done = q.prog[key] - qRedo(q, key).length, behind = Math.max(0, exp - done), finished = key === 'c' && done >= cTotal;
       const doneToday = q.hist.filter(h => h.part === key && h.date === day).map(h => { const qs = histQuarters(state, h); return { u: h.u, quarters: qs, text: qs.length ? quartersText(qs) : '' }; });
       const unit = u => { const qs = qUnitQuarters(state, key, u); return { u, quarters: qs, text: qs.length ? quartersText(qs) : '' }; };
-      const cur = finished || empty ? null : unit(qQueue(state, key, 1)[0]);
-      const forDay = cur ? addDays(q.start, cur.u - (exp - expected)) : null; // the calendar day this amount belonged to
-      return { key, name, sub, review: key !== 'c', empty, done, behind, ahead: Math.max(0, done - exp - 1), cur, forDay, doneToday, finished,
-        todayDone: !empty && done > exp, newCycle: key !== 'c' && !!cur && cur.u > 0 && cur.u % len === 0, skipped: !!((q.skip || {})[day] || {})[key],
-        cycleDay: key === 'c' || !cur ? null : (cur.u % len) + 1, cycleLen: len, total: key === 'r' ? qRecited(state).length : null,
-        left: key === 'c' ? Math.max(0, cTotal - done) : null };
+      const cur = finished ? null : unit(qQueue(state, key, 1)[0]);
+      const forDay = !cur ? null : key === 'c' ? sessDate(q.start, cur.u - (q.cBase || 0)) : addDays(q.start, cur.u - (q.rBase || 0));
+      return { key, name, sub, review: key !== 'c', empty: false, done, behind, ahead: Math.max(0, done - exp - 1), cur, forDay, doneToday, finished,
+        todayDone: done > exp, newCycle: key !== 'c' && !!cur && cur.u > 0 && cur.u % len === 0, skipped: !!((q.skip || {})[day] || {})[key],
+        cycleDay: key === 'c' || !cur ? null : (cur.u % len) + 1, cycleLen: len, total: key === 'r' ? qOld(state).length : null,
+        sessDay: key === 'c' ? isSess(day) : true, left: key === 'c' ? Math.max(0, cTotal - done) : null };
     });
     const late = parts.filter(p => p.behind > 0);
-    const cLate = parts.find(p => p.key === 'c').left > daysLeft; // even on schedule, the new section would not reach Yasin in time
+    const cLate = parts.find(p => p.key === 'c').left > sessLeft; // even on schedule, the new section would not reach An-Nas in time
     return { day, daysLeft, ramadan: q.ramadan, expected, parts, onTrack: !late.length && !cLate, late, cLate, cycle: q.cycle };
   }
   const qReviewDone = x => x.parts.filter(p => p.review && !p.empty).every(p => p.todayDone);
@@ -1586,18 +1611,39 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     const r = qRedo(q, key), u = p.cur.u, ri = r.indexOf(u); if (ri >= 0) r.splice(ri, 1); else q.prog[key]++;
     const h = { part: key, u, date: day }; if (key === 'r') h.qs = p.cur.quarters;
     q.hist.push(h); if (q.skip[day]) delete q.skip[day][key];
+    if (key === 'c' && q.prog.c - qRedo(q, 'c').length >= Math.ceil(qSections(state).C.length / (q.cPerDay || 8)) && q.prog.r % q.cycle) { // the last juz is done: start the full-Quran round now
+      const j = q.cycle - (q.prog.r % q.cycle); q.prog.r += j; q.rBase = (q.rBase || 0) + j; }
     if (qReviewDone(quranToday(state, day))) state.taskStatus['quran@' + day] = Object.assign({}, state.taskStatus['quran@' + day], { done: true });
     return p.cur;
+  }
+  /** 5 Dec (user): two sections only. Old history is kept (renamed so it never collides), progress restarts on the new plan. */
+  function seedQuranV6(state) {
+    const q = state.qplan; if (!q || (q.v || 0) >= 6) return false;
+    if ((q.v || 0) < 5 || !q.prog) return false;
+    q.redo = q.redo || { a: [], b: [], c: [], r: [] };
+    for (const h of q.hist || []) { // snapshot with the OLD logic, then detach from the old pointers
+      if (h.u != null && !h.qs) { try { h.qs = qUnitQuartersV5(state, h.part, h.u); } catch (e) { h.qs = []; } }
+      h.u = null; h.part = 'x' + h.part;
+    }
+    q.oldQ = 88; q.cStart = 89; if ((q.ismailQ || 0) < 88) q.ismailQ = 88;
+    q.cPerDay = 8; q.hizbQ = 8; q.start = '2026-12-06'; q.cBase = 0;
+    q.prog = { r: 0, c: 0 }; q.redo = { r: [], c: [] }; q.skip = {}; q.rPool = {}; q.v = 6;
+    for (const w of (state.awrad || [])) {
+      if (w.id === 'w-qiyam') w.note = 'ركعتان، فيهما صفحتان من المراجعة القديمة';
+      if (w.id === 'w-rawatib') w.note = '٢ قبل الظهر، ٤ بعد الظهر، ٢ بعد المغرب، ٢ بعد العشاء: مراجعة القديم المتراكم';
+    }
+    for (const g of state.bigGoals || []) if (g.title === 'ختمة متقنة قبل رمضان') g.note = 'قسمان فقط: الجديد للشيخ إسماعيل جزءًا كل جلسة، والقديم المتراكم يدور كله كل ١٠ أيام.';
+    return true;
   }
   /** 27 Nov (Instinct reminders): the Quran amounts for `day`, counted ahead from today's position. Today's ticked parts come with done: true. */
   function quranAhead(state, today, day) {
     const x = quranToday(state, today); if (!x) return [];
     const k = daysBetweenD(today, day); if (k < 0) return [];
     return x.parts.map(p => {
-      if (p.empty) return { key: p.key, name: p.name, text: '', done: false };
-      if (k === 0) return { key: p.key, name: p.name, text: p.todayDone ? p.doneToday.map(u => u.text).filter(Boolean).join('، ') : p.cur ? p.cur.text : '', done: !!p.todayDone };
-      if (p.finished) return { key: p.key, name: p.name, text: '', done: false };
-      const i = k - (p.todayDone ? 1 : 0), u = qQueue(state, p.key, i + 1)[i], qs = qUnitQuarters(state, p.key, u);
+      const sessOnly = p.key === 'c', onDay = !sessOnly || isSess(day);
+      if (k === 0) return { key: p.key, name: p.name, text: p.todayDone ? p.doneToday.map(u => u.text).filter(Boolean).join('، ') : (p.cur && (onDay || p.behind)) ? p.cur.text : '', done: !!p.todayDone };
+      if (p.finished || !onDay) return { key: p.key, name: p.name, text: '', done: false };
+      const i = Math.max(0, (sessOnly ? sessCount(today, day) : k) - (p.todayDone ? 1 : 0)), u = qQueue(state, p.key, i + 1)[i], qs = qUnitQuarters(state, p.key, u);
       return { key: p.key, name: p.name, text: qs.length ? quartersText(qs) : '', done: false };
     }).filter(p => p.text);
   }
@@ -2144,6 +2190,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       .map(s => ({ id: uid('ms'), name: s.replace(/\s*\(تم\)/, ''), done: /\(تم\)/.test(s), due: null }));
     seedProjects(state);
     seedQuranV5(state);
+    seedQuranV6(state);
     seedBiz(state);
     seedTodos(state, dateStr(new Date()));
     return state;
@@ -2158,7 +2205,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     const n = days.length, end = days[n - 1];
     const sl = sleepStats(state, end, n);
     const hist = ((state.qplan || {}).hist || []).filter(h => h.date >= ws && h.date <= end);
-    const qd = { a: 0, b: 0, c: 0 }; for (const h of hist) qd[h.part] = (qd[h.part] || 0) + 1;
+    const qd = { a: 0, b: 0, c: 0, r: 0 }; for (const h of hist) qd[h.part] = (qd[h.part] || 0) + 1;
     const wards = {}; let wDue = 0, wDone = 0;
     for (const d of days) for (const w of state.awrad || []) { if (w.days && !w.days.includes(weekday(d))) continue; const ok = !!(((state.awradLog || {})[d] || {})[w.id]);
       wDue++; if (ok) wDone++; const x = wards[w.id] = wards[w.id] || { title: w.title, due: 0, done: 0 }; x.due++; if (ok) x.done++; }
@@ -2168,7 +2215,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     const steps = (state.bigGoals || []).reduce((t, g) => t + (g.steps || []).filter(s => s.done && s.doneAt >= ws && s.doneAt <= end).length, 0);
     return { ws, end, n,
       sleep: { count: sl.count, onTime: sl.onTime || 0, total: sl.total, bed: sl.bed, wake: sl.wake, naps: sl.naps || 0, score: sl.count >= 3 ? sl.onTime / sl.count : null },
-      quran: { done: qd, score: state.qplan && state.qplan.prog ? Math.min(1, (qd.a + qd.b) / (2 * n)) : null },
+      quran: { done: qd, score: state.qplan && state.qplan.prog ? Math.min(1, qd.r / n) : null },
       awrad: { due: wDue, done: wDone, weak: weakWard, score: wDue ? wDone / wDue : null },
       plan: { planned: a.plannedTaskMin, done: a.doneTaskMin, score: a.plannedTaskMin >= 60 ? a.doneTaskMin / a.plannedTaskMin : null },
       waste: waste.reduce((t, l) => t + l.minutes, 0), wasteTop: Object.entries(waste.reduce((o, l) => (o[l.title || 'وقت ضايع'] = (o[l.title || 'وقت ضايع'] || 0) + l.minutes, o), {})).sort((x, y) => y[1] - x[1])[0] || null,
@@ -2183,7 +2230,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       'الموبايل يتقفل قبل النوم بنص ساعة، والقيلولة ما تزيدش عن ساعة. لو السهر بسبب الشغل، اقفل الشغل في ميعاد ثابت.',
       'النوم لسه مش ثابت بقاله أسابيع: راجع ميعاد النوم في الإعدادات وخليه أقرب لنومك الحقيقي، وبعدين قدّمه بالتدريج. الخطة لازم تمشي مع يومك مش ضده.'][L];
     if (k === 'quran') return [
-      `القرآن ماشي ${ar(st.quran.done.a + st.quran.done.b)} من ${ar(2 * st.n)}. اربط القسم ٢ بالرواتب، وعلّم «تم» بعد كل صلاة على طول عشان ما يتراكمش.`,
+      `القرآن ماشي ${ar(st.quran.done.r)} من ${ar(st.n)}. اربط مراجعة القديم بالرواتب، وعلّم «تم» بعد كل صلاة على طول عشان ما يتراكمش.`,
       'استخدم وقت التعويض (ليلة الأربعاء، وطريق يوم الاتنين) للي فات، قبل ما يبقى كتير.',
       'المراجعة متأخرة أكتر من أسبوع: فكّر تقلّل الكمية اليومية شوية في الإعدادات أو تطوّل الدورة، الثبات أهم من الكمية.'][L];
     if (k === 'awrad') { const w = st.awrad.weak, nm = w ? `«${w.title}» (${ar(w.done)} من ${ar(w.due)})` : 'الأوراد';
@@ -2271,7 +2318,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   }
 
   const API = { Q_QUARTERS, qSections, AREAS, CATS, AREA_TO_CAT, DAY_NAMES, SLOT, hm, toMin, dateStr, parseDate, addDays, weekday, localStamp, relMin, daysBetween, weekStart, range, uid, clone, ar, fmtDur, hash,
-    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranUndo, quranUndoEntry, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
+    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, seedQuranV6, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranUndo, quranUndoEntry, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
     eventsOn, eventView, planDay, savePlan, currentPlan, replanDay, diffPlans, capacity, taskInstances, logActivity, addIncident, addEnergy, instanceDone,
     periodRange, analyze, reportText, weekStats, weekReview, suggest, REVIEW_AREAS, assistant, assistantContext, pearson };
   g.LifeOS = API;
@@ -3237,19 +3284,16 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const d = today(), x = E.quranToday(S, d); if (!x) return '<div class="empty">لا توجد خطة.</div>';
     const QP = S.qplan, part = k => x.parts.find(p => p.key === k);
     const next = E.range(d, E.addDays(d, 6)).map(day => { const ah = E.quranAhead(S, d, day); return { day, cells: x.parts.map(p => esc((ah.find(a => a.key === p.key) || {}).text || '—')) }; });
-    const rec = part('r');
     const byDay = {}; QP.hist.forEach((h, i) => (byDay[h.date] = byDay[h.date] || []).push(Object.assign({ i }, h)));
     const hist = Object.keys(byDay).sort().reverse().slice(0, 14);
     return `<div class="card intro" data-s="worship"><div class="small" style="margin-bottom:6px"><a href="#qmap?s=2"><strong>خريطة السور</strong></a> — السورة كاملة وأرباعها وحدود الأجزاء. <a href="#qmapall">خريطة القرآن كله</a> · <a href="#qlearn?s=1">ربع ربع</a> · <a href="#qdrill?t=rub&k=1">اختبر نفسك</a>.</div><div class="small">ده أرشيف الخطة. التعليم بيتم من عنصر «القرآن» في صفحة <a href="#today">اليوم</a> بس. اللي يفوت بيترحل لوحده، واللي تزوّده بيقدّم الخطة.</div></div>
     <div class="grid g2">
       <div class="card" data-s="worship"><h2>الأقسام<span class="sp"></span><span class="stat">باقي على رمضان <strong>${E.ar(x.daysLeft)}</strong> يوم</span></h2><ul class="list">
-        <li><span style="flex:1"><strong>القسم ١</strong> <span class="small muted">الفاتحة ← التوبة، المسمَّع للشيخ</span></span><span class="small">دورة كل ${E.ar(x.cycle)} أيام · خلصت ${E.ar(Math.floor(part('a').done / x.cycle))} دورة</span></li>
-        <li><span style="flex:1"><strong>القسم ٢</strong> <span class="small muted">الإسراء–طه، السجدة، يس–الناس</span></span><span class="small">دورة كل ${E.ar(x.cycle)} أيام · خلصت ${E.ar(Math.floor(part('b').done / x.cycle))} دورة</span></li>
-        <li style="flex-wrap:wrap"><span style="flex:1"><strong>القسم ٣</strong> <span class="small muted">اللي علّمت عليه «تم» في الحفظ الجديد (${E.ar(rec.total)} ربع)</span></span><span class="small">${rec.empty ? 'لسه مفيش' : `دورة كل ${E.ar(rec.cycleLen)} أيام`}</span></li>
-        <li><span style="flex:1"><strong>الحفظ الجديد</strong> <span class="small muted">بعد المسمَّع لحد يس، ربع كل يوم</span></span><span class="small">خلص ${E.ar(part('c').done * QP.cPerDay)} · باقي ${E.ar(part('c').left)} ربع</span></li></ul>
+        <li><span style="flex:1"><strong>الجديد للشيخ إسماعيل</strong> <span class="small muted">من هود ١١:٦ لحد الناس، جزء كل جلسة (جمعة وأحد)</span></span><span class="small">خلص ${E.ar(part('c').done)} من ${E.ar(part('c').done + part('c').left)} جلسة · باقي ${E.ar(part('c').left)}</span></li>
+        <li style="flex-wrap:wrap"><span style="flex:1"><strong>القديم المتراكم</strong> <span class="small muted">الفاتحة لحد هود ١١:٥ + اللي سمّعته للشيخ (${E.ar(part('r').total)} ربع)</span></span><span class="small">دورة كل ${E.ar(x.cycle)} أيام · خلصت ${E.ar(Math.floor(part('r').done / x.cycle))} دورة</span></li></ul>
         <div class="small muted" style="margin-top:6px">${x.onTrack ? 'ماشي على الخطة.' : 'متأخر: ' + x.late.map(p => p.name + ' (' + daysTxt(p.behind) + ')').join('، ') + '. اللي فات بيظهر أول حاجة في صفحة اليوم.'}</div></div>
       <div class="card printable" data-s="worship"><h2>الأيام الجاية (لو مشيت يوم بيوم)</h2><div class="tblwrap"><table><thead><tr><th>اليوم</th>${x.parts.map(p => `<th>${p.name}</th>`).join('')}</tr></thead><tbody>${next.map(r => `<tr><td>${fmtDate(r.day)}</td>${r.cells.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
-      <div class="card" data-s="worship"><h2>اللي اتعلّم</h2>${hist.length ? `<ul class="list">${hist.map(dd => `<li><span class="tag" style="min-width:70px">${fmtDate(dd)}</span><span class="small" style="flex:1">${byDay[dd].map(h => `<span class="q-hrow"><span>${x.parts.find(p => p.key === h.part).name}: ${esc(E.quartersText(E.histQuarters(S, h)))}</span><button class="linkbtn" data-a="q-undo-i" data-i="${h.i}" aria-label="تراجع">↩ تراجع</button></span>`).join('')}</span></li>`).join('')}</ul><div class="small muted" style="margin-top:6px">دوست «تم» غلط؟ «تراجع» بيرجّع المقدار ده للجدول كأنه ما اتعلّمش.</div>` : '<div class="empty">لسه مفيش. أول «تم» من صفحة اليوم.</div>'}</div>
+      <div class="card" data-s="worship"><h2>اللي اتعلّم</h2>${hist.length ? `<ul class="list">${hist.map(dd => `<li><span class="tag" style="min-width:70px">${fmtDate(dd)}</span><span class="small" style="flex:1">${byDay[dd].map(h => `<span class="q-hrow"><span>${((x.parts.find(p => p.key === h.part) || {}).name) || ({ xa: 'القسم ١ (قديم)', xb: 'القسم ٢ (قديم)', xc: 'الجديد (قديم)', xr: 'القسم ٣ (قديم)' }[h.part] || '')}: ${esc(E.quartersText(E.histQuarters(S, h)))}</span><button class="linkbtn" data-a="q-undo-i" data-i="${h.i}" aria-label="تراجع">↩ تراجع</button></span>`).join('')}</span></li>`).join('')}</ul><div class="small muted" style="margin-top:6px">دوست «تم» غلط؟ «تراجع» بيرجّع المقدار ده للجدول كأنه ما اتعلّمش.</div>` : '<div class="empty">لسه مفيش. أول «تم» من صفحة اليوم.</div>'}</div>
       <div class="card" data-s="worship"><h2>تسميع الشيخ</h2>${QP.ismail.length ? `<ul class="list">${QP.ismail.slice().reverse().map(y => `<li><span class="tag">${fmtDate(y.date)}</span><span style="flex:1">${y.quarters ? esc(E.quartersText(y.quarters)) : E.ar((y.pages || []).length) + ' صفحات'}</span></li>`).join('')}</ul>` : '<div class="empty">بيتسجل من موعد الشيخ في جدول اليوم (تم ✓).</div>'}</div>
     </div>`;
   };
@@ -3271,8 +3315,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const qmShared = k => qmRS(k).s !== qmRE(k).s;
   const qmNext = k => { if (k >= 240) return null; const a = qmRS(k + 1); return `${qmSN()[a.s - 1].name} ${E.ar(a.a)}`; };
   const qmOpen = k => { const D = window.QM_DATA; return (D && D.q[k - 1] && D.q[k - 1][3]) || ''; };
-  const qmIn = () => { const o = {}; if (S.qplan) { const sc = E.qSections(S); for (const k of sc.A) o[k] = 'a'; for (const k of sc.B) o[k] = 'b'; for (const k of sc.C) o[k] = 'c'; } return o; };
-  const qmTag = (k, inSec) => inSec[k] ? `<span class="qm-tag">${inSec[k] === 'a' ? 'ق١' : inSec[k] === 'b' ? 'ق٢' : 'ق٣'}</span>` : '';
+  const qmIn = () => { const o = {}; if (S.qplan) { const sc = E.qSections(S); for (let k = 1; k <= (S.qplan.oldQ || 88); k++) o[k] = 'r'; for (const k of sc.C) o[k] = 'c'; } return o; };
+  const qmTag = (k, inSec) => inSec[k] ? `<span class="qm-tag">${inSec[k] === 'c' ? 'جديد' : 'قديم'}</span>` : '';
   const qmTabs = (active) => `<div class="chips" style="margin:2px 0 8px"><a class="btn sm ${active === 'all' ? '' : 'ghost'}" href="#qmapall">خريطة القرآن كله</a><a class="btn sm ${active === 'surah' ? '' : 'ghost'}" href="#qmap">خريطة السورة</a></div>`;
 
   /** خريطة السورة: كل أرباعها بترتيبها، برقم الربع الحقيقي في المصحف. */
@@ -3595,7 +3639,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <div class="arw">كله بيصب في</div>
       <div class="core"><b>اليوم</b><div class="small muted">المكان الوحيد اللي بتسجّل فيه</div><div class="row2">
         <div class="nd"><b>المواعيد</b><span>تم / ما تمّش، والدرس تحته «حضّرت»</span></div>
-        <div class="nd" style="--c:var(--c-worship)"><b>القرآن بالأرباع</b><span>القسمين ١ و٢ في ١٠ أيام، والجديد حزب للشيخ</span></div>
+        <div class="nd" style="--c:var(--c-worship)"><b>القرآن بالأرباع</b><span>القديم كله كل ١٠ أيام، والجديد جزء للشيخ كل جلسة</span></div>
         <div class="nd" style="--c:var(--c-sleep)"><b>النوم</b><span>كل نومة لوحدها، والمجموع بيتحسب لوحده</span></div>
         <div class="nd" style="--c:var(--c-work)"><b>الخيري والشغل</b><span>التلات والأربع: انزل بكام، وظروفها، ونسخ للواتس</span></div>
         <div class="nd" style="--c:var(--c-projects)"><b>المشاريع العلمية</b><span>خطوات بعلامة ✓، وخطوة «النهارده» بتظهر هنا</span></div></div></div>
@@ -3614,7 +3658,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
 </div>
         <div class="small muted">قبل الحفظ بيوريك هيروح فين، وتقدر تغيّر. وتحت التسجيل «اقتراحات»: أسئلة على حسب الصفحة، إجابتها من بياناتك.</div></div>
       <div class="tier" style="margin-top:4px"><div class="lbl">يومك في سطور</div><ol>
-        <li>الصبح: سطر النوم، و↻ التقويم لو فيه جديد.</li><li>القرآن: قيّم القسمين، وربع في كل صلاة.</li>
+        <li>الصبح: سطر النوم، و↻ التقويم لو فيه جديد.</li><li>القرآن: راجع القديم، وعلّم «تم» على الجديد في يوم الشيخ.</li>
         <li>المواعيد: علّم تم أو ما تمّش، و«حضّرت» للدرس.</li><li>أي رسالة من الجروب: الصقها. أي فلوس: زرار واحد.</li>
         <li>التلات والأربع: «انزل بكام»، انسخها للواتس، وبعد التوزيع «وزّعت».</li></ol></div>
     </div></div>`;
@@ -3782,7 +3826,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       title = `مراجعة القرآن <span class="small muted">(التعليم في «القرآن» فوق)</span>`; act2 = ok ? '<span class="tag hard">تم</span>' : `<span class="small muted">${E.ar(rv.filter(p => p.todayDone).length)} من ${E.ar(rv.length)}</span>`;
     } else if (b.type === 'event' && /تسمع|تسميع/.test(b.title) && S.qplan && S.qplan.prog) {
       const k = 'ev:' + b.eventId + '@' + d, es = S.taskStatus[k] || {}, due = E.ismailDue(S), last = S.qplan.ismail[S.qplan.ismail.length - 1];
-      title = `${esc(b.title)}<div class="small muted">${es.done && last && last.date === d ? 'سمّعت: ' + esc(E.quartersText(last.quarters)) : due.length ? 'تسمّع: ' + esc(E.quartersText(due)) : 'لسه مفيش جديد خلص من القسم ٣'}</div>`;
+      title = `${esc(b.title)}<div class="small muted">${es.done && last && last.date === d ? 'سمّعت: ' + esc(E.quartersText(last.quarters)) : due.length ? 'تسمّع: ' + esc(E.quartersText(due)) : 'لسه مفيش جديد خلص'}</div>`;
       act2 = evAct(k, es, `<button class="btn sm" data-a="ismail-done" data-k="${esc(k)}">تم ✓</button>`);
     } else if (q && b.type === 'quran') {
       const e = q.entry, cur = e.a && e.a === e.b ? e.a : null;
@@ -3886,8 +3930,9 @@ ${onceCard}
     const LV = { good: 'جيد', mid: 'متوسط', weak: 'ضعيف' };
     const col = p => {
       const head = `<div class="qc-h"><strong>${p.name}</strong><span class="small muted">${p.sub}</span>${p.todayDone ? '' : `<span class="qc-when">🕐 ${when(p.key)}</span>`}</div>`;
-      if (p.finished) return `<div class="qc is-done">${head}<div class="qc-amt">خلص الجديد لحد يس 🎉</div></div>`;
-      if (p.empty) return `<div class="qc">${head}<div class="qc-amt small muted">لسه مفيش. أول ما تدوس «تم» على ربع من الحفظ الجديد، بيدخل هنا.</div></div>`;
+      if (p.finished) return `<div class="qc is-done">${head}<div class="qc-amt">خلص الجديد لحد الناس 🎉</div></div>`;
+      if (p.empty) return `<div class="qc">${head}<div class="qc-amt small muted">لسه مفيش.</div></div>`;
+      if (p.key === 'c' && !p.sessDay && !p.behind && !p.todayDone) return `<div class="qc">${head.replace(/<span class="qc-when">.*?<\/span>/, '')}<span class="qc-tag">الجلسة الجاية: ${fmtDate(p.forDay)}</span><div class="qc-amt">${esc(p.cur.text)}</div><div class="small muted qc-foot">باقي ${E.ar(p.left)} جزء لحد الناس</div></div>`;
       const st = p.todayDone ? 'done' : p.behind ? 'late' : p.skipped ? 'skip' : 'open';
       const meta = p.todayDone ? `<span class="qc-tag ok">✓ تم النهارده</span>` : p.behind ? `<span class="qc-tag bad">متأخر ${daysTxt(p.behind)}: ده مقدار ${fmtDate(p.forDay)}</span>` : p.skipped ? '<span class="qc-tag">اترحل لبكرة</span>' : `${p.newCycle ? '<span class="qc-tag ok">🔁 دايرة جديدة من الأول</span>' : ''}<span class="qc-tag">مقدار النهارده${p.cycleDay ? ` · يوم ${E.ar(p.cycleDay)} من ${E.ar(p.cycleLen)}` : ''}</span>`;
       const lastH = S.qplan.hist.filter(h => h.part === p.key && h.date === d).slice(-1)[0];
@@ -3898,11 +3943,11 @@ ${onceCard}
       const next = p.todayDone ? `<div class="qc-next">${p.newCycle ? '<span class="qc-tag ok">🔁 الدايرة خلصت، دي دايرة جديدة من الأول</span>' : ''}<span class="qc-tag">اللي بعده: مقدار ${fmtDate(p.forDay)}${cyc}</span><div class="qc-amt">${esc(p.cur.text)}</div></div>` : '';
       const btns = p.todayDone ? `<div class="qc-btns"><button class="btn primary" data-a="q-tick" data-k="${p.key}">تم ✓</button></div>`
         : `<div class="qc-btns"><button class="btn primary" data-a="q-tick" data-k="${p.key}">تم ✓</button>${p.skipped || p.behind ? '' : `<button class="btn ghost" data-a="q-skip" data-k="${p.key}">لأ</button>`}</div>`;
-      return `<div class="qc st-${st}">${head}${meta}${p.todayDone ? '' : `<div class="qc-amt">${esc(p.cur.text)}</div>`}${did}${next}${btns}${p.left != null ? `<div class="small muted qc-foot">باقي ${E.ar(p.left)} ربع لحد يس</div>` : ''}</div>`;
+      return `<div class="qc st-${st}">${head}${meta}${p.todayDone ? '' : `<div class="qc-amt">${esc(p.cur.text)}</div>`}${did}${next}${btns}${p.left != null ? `<div class="small muted qc-foot">باقي ${E.ar(p.left)} جزء لحد الناس</div>` : ''}</div>`;
     };
     return `<div class="card quran" data-s="worship" style="margin-bottom:14px">
       <div class="q-top"><div class="q-ring ${x.onTrack ? 'ok' : 'bad'}"><strong>${E.ar(x.daysLeft)}</strong><span>يوم</span></div>
-        <div><h2 style="margin:0">القرآن</h2><div class="small">${x.onTrack ? 'ماشي على الخطة. باقي على رمضان ' + E.ar(x.daysLeft) + ' يوم.' : `متأخر: ${late || 'الجديد مش هيلحق يس قبل رمضان بالمعدل ده'}. اللي فات اترحل لوحده، ولو سمّعته النهارده الدايرة ترجع خضرا.`}</div></div></div>
+        <div><h2 style="margin:0">القرآن</h2><div class="small">${x.onTrack ? 'ماشي على الخطة. باقي على رمضان ' + E.ar(x.daysLeft) + ' يوم.' : `متأخر: ${late || 'الجديد مش هيلحق الناس قبل رمضان بالمعدل ده'}. اللي فات اترحل لوحده، ولو سمّعته النهارده الدايرة ترجع خضرا.`}</div></div></div>
       <div class="q-cols">${x.parts.map(col).join('')}</div></div>`;
   }
   // ------------------------------------------------------------- v4: scholarly projects = steps you add and tick
@@ -4650,3 +4695,4 @@ ${onceCard}
 </script>
 </body>
 </html>
+
