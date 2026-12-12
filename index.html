@@ -4017,7 +4017,7 @@ ${onceCard}
     const ses = { a: blk(b => b.type === 'quran'), c: blk(b => b.taskId === 'goal:g-q-asr') }; ses.r = ses.a;
     const when = k => k === 'b' ? 'في القيام والسنن الرواتب' : ses[k] ? `<bdi dir="ltr">${ses[k].start}–${ses[k].end}</bdi>` : 'مفيش وقت فاضي النهارده';
     const LV = { good: 'جيد', mid: 'متوسط', weak: 'ضعيف' };
-    const dayPill = (p, when) => (!p || p.behind || !(when || p.forDay)) ? '' : `<span class="qc-day" title="يوم الورد">يوم ${fmtDate(when || p.forDay)}</span>`;
+    const dayPill = (p, when) => (!p || !(when || p.forDay)) ? '' : `<span class="qc-day" title="يوم الورد">يوم ${fmtDate(when || p.forDay)}</span>`;
     const col = p => {
       const head = `<div class="qc-h"><strong>${p.name}</strong><span class="small muted">${p.sub}</span>${p.todayDone ? '' : `<span class="qc-when">🕐 ${when(p.key)}</span>`}</div>`;
       if (p.finished) return `<div class="qc is-done">${head}<div class="qc-amt">خلص الجديد لحد الناس 🎉</div></div>`;
