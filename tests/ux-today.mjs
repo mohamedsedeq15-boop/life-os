@@ -24,14 +24,16 @@
  *   6. it hides while scrolling down, STAYS hidden while stopped, returns on scroll up
  *   7. tapping «تم ✓» on a plan block actually marks it done
  *   8. (seeded) no onboarding/backup banners on an initialized profile
- *   9. (seeded) quran element: all four sections render with working «تم ✓» + level buttons
+ *   9. (seeded) quran element: today's amount split per surah / four quarters, each with its own «تم ✓»,
+ *      a ticked piece moves to «خلص» and is deducted from what is left, the weekly wird is shown, and the old
+ *      review is a row per amount that starts from where he actually is and drops into «خلص» when ticked
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const NOW = '2026-11-29T07:00:00'; // frozen clock: a plan block is active
+const NOW = '2026-12-13T07:00:00'; // frozen clock: a plan block is active (a Sunday: the week's recitation)
 const VW = 390, VH = 844, DSF = 2;
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
@@ -68,8 +70,12 @@ const { result: { sessionId } } = await send('Target.attachToTarget', { targetId
 const S = sessionId;
 await send('Page.enable', {}, S);
 if (SEED) {
-  const seed = fs.readFileSync(SEED, 'utf8').replace(/"[^"]*"_comment[^,]*,\s*/, '');
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('lifeos-state', ${JSON.stringify(seed)}); } catch (e) {}` }, S);
+  // The fixture keeps its own dates; its sync stamps are moved to now, so the «initialized profile» checks are about
+  // onboarding state and not about a calendar that was last synced weeks ago.
+  const raw = fs.readFileSync(SEED, 'utf8').replace(/"[^"]*"_comment[^,]*,\s*/, '');
+  const st = JSON.parse(raw);
+  if (st.sync) { const iso = new Date().toISOString(); st.sync.lastSync = Object.assign({}, st.sync.lastSync, { calendar: iso }); st.sync.lastDrive = iso.slice(0, 10); }
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('lifeos-state', ${JSON.stringify(JSON.stringify(st))}); } catch (e) {}` }, S);
 }
 await send('Emulation.setDeviceMetricsOverride', { width: VW, height: VH, deviceScaleFactor: DSF, mobile: true }, S);
 
@@ -139,6 +145,14 @@ const probe = await evaljs(`(() => {
     scrollW: de.scrollWidth, innerW: document.documentElement.clientWidth, wide,
     banners: ['أهلًا، خطوة واحدة', 'زامن التقويم', 'احفظ على درايف'].filter(t => view.textContent.includes(t)),
     qcCols: [...view.querySelectorAll('.qc')].map(c => ({ cls: c.className, btns: [...c.querySelectorAll('button')].map(b => b.textContent.trim()) })),
+    qcNew: !!view.querySelector('.qc-new'),
+    qsegs: view.querySelectorAll('.qc-new .qseg').length,
+    qsegBtns: view.querySelectorAll('.qc-new .qseg [data-a="q-seg"]').length,
+    qdone: view.querySelectorAll('.qdone .qseg').length,
+    qprog: ((view.querySelector('.qprog span') || {}).textContent || ''),
+    qweek: ((view.querySelector('.qwk') || {}).textContent || ''),
+    qrev: ((view.querySelector('.qc-rev') || {}).textContent || ''),
+    qrevBtns: view.querySelectorAll('.qc-rev .qseg [data-a="q-tick"]').length,
     ringBefore: ((view.querySelector('.ring span') || {}).textContent || '').trim(),
   };
 })()`);
@@ -180,32 +194,47 @@ const after = await evaljs(`({ ring: ((document.querySelector('#view .ring span'
   tags: document.querySelectorAll('#view .tag.hard').length })`);
 ck('done-click-marks-done', after.ring !== probe.ringBefore && after.tags > 0, 'ring ' + probe.ringBefore + ' -> ' + after.ring + ', done tags=' + after.tags);
 
-// seeded: quran element — tick «القسم ٣» and rate it
+// seeded: the Quran element — one piece per row, what is ticked is deducted, the week wird and the old review
 if (SEED) {
-  const q0 = probe.qcCols;
-  ck('quran-sections-render', q0.length === 4 && q0.every(c => c.btns.length > 0 || c.cls.includes('is-done') || c.btns.length === 0),
-    q0.length + ' sections: ' + q0.map(c => c.cls.replace('qc ', '') + '[' + c.btns.join('/') + ']').join(' '));
+  ck('quran-pieces-render', probe.qcNew && probe.qsegBtns > 0,
+    probe.qsegs + ' pieces on «الجديد», ' + probe.qsegBtns + ' of them open with a «تم» button');
+  // the week's wird runs from today (what is left is spread over the days ahead) to the coming session
+  ck('quran-week-wird', probe.qweek.includes('ورد الأسبوع') && probe.qweek.includes('13/12') && probe.qweek.includes('20/12'),
+    probe.qweek.replace(/\s+/g, ' ').trim().slice(0, 100) || 'weekly block missing');
   const qTick = await evaljs(`(() => {
-    const cols = [...document.querySelectorAll('.qc')];
-    const open = cols.find(c => c.classList.contains('st-open') && c.querySelector('[data-a="q-tick"]'));
-    if (!open) return { ok: false, why: 'no open section' };
-    open.querySelector('[data-a="q-tick"]').click();
-    return { ok: true, name: (open.querySelector('.qc-h strong') || {}).textContent };
+    const b = document.querySelector('.qc-new .qseg [data-a="q-seg"]');
+    if (!b) return { ok: false };
+    const row = b.closest('.qseg');
+    const name = (row.querySelector('strong') || {}).textContent;
+    const label = (row.querySelector('.qseg-n span') || {}).textContent;
+    b.click();
+    return { ok: true, name, label };
   })()`);
+  await sleep(700);
+  const qAfter = await evaljs(`({
+    done: document.querySelectorAll('.qdone .qseg').length,
+    prog: ((document.querySelector('.qprog span') || {}).textContent || '').trim(),
+    amt: ((document.querySelector('.qc-new .qc-amt') || {}).textContent || '').trim(),
+  })`);
+  ck('quran-piece-tick-deducts', qTick.ok && qAfter.done > probe.qdone && qAfter.prog !== probe.qprog.trim(),
+    qTick.ok ? '«' + qTick.name + ' · ' + qTick.label + '» → «خلص» (' + qAfter.done + '), progress ' + probe.qprog.trim() + ' → ' + qAfter.prog + ', left: ' + qAfter.amt.slice(0, 44) : 'no open piece to tick');
+  const wkAfter = await evaljs(`((document.querySelector('.qwk') || {}).textContent || '')`);
+  ck('quran-week-follows-progress', wkAfter && wkAfter !== probe.qweek, wkAfter ? 'week wird moved with the tick' : 'weekly block gone');
+  // the old review: starts from where he actually is, one row per amount, and a tick drops it into «خلص»
+  ck('quran-review-row', probe.qrev.includes('الأنعام') && probe.qrevBtns > 0,
+    probe.qrev.replace(/\s+/g, ' ').trim().slice(0, 90) || 'review card missing');
+  const rTick = await evaljs(`(() => { const b = document.querySelector('.qc-rev .qseg [data-a="q-tick"]'); if (!b) return { ok: false }; b.click(); return { ok: true }; })()`);
+  await sleep(700);
+  const rAfter = await evaljs(`({
+    done: document.querySelectorAll('.qc-rev .qdone .qseg').length,
+    lv: document.querySelectorAll('.qc-rev .qc-lv button').length,
+    txt: ((document.querySelector('.qc-rev') || {}).textContent || '').replace(/\s+/g, ' ').slice(0, 90),
+  })`);
+  const rated = await evaljs(`(() => { const b = [...document.querySelectorAll('.qc-rev .qc-lv button')].find(x => !x.classList.contains('on')); if (!b) return 0; b.click(); return 1; })()`);
   await sleep(600);
-  const qAfter = await evaljs(`(() => {
-    const cols = [...document.querySelectorAll('.qc')];
-    const done = cols.filter(c => c.classList.contains('st-done')).length;
-    const lv = [...document.querySelectorAll('.qc-lv button')];
-    const first = lv.find(b => !b.classList.contains('on'));
-    let rated = null;
-    if (first) { first.click(); }
-    return { done, lvCount: lv.length, clicked: first ? first.textContent.trim() : null };
-  })()`);
-  await sleep(600);
-  const qRated = await evaljs(`document.querySelectorAll('.qc-lv button.on').length`);
-  ck('quran-tick-works', qTick.ok && qAfter.done >= 2, qTick.ok ? '«' + qTick.name + '» ticked; done sections now ' + qAfter.done : qTick.why);
-  ck('quran-level-buttons-work', qAfter.lvCount > 0 && qRated > 0, qAfter.lvCount + ' level buttons, rated after click: ' + qRated + (qAfter.clicked ? ' (clicked «' + qAfter.clicked + '»)' : ''));
+  const ratedOn = await evaljs(`document.querySelectorAll('.qc-rev .qc-lv button.on').length`);
+  ck('quran-review-tick', rTick.ok && rAfter.done > 0 && rAfter.lv > 0,
+    rTick.ok ? 'review amount ticked → «خلص» (' + rAfter.done + '), rating buttons ' + rAfter.lv + ', rated ' + ratedOn : 'no review row to tick');
 }
 
 ws.close(); chrome.kill();
