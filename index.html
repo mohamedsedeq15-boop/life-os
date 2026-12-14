@@ -904,6 +904,18 @@ a.qm-tag{text-decoration:none}
 .kta{margin-top:3px!important;min-height:28px!important}
 
 @media (max-width:760px){ .ktbl td[data-h]::before,.ktbl td[data-h]:before{content:none!important;display:none!important} }
+
+/* 14 Dec: الخريطة = نفس شكل كارت الأهداف (فروع مرقّمة) — صف البند: خانة الاسم + قائمة الحالة الرباعية بس */
+.kbranch{display:block!important}
+.kbranch .kt{font-size:13.5px!important}
+.kitems{margin-top:6px;display:grid;gap:4px}
+.krow1{display:flex;gap:4px;align-items:center}
+.krow1 .kin{flex:1 1 0;min-width:0}
+.krow1 .ksel{flex:0 0 42%;width:42%;margin:0}
+
+.kadd1{display:flex!important;gap:4px!important;align-items:center!important;margin-top:5px!important}
+.kadd1 input{flex:1 1 0!important;min-width:0!important}
+.kadd1 .btn{flex:0 0 auto!important;width:auto!important;padding:2px 10px!important;font-size:13px!important;margin:0!important}
 </style>
 </head>
 <body>
@@ -4358,6 +4370,10 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     .sort((a, b) => ((a.it.ord ?? 9e9) - (b.it.ord ?? 9e9)) || (a.i - b.i))
     .map(x => x.it);
   const kColName = k => (K_FIVE.find(([x]) => x === k) || [, ''])[1];
+  /** 14 Dec (user): the map's four states. «لم يبدأ» keeps its stored value but displays as متجمد. */
+  const K_STATES = [['active', 'شغال'], ['done', 'منجز'], ['paused', 'متجمد'], ['hold', 'متوقف مؤقتًا']];
+  const stOf = it => it.status === 'todo' || !it.status ? 'paused' : it.status;
+  const K_MAP_ORDER = ['read', 'listen', 'hifz', 'study', 'give'];
 
   /** TOP — five numbered slots, filled from الخريطة whenever an item there is «شغال». */
   const knwGoals = gs => `<div class="card" data-s="knowledge"><h2>الأهداف</h2>
@@ -4388,6 +4404,20 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
           <button class="btn sm ghost kfull" data-a="k-add-day" data-id="${it.id}">＋ اليوم</button>
         </div>`; }).join('') || '<div class="kempty">لا شيء شغال هنا</div>'}</td>`;
     }).join('')}</tr></tbody></table></div></div>`;
+
+  /** 14 Dec (user): الخريطة renders exactly like الأهداف — numbered branches, and inside each branch one row per item:
+   *  the name field and the four-state dropdown. No wird, no progress, no extra details on this surface. */
+  const knwMapSimple = () => `<div class="card" data-s="knowledge"><h2>الخريطة</h2>
+    <ol class="kslots">${K_MAP_ORDER.map((tr, i) => {
+      const its = colItems(K_COL[tr]);
+      return `<li class="kslot kbranch"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${kColName(tr)}</span><span class="kv">${its.length ? E.ar(its.length) : ''}</span>
+        <div class="kitems">${its.map(it => `<div class="krow1">
+            <input type="text" class="kin" value="${esc(it.title)}" data-a="k-edit" data-id="${it.id}" data-f="title">
+            <select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          </div>`).join('')}
+          <form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd kadd1"><input type="text" name="title" placeholder="اسم البند" required><button class="btn sm" aria-label="إضافة">＋</button></form>
+        </div></li>`;
+    }).join('')}</ol></div>`;
 
   /** BOTTOM — الخريطة: five columns side by side, an add button in each, and the ورد setup for the item. */
   const knwMap = () => {
@@ -4423,8 +4453,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   V.knowledge = () => {
     const K = S.knowledge; if (!K) return V.books();
     return `${knwGoals((S.bigGoals || []).filter(g => g.file === 'knowledge'))}
-      <div style="margin-top:14px"></div>${knwExec()}
-      <div style="margin-top:14px"></div>${knwMap()}
+      <div style="margin-top:14px"></div>${knwMapSimple()}
       <div class="card" style="margin-top:14px"><h2>استيراد خطة</h2>
         <div class="small muted">الخطة بتتبني بره من الفهرست أو قائمة الحلقات، وبعدين تتلزق هنا أو تتفتح كرابط.</div>
         <form data-form="k-plan-import" style="margin-top:8px"><textarea name="json" rows="3" dir="ltr" placeholder='{"track":"read","title":"اسم الكتاب","parts":["المقدمة","الجزء الأول"]}' style="width:100%;font-size:12px"></textarea><button class="btn sm" style="margin-top:6px">استيراد</button></form></div>`;
