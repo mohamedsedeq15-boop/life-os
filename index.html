@@ -3333,6 +3333,23 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     document.querySelectorAll('details[data-qm-s]').forEach(x => { x.hidden = false; }); }
 
   // ------------------------------------------------------------ events
+  /** 14 Dec: a real first tap must act — a touch that stops a scroll never produces a click, so the tile listens to touchend too. */
+  let _sqTapAt = 0;
+  function sqTap(t) { const k = t.dataset.k, qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const on = t.classList.contains('on');
+        const r = on ? (k === 'c' ? E.quranUntickSpan(S, today(), qs) : E.quranUntickRQuarter(S, today(), qs))
+                     : (k === 'c' ? E.quranTickSpan(S, today(), qs) : E.quranTickRQuarter(S, today(), qs));
+        if (!r && S.qplan) {                                  // old review span: its own log, never qTicks/hist/prog
+          const d = today(); S.qplan.revTicks = S.qplan.revTicks || {};
+          const anyOn = qs.some(n => S.qplan.revTicks[d + '|c|' + n]);
+          qs.forEach(n => { const kk = d + '|c|' + n; if (anyOn) delete S.qplan.revTicks[kk]; else S.qplan.revTicks[kk] = true; });
+          save(); render(); toast(anyOn ? '↩ اتشال التعليم' : '✓ اتعلّم'); return;
+        }
+        save(); render(); if (r) toast((on ? '↩ ' : '✓ ') + r.text); }
+  document.addEventListener('touchend', e => {
+    const el = e.target && e.target.closest ? e.target.closest('.sq') : null; if (!el) return;
+    const now = Date.now(); if (now - _sqTapAt < 400) return; _sqTapAt = now;
+    e.preventDefault(); sqTap(el);
+  }, { passive: false });
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-qm]'); if (!t) return; const a = t.dataset.qm, { state: S, save, render, toast } = L();
     if (a === 'lv') { e.preventDefault(); e.stopPropagation(); const q = +t.dataset.q, v = M.setLevel(S, q, t.dataset.lv); save();
@@ -5732,16 +5749,7 @@ ${onceCard}
         const boxes = [...document.querySelectorAll('#wn-days input')], days = boxes.filter(b => b.checked).map(b => +b.dataset.k).sort();
         if (boxes.length && days.length < 7) w.days = days;
         S.awrad.push(w); closeModal(); save(); render(); toast('اتضاف ✓'); break; }
-      case 'sq-tap': { const k = t.dataset.k, qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const on = t.classList.contains('on');
-        const r = on ? (k === 'c' ? E.quranUntickSpan(S, today(), qs) : E.quranUntickRQuarter(S, today(), qs))
-                     : (k === 'c' ? E.quranTickSpan(S, today(), qs) : E.quranTickRQuarter(S, today(), qs));
-        if (!r && S.qplan) {                                  // old review span: its own log, never qTicks/hist/prog
-          const d = today(); S.qplan.revTicks = S.qplan.revTicks || {};
-          const anyOn = qs.some(n => S.qplan.revTicks[d + '|c|' + n]);
-          qs.forEach(n => { const kk = d + '|c|' + n; if (anyOn) delete S.qplan.revTicks[kk]; else S.qplan.revTicks[kk] = true; });
-          save(); render(); toast(anyOn ? '↩ اتشال التعليم' : '✓ اتعلّم'); break;
-        }
-        save(); render(); if (r) toast((on ? '↩ ' : '✓ ') + r.text); break; }
+      case 'sq-tap': { _sqTapAt = Date.now(); sqTap(t); break; }
       case 'sq-open': { const key = t.dataset.t, el = document.getElementById(key); const wasOpen = el ? !el.classList.contains('is-closed') : false; SQ_STATE.set(key, !wasOpen); if (el) el.classList.toggle('is-closed', wasOpen); const c = t.querySelector('.sq-caret'); if (c) c.classList.toggle('is-up', !wasOpen); t.setAttribute('aria-expanded', String(!wasOpen)); break; }
       case 'q-seg-undo': { const qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const r = E.quranUntickSpan(S, today(), qs); save(); render(); if (r) toast('↩ رجع للورد: ' + r.text); break; }
       case 'q-tick': { const u = E.quranTick(S, today(), t.dataset.k); save(); render(); if (u) toast('✓ ' + E.quartersText(u.quarters)); break; }
@@ -5925,7 +5933,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612141501';
+    const BUILD = '202612141738';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
