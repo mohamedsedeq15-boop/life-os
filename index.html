@@ -922,13 +922,17 @@ a.qm-tag{text-decoration:none}
 
 /* ===== 14 Dec (his standing rule): separators, nothing crammed, one title treatment, clear counters ===== */
 .card{padding:16px 18px!important;margin-bottom:16px!important}
-.card h2{color:var(--accent)!important;font-size:15.5px!important;font-weight:700!important;margin:0 0 12px!important;padding:0 0 10px!important;border-bottom:1px solid var(--line2)!important}
+.card h2{color:#f08a1e!important;font-size:15.5px!important;font-weight:700!important;margin:0 0 12px!important;padding:0 0 10px!important;border-bottom:1px solid var(--line2)!important}
 .list li{padding:11px 0!important;gap:12px!important;border-bottom:1px solid var(--line)!important}
 .list li:last-child{border-bottom:0!important}
-.wkct{flex:0 0 auto!important;min-width:46px!important;text-align:center!important;background:#000!important;border:1px solid #f08a1e!important;color:#f08a1e!important;border-radius:99px!important;padding:2px 9px!important;font-size:13px!important;font-weight:700!important;font-variant-numeric:tabular-nums}
+.wkct{flex:0 0 auto!important;min-width:36px!important;text-align:center!important;background:transparent!important;border:1px solid color-mix(in srgb,#f08a1e 70%,transparent)!important;color:#f08a1e!important;border-radius:99px!important;padding:0 6px!important;font-size:11.5px!important;font-weight:600!important;line-height:1.7!important;font-variant-numeric:tabular-nums;opacity:.95}
 #view{padding-bottom:170px!important}
 .sq.on{background:#2f8f5b!important;border-color:#2f8f5b!important;color:#fff!important}
 .sq.on .sq-n,.sq.on .sq-w{color:#fff!important}
+
+/* 14 Dec (user): the percentage chip beside each surah name — black, orange border, orange text (incl. the zero state) */
+.sq-pct{background:#000!important;border:1px solid #f08a1e!important;color:#f08a1e!important}
+.sq-pct *{color:#f08a1e!important}
 </style>
 </head>
 <body>
@@ -5870,7 +5874,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612141116';
+    const BUILD = '202612141117';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
