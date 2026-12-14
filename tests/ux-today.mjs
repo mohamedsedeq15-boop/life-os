@@ -194,47 +194,56 @@ const after = await evaljs(`({ ring: ((document.querySelector('#view .ring span'
   tags: document.querySelectorAll('#view .tag.hard').length })`);
 ck('done-click-marks-done', after.ring !== probe.ringBefore && after.tags > 0, 'ring ' + probe.ringBefore + ' -> ' + after.ring + ', done tags=' + after.tags);
 
-// seeded: the Quran element — one piece per row, what is ticked is deducted, the week wird and the old review
+// seeded: the Quran element — a card per surah with numbered squares, name + percentage + squares only
 if (SEED) {
-  ck('quran-pieces-render', probe.qcNew && probe.qsegBtns > 0,
-    probe.qsegs + ' pieces on «الجديد», ' + probe.qsegBtns + ' of them open with a «تم» button');
-  // the week's wird runs from today (what is left is spread over the days ahead) to the coming session
-  ck('quran-week-wird', probe.qweek.includes('ورد الأسبوع') && probe.qweek.includes('13/12') && probe.qweek.includes('20/12'),
-    probe.qweek.replace(/\s+/g, ' ').trim().slice(0, 100) || 'weekly block missing');
-  const qTick = await evaljs(`(() => {
-    const b = document.querySelector('.qc-new .qseg [data-a="q-seg"]');
-    if (!b) return { ok: false };
-    const row = b.closest('.qseg');
-    const name = (row.querySelector('strong') || {}).textContent;
-    const label = (row.querySelector('.qseg-n span') || {}).textContent;
-    b.click();
-    return { ok: true, name, label };
+  const cards = await evaljs(`(() => {
+    const nc = document.querySelector('.qc-new'), rc = document.querySelector('.qc-rev');
+    const info = el => el ? { cards: el.querySelectorAll('.sq-card').length, sq: el.querySelectorAll('.sq').length, pct: [...el.querySelectorAll('.sq-pct')].map(x => x.textContent.trim()) } : null;
+    return { nc: info(nc), rc: info(rc),
+      revFirst: rc ? ((rc.querySelector('.sq-card strong') || {}).textContent || '') : '',
+      revFirstNums: rc ? [...rc.querySelectorAll('.sq-card:first-of-type .sq-n')].map(b => b.textContent.trim()).slice(0, 3) : [],
+      revFirstWords: rc ? [...rc.querySelectorAll('.sq-card:first-of-type .sq-w')].map(b => b.textContent.trim()).slice(0, 3) : [],
+      text: document.body.innerText };
   })()`);
+  ck('quran-cards-render', cards.nc && cards.nc.cards > 0 && cards.nc.sq > 0 && cards.nc.pct.length === cards.nc.cards,
+    cards.nc ? cards.nc.cards + ' surah cards · ' + cards.nc.sq + ' squares · first: ' + cards.nc.pct[0] : 'no surah cards on «الجديد»');
+  const arrow = await evaljs(`(() => { const cards = [...document.querySelectorAll('.qc-new .sq-card, .qc-rev .sq-card')];
+    const withArrow = cards.filter(c => c.querySelector('.sq-caret')).length;
+    const h = document.querySelector('.qc-new .sq-head'); const before = h.getAttribute('aria-expanded');
+    h.click(); const mid = h.getAttribute('aria-expanded'); h.click(); const after = h.getAttribute('aria-expanded');
+    return { cards: cards.length, withArrow, before, mid, after }; })()`);
+  await sleep(300);
+  ck('quran-every-surah-folds', arrow.cards > 0 && arrow.withArrow === arrow.cards && arrow.mid !== arrow.before && arrow.after === arrow.before,
+    arrow.withArrow + '/' + arrow.cards + ' surah cards have an arrow · fold ' + arrow.before + '→' + arrow.mid + '→' + arrow.after);
+  ck('quran-no-explainers', !/محسوب منجز|الباقي باهت|دوس على المربع|مش من أول السورة|اتعلّم/.test(cards.text),
+    'no explainer lines or colour key inside the Quran cards');
+
+  await evaljs(`(() => { const h = document.querySelector('.qc-new .sq-head'); if (h && h.getAttribute('aria-expanded') === 'false') h.click(); return 1; })()`);
+  await sleep(400);
+  const tickOne = await evaljs(`(() => { const b = document.querySelector('.qc-new .sq[data-k="c"]:not(.on)'); if (!b) return { ok: false };
+    const card = b.closest('.sq-card'); const before = (card.querySelector('.sq-pct') || {}).textContent.trim(); b.click(); return { ok: true, before }; })()`);
   await sleep(700);
-  const qAfter = await evaljs(`({
-    done: document.querySelectorAll('.qdone .qseg').length,
-    prog: ((document.querySelector('.qprog span') || {}).textContent || '').trim(),
-    amt: ((document.querySelector('.qc-new .qc-amt') || {}).textContent || '').trim(),
-  })`);
-  ck('quran-piece-tick-deducts', qTick.ok && qAfter.done > probe.qdone && qAfter.prog !== probe.qprog.trim(),
-    qTick.ok ? '«' + qTick.name + ' · ' + qTick.label + '» → «خلص» (' + qAfter.done + '), progress ' + probe.qprog.trim() + ' → ' + qAfter.prog + ', left: ' + qAfter.amt.slice(0, 44) : 'no open piece to tick');
-  const wkAfter = await evaljs(`((document.querySelector('.qwk') || {}).textContent || '')`);
-  ck('quran-week-follows-progress', wkAfter && wkAfter !== probe.qweek, wkAfter ? 'week wird moved with the tick' : 'weekly block gone');
-  // the old review: starts from where he actually is, one row per amount, and a tick drops it into «خلص»
-  ck('quran-review-row', probe.qrev.includes('الأنعام') && probe.qrevBtns > 0,
-    probe.qrev.replace(/\s+/g, ' ').trim().slice(0, 90) || 'review card missing');
-  const rTick = await evaljs(`(() => { const b = document.querySelector('.qc-rev .qseg [data-a="q-tick"]'); if (!b) return { ok: false }; b.click(); return { ok: true }; })()`);
+  const afterTick = await evaljs(`(() => { const c = document.querySelector('.qc-new .sq-card'); return { pct: (c.querySelector('.sq-pct') || {}).textContent.trim(), on: c.querySelectorAll('.sq.on').length }; })()`);
+  ck('quran-square-tick', tickOne.ok && afterTick.on > 0 && afterTick.pct !== tickOne.before,
+    tickOne.ok ? 'tap a square → ' + tickOne.before + ' → ' + afterTick.pct + ' (' + afterTick.on + ' on)' : 'no square to tap');
+
+  const undo = await evaljs(`(() => { const b = document.querySelector('.qc-new .sq.on'); if (!b) return { ok: false }; b.click(); return { ok: true }; })()`);
   await sleep(700);
-  const rAfter = await evaljs(`({
-    done: document.querySelectorAll('.qc-rev .qdone .qseg').length,
-    lv: document.querySelectorAll('.qc-rev .qc-lv button').length,
-    txt: ((document.querySelector('.qc-rev') || {}).textContent || '').replace(/\s+/g, ' ').slice(0, 90),
-  })`);
-  const rated = await evaljs(`(() => { const b = [...document.querySelectorAll('.qc-rev .qc-lv button')].find(x => !x.classList.contains('on')); if (!b) return 0; b.click(); return 1; })()`);
-  await sleep(600);
-  const ratedOn = await evaljs(`document.querySelectorAll('.qc-rev .qc-lv button.on').length`);
-  ck('quran-review-tick', rTick.ok && rAfter.done > 0 && rAfter.lv > 0,
-    rTick.ok ? 'review amount ticked → «خلص» (' + rAfter.done + '), rating buttons ' + rAfter.lv + ', rated ' + ratedOn : 'no review row to tick');
+  const afterUndo = await evaljs(`(() => { const c = document.querySelector('.qc-new .sq-card'); return { pct: (c.querySelector('.sq-pct') || {}).textContent.trim(), on: c.querySelectorAll('.sq.on').length }; })()`);
+  ck('quran-square-undo', undo.ok && afterUndo.pct === tickOne.before,
+    undo.ok ? 'second tap takes it back → ' + afterUndo.pct : 'no green square to take back');
+
+  ck('quran-review-from-place', cards.rc && cards.rc.cards > 0 && cards.revFirst.includes('الأنعام') && cards.revFirstNums[0] === '٢' && /\S/.test(cards.revFirstWords[0] || ''),
+    cards.rc ? cards.revFirst + ' starts at الربع ' + cards.revFirstNums[0] + ' «' + (cards.revFirstWords[0] || '') + '» · ' + cards.rc.cards + ' cards' : 'no review cards');
+
+  await evaljs(`(() => { const h = document.querySelector('.qc-rev .sq-head'); if (h && h.getAttribute('aria-expanded') === 'false') h.click(); return 1; })()`);
+  await sleep(400);
+  const rt = await evaljs(`(() => { const b = document.querySelector('.qc-rev .sq[data-k="r"]:not(.on)'); if (!b) return { ok: false };
+    const card = b.closest('.sq-card'); const before = (card.querySelector('.sq-pct') || {}).textContent.trim(); b.click(); return { ok: true, before }; })()`);
+  await sleep(700);
+  const rtAfter = await evaljs(`(() => { const c = document.querySelector('.qc-rev .sq-card'); return { pct: (c.querySelector('.sq-pct') || {}).textContent.trim(), on: c.querySelectorAll('.sq.on').length }; })()`);
+  ck('quran-review-tick', rt.ok && rtAfter.pct !== rt.before,
+    rt.ok ? 'review square tapped → ' + rt.before + ' → ' + rtAfter.pct : 'no review square to tap');
 }
 
 ws.close(); chrome.kill();

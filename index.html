@@ -545,6 +545,29 @@ body{
   :root:not([data-theme="light"]) .qc{background:var(--panel)}
 }
 :root[data-theme="dark"] body{background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, var(--bg)) 0, var(--bg) 340px); background-attachment:fixed}
+
+  /* 14 Dec (user): each surah is a card with numbered quarter squares */
+  .sq-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:13px 14px;margin:0}
+  .sq-cards{display:flex;flex-direction:column;gap:10px}
+  .sq-grid+.sq-bar{margin-top:11px}
+  .sq-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0 0 11px;font:inherit;color:inherit;cursor:pointer;text-align:start}
+  .sq-head[disabled]{cursor:default}
+  .sq-head strong{font-size:15px}
+  .sq-pct{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--muted);background:#f6f3ec;border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .sq-caret{font-size:12px;color:var(--muted);transition:transform .15s;padding:0 2px}
+  .sq-caret.is-up{transform:rotate(180deg)}
+  .sq-grid{display:grid;grid-template-columns:repeat(auto-fill,63px);gap:7px;justify-content:flex-start;direction:rtl}
+  .sq-body.is-closed{display:none}
+  .sq-grp+.sq-grp{margin-top:11px}
+  .sq-grp-h{font-size:10.5px;font-weight:700;color:var(--muted);margin:0 2px 7px;text-align:start}
+  .sq{min-height:62px;border-radius:11px;border:1.5px solid var(--line2);background:var(--panel);color:#9a9484;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:6px 4px;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
+  .sq-n{font-size:11px;font-weight:800;line-height:1;opacity:.9}
+  .sq-w{font-size:9.5px;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .sq.on{background:var(--ok);border-color:var(--ok);color:#fff}
+  .sq.off{background:var(--panel);border-color:var(--line2);color:var(--muted)}
+  .sq-bar{height:6px;border-radius:999px;background:#eee9df;overflow:hidden;margin-top:9px}
+  .sq-bar i{display:block;height:100%;background:var(--ok);border-radius:999px}
+  .sq-note{font-size:11.5px;color:var(--muted);margin:8px 2px 0;line-height:1.7}
 </style>
 </head>
 <body>
@@ -1587,6 +1610,8 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   };
   /** The 240 quarters (أرباع الأحزاب) of the Madani mushaf: [surah no, first ayah, page]. The smallest unit of the plan is a quarter. */
   const Q_QUARTERS = [[1,1,1],[2,26,5],[2,44,7],[2,60,9],[2,75,11],[2,92,14],[2,106,17],[2,124,19],[2,142,22],[2,158,24],[2,177,27],[2,189,29],[2,203,32],[2,219,34],[2,233,37],[2,243,39],[2,253,42],[2,263,44],[2,272,46],[2,283,49],[3,15,51],[3,33,54],[3,52,56],[3,75,59],[3,93,62],[3,113,64],[3,133,67],[3,153,69],[3,171,72],[3,186,74],[4,1,77],[4,12,79],[4,24,82],[4,36,84],[4,58,87],[4,74,89],[4,88,92],[4,100,94],[4,114,97],[4,135,100],[4,148,102],[4,163,104],[5,1,106],[5,12,109],[5,27,112],[5,41,114],[5,51,117],[5,67,119],[5,82,121],[5,97,124],[5,109,126],[6,13,129],[6,36,132],[6,59,134],[6,74,137],[6,95,140],[6,111,142],[6,127,144],[6,141,146],[6,151,148],[7,1,151],[7,31,154],[7,47,156],[7,65,158],[7,88,162],[7,117,164],[7,142,167],[7,156,170],[7,171,173],[7,189,175],[8,1,177],[8,22,179],[8,41,182],[8,61,184],[9,1,187],[9,19,189],[9,34,192],[9,46,194],[9,60,196],[9,75,199],[9,93,201],[9,111,204],[9,122,206],[10,11,209],[10,26,212],[10,53,214],[10,71,217],[10,90,219],[11,6,222],[11,24,224],[11,41,226],[11,61,228],[11,84,231],[11,108,233],[12,7,236],[12,30,238],[12,53,242],[12,77,244],[12,101,247],[13,5,249],[13,19,252],[13,35,254],[14,10,256],[14,28,259],[15,1,262],[15,50,264],[16,1,267],[16,30,270],[16,51,272],[16,75,275],[16,90,277],[16,111,280],[17,1,282],[17,23,284],[17,50,287],[17,70,289],[17,99,292],[18,17,295],[18,32,297],[18,51,299],[18,75,302],[18,99,304],[19,22,306],[19,59,309],[20,1,312],[20,55,315],[20,83,317],[20,111,319],[21,1,322],[21,29,324],[21,51,326],[21,83,329],[22,1,332],[22,19,334],[22,38,336],[22,60,339],[23,1,342],[23,36,344],[23,75,347],[24,1,350],[24,21,352],[24,35,354],[24,53,356],[25,1,359],[25,21,362],[25,53,364],[26,1,367],[26,52,369],[26,111,371],[26,181,374],[27,1,377],[27,27,379],[27,56,382],[27,82,384],[28,12,386],[28,29,389],[28,51,392],[28,76,394],[29,1,396],[29,26,399],[29,46,402],[30,1,404],[30,31,407],[30,54,410],[31,22,413],[32,11,415],[33,1,418],[33,18,420],[33,31,422],[33,51,425],[33,60,426],[34,10,429],[34,24,431],[34,46,433],[35,15,436],[35,41,439],[36,28,442],[36,60,444],[37,22,446],[37,83,449],[37,145,451],[38,21,454],[38,52,456],[39,8,459],[39,32,462],[39,53,464],[40,1,467],[40,21,469],[40,41,472],[40,66,474],[41,9,477],[41,25,479],[41,47,482],[42,13,484],[42,27,486],[42,51,488],[43,24,491],[43,57,493],[44,17,496],[45,12,499],[46,1,502],[46,21,505],[47,10,507],[47,33,510],[48,18,513],[49,1,515],[49,14,517],[50,27,519],[51,31,522],[52,24,524],[53,26,526],[54,9,529],[55,1,531],[56,1,534],[56,75,536],[57,16,539],[58,1,542],[58,14,544],[59,11,547],[60,7,550],[62,1,553],[63,4,554],[65,1,558],[66,1,560],[67,1,562],[68,1,564],[69,1,566],[70,19,569],[72,1,572],[73,20,575],[75,1,577],[76,19,579],[78,1,582],[80,1,585],[82,1,587],[84,1,589],[87,1,591],[90,1,594],[94,1,596],[100,9,599]];
+  const Q_HEAD = ["بسم الله الرحمن","إن الله لا","أتأمرون الناس بالبر","وإذ استسقى موسى","أفتطمعون أن يؤمنوا","ولقد جاءكم موسى","ما ننسخ من","وإذ ابتلى إبرهم","سيقول السفهاء من","إن الصفا والمروة","ليس البر أن","يسلونك عن الأهلة","واذكروا الله في","يسلونك عن الخمر","والولدت يرضعن أولدهن","ألم تر إلى","تلك الرسل فضلنا","قول معروف ومغفرة","ليس عليك هدىهم","وإن كنتم على","قل أؤنبئكم بخير","إن الله اصطفى","فلما أحس عيسى","ومن أهل الكتب","كل الطعام كان","ليسوا سواء من","وسارعوا إلى مغفرة","إذ تصعدون ولا","يستبشرون بنعمة من","لتبلون في أمولكم","يأيها الناس اتقوا","ولكم نصف ما","والمحصنت من النساء","واعبدوا الله ولا","إن الله يأمركم","فليقتل في سبيل","فما لكم في","ومن يهاجر في","لا خير في","يأيها الذين ءامنوا","لا يحب الله","إنا أوحينا إليك","يأيها الذين ءامنوا","ولقد أخذ الله","واتل عليهم نبأ","يأيها الرسول لا","يأيها الذين ءامنوا","يأيها الرسول بلغ","لتجدن أشد الناس","جعل الله الكعبة","يوم يجمع الله","وله ما سكن","إنما يستجيب الذين","وعنده مفاتح الغيب","وإذ قال إبرهيم","إن الله فالق","ولو أننا نزلنا","لهم دار السلم","وهو الذي أنشأ","قل تعالوا أتل","المص","يبني ءادم خذوا","وإذا صرفت أبصرهم","وإلى عاد أخاهم","قال الملأ الذين","وأوحينا إلى موسى","ووعدنا موسى ثلثين","واكتب لنا في","وإذ نتقنا الجبل","هو الذي خلقكم","يسلونك عن الأنفال","إن شر الدواب","واعلموا أنما غنمتم","وإن جنحوا للسلم","براءة من الله","أجعلتم سقاية الحاج","يأيها الذين ءامنوا","ولو أرادوا الخروج","إنما الصدقت للفقراء","ومنهم من عهد","إنما السبيل على","إن الله اشترى","وما كان المؤمنون","ولو يعجل الله","للذين أحسنوا الحسنى","ويستنبونك أحق هو","واتل عليهم نبأ","وجوزنا ببني إسرءيل","وما من دابة","مثل الفريقين كالأعمى","وقال اركبوا فيها","وإلى ثمود أخاهم","وإلى مدين أخاهم","وأما الذين سعدوا","لقد كان في","وقال نسوة في","وما أبرئ نفسي","قالوا إن يسرق","رب قد ءاتيتني","وإن تعجب فعجب","أفمن يعلم أنما","مثل الجنة التي","قالت رسلهم أفي","ألم تر إلى","الر تلك ءايت","وأن عذابي هو","أتى أمر الله","وقيل للذين اتقوا","وقال الله لا","ضرب الله مثلا","إن الله يأمر","يوم تأتي كل","سبحن الذي أسرى","وقضى ربك ألا","قل كونوا حجارة","ولقد كرمنا بني","أولم يروا أن","وترى الشمس إذا","واضرب لهم مثلا","ما أشهدتهم خلق","قال ألم أقل","وتركنا بعضهم يومئذ","فحملته فانتبذت به","فخلف من بعدهم","طه","منها خلقنكم وفيها","وما أعجلك عن","وعنت الوجوه للحي","اقترب للناس حسابهم","ومن يقل منهم","ولقد ءاتينا إبرهيم","وأيوب إذ نادى","يأيها الناس اتقوا","هذان خصمان اختصموا","إن الله يدفع","ذلك ومن عاقب","قد أفلح المؤمنون","هيهات هيهات لما","ولو رحمنهم وكشفنا","سورة أنزلنها وفرضنها","يأيها الذين ءامنوا","الله نور السموت","وأقسموا بالله جهد","تبارك الذي نزل","وقال الذين لا","وهو الذي مرج","طسم","وأوحينا إلى موسى","قالوا أنؤمن لك","أوفوا الكيل ولا","طس تلك ءايت","قال سننظر أصدقت","فما كان جواب","وإذا وقع القول","وحرمنا عليه المراضع","فلما قضى موسى","ولقد وصلنا لهم","إن قرون كان","الم","فامن له لوط","ولا تجدلوا أهل","الم","منيبين إليه واتقوه","الله الذي خلقكم","ومن يسلم وجهه","قل يتوفىكم ملك","يأيها النبي اتق","قد يعلم الله","ومن يقنت منكن","ترجي من تشاء","لئن لم ينته","ولقد ءاتينا داود","قل من يرزقكم","قل إنما أعظكم","يأيها الناس أنتم","إن الله يمسك","وما أنزلنا على","ألم أعهد إليكم","احشروا الذين ظلموا","وإن من شيعته","فنبذنه بالعراء وهو","وهل أتىك نبؤا","وعندهم قصرت الطرف","وإذا مس الإنسن","فمن أظلم ممن","قل يعبادي الذين","حم","أولم يسيروا في","ويقوم ما لي","قل إني نهيت","قل أئنكم لتكفرون","وقيضنا لهم قرناء","إليه يرد علم","شرع لكم من","ولو بسط الله","وما كان لبشر","قل أولو جئتكم","ولما ضرب ابن","ولقد فتنا قبلهم","الله الذي سخر","حم","واذكر أخا عاد","أفلم يسيروا في","يأيها الذين ءامنوا","لقد رضي الله","يأيها الذين ءامنوا","قالت الأعراب ءامنا","قال قرينه ربنا","قال فما خطبكم","ويطوف عليهم غلمان","وكم من ملك","كذبت قبلهم قوم","الرحمن","إذا وقعت الواقعة","فلا أقسم بموقع","ألم يأن للذين","قد سمع الله","ألم تر إلى","ألم تر إلى","عسى الله أن","يسبح لله ما","وإذا رأيتهم تعجبك","يأيها النبي إذا","يأيها النبي لم","تبرك الذي بيده","ن والقلم وما","الحاقة","إن الإنسن خلق","قل أوحي إلي","إن ربك يعلم","لا أقسم بيوم","ويطوف عليهم ولدن","عم يتساءلون","عبس وتولى","إذا السماء انفطرت","إذا السماء انشقت","سبح اسم ربك","لا أقسم بهذا","ألم نشرح لك","أفلا يعلم إذا"]; // 14 Dec: first words of each quarter start (Tanzil Uthmani, marks stripped)
+  const qHead = q => Q_HEAD[q - 1] || '';
   const qSno = q => q === 1 ? 2 : Q_QUARTERS[q - 1][0]; // the first quarter (الفاتحة + البقرة ١–٢٥) counts as البقرة's first
   const qPage = q => Q_QUARTERS[q - 1][2], qSurah = q => Q_SURAH[qSno(q) - 1][1];
   const qSurahCount = q => { let n = 0; for (let i = 1; i <= 240; i++) if (qSno(i) === qSno(q)) n++; return n; };
@@ -1878,7 +1903,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     const q = state.qplan; if (!q || !q.cDaily || !Array.isArray(quarters) || !quarters.length) return null;
     const cf = q.cFrom || q.start; if (day < cf) return null;
     const x = quranToday(state, day), p = x && x.parts.find(y => y.key === 'c'); if (!p || p.finished) return null;
-    const allowed = new Set((p.week && isSess(day)) ? p.week.quarters : (p.cur ? p.cur.quarters : []));
+    const allowed = new Set([].concat(p.week ? p.week.quarters : [], p.cur ? p.cur.quarters : []));
     const qs = quarters.map(Number).filter(n => allowed.has(n)); if (!qs.length) return null;
     const rec = new Set(qRecited(state)), add = qs.filter(n => !rec.has(n)); if (!add.length) return null;
     q.qTicks = q.qTicks || {}; for (const n of add) q.qTicks[String(n)] = true;
@@ -1904,6 +1929,29 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     for (const n of qs) delete (q.qTicks || {})[String(n)];
     const t = state.taskStatus['quran@' + day]; if (t) t.done = false;
     return { quarters: qs, text: quartersText(qs) };
+  }
+  /** 14 Dec (user): the old review is ticked quarter by quarter inside its surah card; the amount completes when all its quarters are on. */
+  function quranTickRQuarter(state, day, quarters) {
+    const q = state.qplan; if (!q || !Array.isArray(quarters) || !quarters.length) return null;
+    const u = q.prog.r || 0, amt = qUnitQuarters(state, 'r', u), set = new Set(qOld(state));
+    const qs = quarters.map(Number).filter(n => set.has(n)); if (!qs.length) return null;
+    q.rTicks = q.rTicks || {}; for (const n of qs) q.rTicks[String(n)] = true;
+    if (amt.every(n => q.rTicks[String(n)])) {
+      for (const n of amt) delete q.rTicks[String(n)];
+      q.prog.r = u + 1; q.hist.push({ part: 'r', u, date: day, qs: amt.slice() });
+      return { quarters: qs, completed: true, text: quartersText(qs) };
+    }
+    return { quarters: qs, completed: false, text: quartersText(qs) };
+  }
+  function quranUntickRQuarter(state, day, quarters) {
+    const q = state.qplan; if (!q || !Array.isArray(quarters) || !quarters.length) return null;
+    const qs = quarters.map(Number); let hit = false;
+    for (const n of qs) if (q.rTicks && q.rTicks[String(n)]) { delete q.rTicks[String(n)]; hit = true; }
+    for (let i = (q.hist || []).length - 1; i >= 0 && !hit; i--) {
+      const h = q.hist[i];
+      if (h.part === 'r' && h.date === day && h.qs && h.qs.length && h.qs.every(n => qs.includes(n))) { quranUndoEntry(state, i); hit = true; }
+    }
+    return hit ? { quarters: qs, text: quartersText(qs) } : null;
   }
   /** 5 Dec (user): two sections only. Old history is kept (renamed so it never collides), progress restarts on the new plan. */
   function seedQuranV6(state) {
@@ -2659,7 +2707,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   }
 
   const API = { Q_QUARTERS, qSections, AREAS, CATS, AREA_TO_CAT, DAY_NAMES, SLOT, hm, toMin, dateStr, parseDate, addDays, weekday, localStamp, relMin, daysBetween, weekStart, range, uid, clone, ar, fmtDur, hash,
-    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, seedQuranV6, seedQuranV7, seedQuranV8, seedQuranV9, seedQuranV10, ayahSpan, weekOf, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranTickQuarter, qOld, qReviewPool, qSegments, qChunks, qWeekWird, quranTickSpan, quranUntickSpan, quranUndo, quranUndoEntry, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
+    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, qIndexInSurah, qHead, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, seedQuranV6, seedQuranV7, seedQuranV8, seedQuranV9, seedQuranV10, ayahSpan, weekOf, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranTickQuarter, qOld, qReviewPool, qSegments, qChunks, qWeekWird, quranTickSpan, quranUntickSpan, quranTickRQuarter, quranUntickRQuarter, quranUndo, quranUndoEntry, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
     eventsOn, eventView, planDay, savePlan, currentPlan, replanDay, diffPlans, capacity, taskInstances, logActivity, addIncident, addEnergy, instanceDone,
     periodRange, analyze, reportText, weekStats, weekReview, suggest, REVIEW_AREAS, assistant, assistantContext, pearson };
   g.LifeOS = API;
@@ -4079,7 +4127,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     </div>
     ${todoCard(d)}
 
-    <div style="margin-top:14px"></div>${quranElement(d)}${projectsToday()}
+    <div style="margin-top:14px"></div>${quranElement(d)}
     <div style="margin-top:14px"></div>${sleepCard(d)}`;
   };
   /** «المهام» (27 Nov): what has no time. Not done today → tomorrow by itself, marked «من يوم كذا», until done or «الغيها». */
@@ -4263,6 +4311,13 @@ ${onceCard}
   }
   // ------------------------------------------------------------- v5: the Quran element on «اليوم» (only place it is ticked)
   const daysTxt = n => n === 1 ? 'يوم' : n === 2 ? 'يومين' : E.ar(n) + (n <= 10 ? ' أيام' : ' يوم');
+  // 14 Dec (user): «الجزء الأول — الحزب الثاني» headings above each hizb's four quarters
+  const AR_ORD1 = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+  const AR_ORD10 = { 2: 'العشرون', 3: 'الثلاثون', 4: 'الأربعون', 5: 'الخمسون', 6: 'الستون' };
+  const AR_ORDU = ['', 'الحادي', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع'];
+  function arOrd(n) { if (n <= 10) return AR_ORD1[n]; if (n < 20) return AR_ORDU[n - 10] + ' عشر'; const t = Math.floor(n / 10), u = n % 10; return u ? `${AR_ORDU[u]} و${AR_ORD10[t]}` : AR_ORD10[t]; }
+  const SQ_STATE = new Map();  // surah card key -> open(true) / folded(false); default: folded when it has more than 3 chips
+  const sqIsOpen = (key, n) => SQ_STATE.has(key) ? SQ_STATE.get(key) : n <= 3;
   function quranElement(d) {
     const x = E.quranToday(S, d); if (!x) return '';
     const late = x.late.map(p => `${p.name} (${daysTxt(p.behind)})`).join('، ');
@@ -4285,63 +4340,57 @@ ${onceCard}
         <div class="qseg-t">${E.ar(c.n)} ${c.n > 2 ? 'أرباع' : c.n === 2 ? 'ربعين' : 'ربع'}${c.span ? `<span class="muted"> · ${esc(c.span)}</span>` : ''}</div>
         <button class="btn ${c.done ? 'ghost' : 'primary'}" data-a="${c.done ? 'q-seg-undo' : 'q-seg'}" data-qs="${c.quarters.join(',')}">${c.done ? '↩ رجّعه' : 'تم ✓'}</button>
       </div>`;
-    const newCol = p => {
-      const sess = !!p.sessDay;
-      const head = `<div class="qc-h"><strong>${p.name}</strong><span class="small muted">${p.sub}</span></div>`;
-      if (p.finished) return `<div class="qc is-done">${head}<div class="qc-amt">خلص الجديد لحد الناس 🎉</div></div>`;
-      const amt = (p.week && sess) ? p.week : p.cur;
-      const cs = pieces(amt ? amt.quarters : []), open = cs.filter(c => !c.done), done = cs.filter(c => c.done);
-      const nAll = cs.reduce((a, c) => a + c.n, 0), nDone = cs.reduce((a, c) => a + (c.n - c.left), 0);
-      const pct = nAll ? Math.round(nDone * 100 / nAll) : 0;
-      const wk = E.qWeekWird(S, d);
-      const weekSet = new Set(p.week ? p.week.quarters : []);
-      const owedOut = (p.owed || []).filter(o => !E.qUnitQuarters(S, 'c', o.u).every(n => weekSet.has(n)));
-      return `<div class="qc qc-new${open.length ? '' : ' st-done'}">${head}
-        <div class="qsum"><span class="qsum-t">${sess ? 'تسميع الأسبوع للشيخ' : 'ورد اليوم'}</span>${dayPill(p, sess ? d : p.forDay)}</div>
-        ${amt && amt.text ? `<div class="qc-amt">${open.length ? `باقي ${E.ar(nAll - nDone)} ${nAll - nDone > 2 ? 'أرباع' : nAll - nDone === 2 ? 'ربعين' : 'ربع'} · ${esc(E.ayahSpan(open.flatMap(c => c.leftQs)))}` : 'خلص ورد النهارده كله'}</div>` : ''}
-        ${open.length ? `<div class="qsegs">${open.map(pieceRow).join('')}</div>` : '<div class="qsegs"><div class="qall-done">خلص ورد النهارده كله ✓</div></div>'}
-        ${done.length ? `<div class="qdone"><div class="qdone-h">خلص ✓ <span class="small muted">${E.ar(done.length)}</span></div>${done.map(pieceRow).join('')}</div>` : ''}
-        ${(S.qplan.hist.filter(h => h.part === 'c' && h.date === d).slice(-1)[0] || {}).level != null || S.qplan.hist.some(h => h.part === 'c' && h.date === d)
-          ? `<div class="qc-lv">${Object.entries(LV).map(([k, v]) => { const lh = S.qplan.hist.filter(h => h.part === 'c' && h.date === d).slice(-1)[0] || {}; return `<button class="${lh.level === k ? 'on lv-' + k : ''}" data-a="q-level" data-k="c" data-v="${k}">${v}</button>`; }).join('')}</div>` : ''}
-        ${p.per && p.base && p.per > p.base ? `<span class="qc-tag">المقدار بقى ${E.ar(p.per)} أرباع بدل ${E.ar(p.base)} — عشان تلحق رمضان من غير ما تتراكم عليك</span>` : ''}
-        <div class="qprog"><div class="bar"><i style="width:${pct}%"></i></div><span class="small muted">${E.ar(nDone)} من ${E.ar(nAll)} ربع</span></div>
-        ${p.behind && !sess ? `<span class="qc-tag bad">فايت ${daysTxt(p.behind)} — المقدار بيفضل على يومه وتعلّمه تم لما تعوّضه</span>` : ''}
-        ${sess && owedOut.length ? `<span class="qc-tag bad">وفايت ${E.ar(owedOut.length)} مقدار من أسابيع فاتت</span>` : ''}
-        ${!sess ? owedList(p) : ''}
-        ${wk ? `<div class="qwk"><div class="qwk-h">ورد الأسبوع · من ${fmtDM(wk.from)} للحد ${fmtDM(wk.to)}</div>
-          <div class="qwk-n">${E.ar(wk.days)} ${wk.days > 10 ? 'مقدار' : 'مقادير'} · ${E.ar(wk.n)} ربع${wk.left ? ` · باقي ${E.ar(wk.left)} ربع` : ' · خلص كله ✓'}</div>
-          <div class="qwk-chips">${wk.segs.map(s => `<span class="qwk-chip${s.done ? ' is-done' : ''}">${esc(s.name)} <b>${E.ar(s.n)}</b></span>`).join('')}</div></div>` : ''}
-        ${p.qLeft != null ? `<div class="small muted qc-foot">باقي ${E.ar(p.qLeft)} ربعًا لحد الناس</div>` : ''}
+    // 14 Dec (user): each surah is its own card — numbered quarter squares, the percentage above it,
+    // a tap turns a square green and a second tap takes it back. Long surahs open and close.
+    const sqCard = (key, name, squares, on, total, unit) => {
+      const pct = total ? Math.round(on * 100 / total) : 0;
+      const open = sqIsOpen(key, squares.length);
+      const grp = [];                                            // 14 Dec (user): the chips sit under their hizb heading
+      for (const q of squares) { const h = Math.floor((q.n - 1) / 4) + 1, last = grp[grp.length - 1];
+        if (last && last.h === h) last.items.push(q); else grp.push({ h, items: [q] }); }
+      const body = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(q => `<button class="sq ${q.st}" data-a="sq-tap" data-k="${q.k}" data-qs="${q.n}"><span class="sq-n">${E.ar(q.num)}</span><span class="sq-w">${esc(E.qHead(q.n))}</span></button>`).join('')}</div></div>`).join('');
+      return `<div class="sq-card">
+        <button class="sq-head" data-a="sq-open" data-t="${esc(key)}" aria-expanded="${open ? 'true' : 'false'}"><strong>${esc(name)}</strong><span class="sq-pct">${E.ar(on)} من ${E.ar(total)} ${unit} · ${E.ar(pct)}٪</span><span class="sq-caret${open ? ' is-up' : ''}">▾</span></button>
+        <div class="sq-body${open ? '' : ' is-closed'}" id="${esc(key)}">${body}</div>
+        <div class="sq-bar"><i style="width:${pct}%"></i></div>
       </div>`;
     };
-    // 14 Dec (user): the old review is a list too — one row per amount with its own «تم», and what is done drops to «خلص».
+    const lvRow = k => S.qplan.hist.some(h => h.part === k && h.date === d)
+      ? `<div class="qc-lv">${Object.entries(LV).map(([kk, v]) => { const lh = S.qplan.hist.filter(h => h.part === k && h.date === d).slice(-1)[0] || {}; return `<button class="${lh.level === kk ? 'on lv-' + kk : ''}" data-a="q-level" data-k="${k}" data-v="${kk}">${v}</button>`; }).join('')}</div>` : '';
+    const newCol = p => {
+      const sess = !!p.sessDay;
+      const head = `<div class="qc-h"><strong>${p.name}</strong></div>`;
+      if (p.finished) return `<div class="qc is-done">${head}<div class="qc-amt">خلص الجديد لحد الناس 🎉</div></div>`;
+      const wk = E.qWeekWird(S, d);
+      const src = p.week ? { quarters: p.week.quarters, segs: p.week.segs, n: p.week.n, left: p.week.left, from: p.week.from, to: p.week.to, days: p.week.days }
+        : (wk ? { quarters: wk.quarters, segs: wk.segs, n: wk.n, left: wk.left, from: wk.from, to: wk.to, days: wk.days }
+          : (p.cur && p.cur.quarters.length ? { quarters: p.cur.quarters, segs: E.qSegments(p.cur.quarters).map(g => ({ name: g.name, quarters: g.quarters, n: g.quarters.length })), n: p.cur.quarters.length, left: p.cur.quarters.filter(n => !rec.has(n)).length } : null));
+      if (!src || !src.quarters.length) return `<div class="qc">${head}<div class="qc-amt small muted">لسه مفيش.</div></div>`;
+      if (!src.segs) src.segs = E.qSegments(src.quarters).map(g => ({ name: g.name, quarters: g.quarters, n: g.quarters.length }));
+      const cards = src.segs.map(g => sqCard('c:' + g.name, g.name, g.quarters.map(n => ({ n, num: E.qIndexInSurah(n), st: rec.has(n) ? 'on' : 'off', k: 'c' })), g.quarters.filter(n => rec.has(n)).length, g.quarters.length, g.quarters.length > 2 ? 'أرباع' : 'ربع')).join('');
+      const nAll = src.quarters.length, nDone = src.quarters.filter(n => rec.has(n)).length, pct = nAll ? Math.round(nDone * 100 / nAll) : 0;
+      const owedOut = (p.owed || []).filter(o => !E.qUnitQuarters(S, 'c', o.u).every(n => new Set(src.quarters).has(n)));
+      return `<div class="qc qc-new${nDone >= nAll ? ' st-done' : ''}">${head}
+        <div class="sq-cards">${cards}</div>
+      </div>`;
+    };
+    // 14 Dec (user): the old review keeps the same cards — only the quarters from where he actually is,
+    // and everything before الأنعام is counted as done.
     const revCol = p => {
-      const head = `<div class="qc-h"><strong>${p.name}</strong><span class="small muted">${p.sub}</span></div>`;
+      const head = `<div class="qc-h"><strong>${p.name}</strong></div>`;
       if (p.empty) return `<div class="qc">${head}<div class="qc-amt small muted">لسه مفيش.</div></div>`;
-      const n = p.cycleLen || 10, pos = p.cycleDay || 1;
-      const rows = E.qQueue(S, 'r', Math.max(1, Math.min(4, (p.behind || 0) + 1))).map((u, i) => {
-        const qs = E.qUnitQuarters(S, 'r', u), span = E.ayahSpan(qs);
-        const day = E.addDays(S.qplan.rStart || S.qplan.start, u - (S.qplan.rBase || 0));
-        return `<div class="qseg${i ? ' is-next' : ''}">
-          <div class="qseg-n"><strong>${i ? 'بعده' : 'المقدار الجاي'}</strong><span>${fmtDate(day)}</span></div>
-          <div class="qseg-t">${esc(E.quartersText(qs))}${span ? `<span class="muted"> · ${esc(span)}</span>` : ''}</div>
-          ${i ? '' : `<button class="btn primary" data-a="q-tick" data-k="r">تم ✓</button>`}
-        </div>`;
-      }).join('');
-      const done = (p.doneToday || []).map(u => `<div class="qseg is-done">
-          <div class="qseg-n"><strong>خلص</strong><span>${E.ar(u.n)} ${u.n > 2 ? 'أرباع' : u.n === 2 ? 'ربعين' : 'ربع'}</span></div>
-          <div class="qseg-t">${esc(u.text)}</div>
-          <button class="btn ghost" data-a="q-undo" data-k="r">↩ رجّعه</button>
-        </div>`).join('');
-      const lastH = S.qplan.hist.filter(h => h.part === 'r' && h.date === d).slice(-1)[0];
-      const lv = lastH ? `<div class="qc-lv">${Object.entries(LV).map(([k, v]) => `<button class="${lastH.level === k ? 'on lv-' + k : ''}" data-a="q-level" data-k="r" data-v="${k}">${v}</button>`).join('')}</div>` : '';
+      const q = S.qplan, cyc = q.cycle || 10, pr = q.prog.r || 0, pos = (pr % cyc) + 1, roundStart = Math.floor(pr / cyc) * cyc;
+      const doneSet = new Set();
+      for (let u = roundStart; u < pr; u++) for (const n of E.qUnitQuarters(S, 'r', u)) doneSet.add(n);
+      for (const k of Object.keys(q.rTicks || {})) if (q.rTicks[k]) doneSet.add(Number(k));
+      const todaySet = new Set(E.qUnitQuarters(S, 'r', pr));
+      const allOld = E.qOld(S), fromQ = S.qplan.rFrom || allOld[0] || 0, at0 = allOld.indexOf(fromQ);
+      const pool = at0 >= 0 ? allOld.slice(at0) : allOld, first = pool[0] || 0;
+      const cards = E.qSegments(pool).map(g => sqCard('r:' + g.name, g.name, g.quarters.map(n => ({ n, num: E.qIndexInSurah(n), st: doneSet.has(n) ? 'on' : 'off', k: 'r' })), g.quarters.filter(n => doneSet.has(n)).length, g.quarters.length, g.quarters.length > 2 ? 'أرباع' : 'ربع')).join('');
+      const total = pool.length, done = pool.filter(n => doneSet.has(n)).length, pct = total ? Math.round(done * 100 / total) : 0;
+      const firstName = (E.qSegments([first])[0] || {}).name || '';
       return `<div class="qc qc-rev${p.behind ? ' st-late' : ''}">${head}
-        <div class="qsum"><span class="qsum-t">مقدار النهارده</span><span class="qc-day">${E.ar(pos)} من ${E.ar(n)} في الدورة</span></div>
-        <div class="qsegs">${rows}</div>
-        ${done ? `<div class="qdone"><div class="qdone-h">خلص النهارده ✓ <span class="small muted">${E.ar(p.doneToday.length)}</span></div>${done}</div>${lv}` : ''}
-        <div class="qprog"><div class="bar"><i style="width:${Math.round(((pos - 1) / n) * 100)}%"></i></div><span class="small muted">${E.ar(pos - 1)} من ${E.ar(n)} في الدورة</span></div>
-        ${p.behind ? `<span class="qc-tag bad">فايت ${daysTxt(p.behind)} — بيبدأ من الأقدم وبيتزحزح مع كل «تم»</span>` : ''}
-        ${p.total != null ? `<div class="small muted qc-foot">المراجعة القديمة ${E.ar(p.total)} ربعًا في الدورة</div>` : ''}
+        <div class="sq-cards">${cards}</div>
       </div>`;
     };
     const col = p => {
@@ -4937,6 +4986,11 @@ ${onceCard}
       case 'k-step-del': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it.steps.splice(+t.dataset.i, 1); save(); render(); break; }
       case 'q-quarter': { const r = E.quranTickQuarter(S, today(), +t.dataset.u, +t.dataset.q); save(); render(); if (r) toast(r.checked ? '✓ ' + E.quartersText([+t.dataset.q]) : 'اتشال التعليم'); break; }
       case 'q-seg': { const qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const r = E.quranTickSpan(S, today(), qs); save(); render(); if (r) toast('✓ ' + r.text); break; }
+      case 'sq-tap': { const k = t.dataset.k, qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const on = t.classList.contains('on');
+        const r = on ? (k === 'c' ? E.quranUntickSpan(S, today(), qs) : E.quranUntickRQuarter(S, today(), qs))
+                     : (k === 'c' ? E.quranTickSpan(S, today(), qs) : E.quranTickRQuarter(S, today(), qs));
+        save(); render(); if (r) toast((on ? '↩ ' : '✓ ') + r.text); break; }
+      case 'sq-open': { const key = t.dataset.t, el = document.getElementById(key); const wasOpen = el ? !el.classList.contains('is-closed') : false; SQ_STATE.set(key, !wasOpen); if (el) el.classList.toggle('is-closed', wasOpen); const c = t.querySelector('.sq-caret'); if (c) c.classList.toggle('is-up', !wasOpen); t.setAttribute('aria-expanded', String(!wasOpen)); break; }
       case 'q-seg-undo': { const qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const r = E.quranUntickSpan(S, today(), qs); save(); render(); if (r) toast('↩ رجع للورد: ' + r.text); break; }
       case 'q-tick': { const u = E.quranTick(S, today(), t.dataset.k); save(); render(); if (u) toast('✓ ' + E.quartersText(u.quarters)); break; }
       case 'q-undo-i': { const h = S.qplan.hist[+t.dataset.i]; if (h && E.quranUndoEntry(S, +t.dataset.i)) { save(); render(); toast('↩ رجع للجدول: ' + E.quartersText(E.histQuarters(S, h))); } break; }
