@@ -1903,7 +1903,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     const q = state.qplan; if (!q || !q.cDaily || !Array.isArray(quarters) || !quarters.length) return null;
     const cf = q.cFrom || q.start; if (day < cf) return null;
     const x = quranToday(state, day), p = x && x.parts.find(y => y.key === 'c'); if (!p || p.finished) return null;
-    const allowed = new Set([].concat(p.week ? p.week.quarters : [], p.cur ? p.cur.quarters : []));
+    const allowed = new Set([].concat(qSections(state).C, p.week ? p.week.quarters : [], p.cur ? p.cur.quarters : []));
     const qs = quarters.map(Number).filter(n => allowed.has(n)); if (!qs.length) return null;
     const rec = new Set(qRecited(state)), add = qs.filter(n => !rec.has(n)); if (!add.length) return null;
     q.qTicks = q.qTicks || {}; for (const n of add) q.qTicks[String(n)] = true;
@@ -4367,7 +4367,11 @@ ${onceCard}
           : (p.cur && p.cur.quarters.length ? { quarters: p.cur.quarters, segs: E.qSegments(p.cur.quarters).map(g => ({ name: g.name, quarters: g.quarters, n: g.quarters.length })), n: p.cur.quarters.length, left: p.cur.quarters.filter(n => !rec.has(n)).length } : null));
       if (!src || !src.quarters.length) return `<div class="qc">${head}<div class="qc-amt small muted">لسه مفيش.</div></div>`;
       if (!src.segs) src.segs = E.qSegments(src.quarters).map(g => ({ name: g.name, quarters: g.quarters, n: g.quarters.length }));
-      const cards = src.segs.map(g => sqCard('c:' + g.name, g.name, g.quarters.map(n => ({ n, num: E.qIndexInSurah(n), st: rec.has(n) ? 'on' : 'off', k: 'c' })), g.quarters.filter(n => rec.has(n)).length, g.quarters.length, g.quarters.length > 2 ? 'أرباع' : 'ربع')).join('');
+      // 14 Dec (user): the card is the whole surah — every quarter from its first to its last, the learned ones green,
+      // and the percentage over the whole surah. The list itself stays on the surahs this week's wird touches.
+      const inWeek = new Set(src.quarters.map(n => E.qSegments([n])[0].name));
+      const whole = E.qSegments(E.qSections(S).C).filter(g => inWeek.has(g.name));
+      const cards = whole.map(g => sqCard('c:' + g.name, g.name, g.quarters.map(n => ({ n, num: E.qIndexInSurah(n), st: rec.has(n) ? 'on' : 'off', k: 'c' })), g.quarters.filter(n => rec.has(n)).length, g.quarters.length, g.quarters.length > 2 ? 'أرباع' : 'ربع')).join('');
       const nAll = src.quarters.length, nDone = src.quarters.filter(n => rec.has(n)).length, pct = nAll ? Math.round(nDone * 100 / nAll) : 0;
       const owedOut = (p.owed || []).filter(o => !E.qUnitQuarters(S, 'c', o.u).every(n => new Set(src.quarters).has(n)));
       return `<div class="qc qc-new${nDone >= nAll ? ' st-done' : ''}">${head}
