@@ -5908,7 +5908,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612141409';
+    const BUILD = '202612141410';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
@@ -5920,7 +5920,6 @@ ${onceCard}
       localStorage.setItem('lifeos-build', BUILD);
     } catch (e) { }
     try { const th = localStorage.getItem('lifeos-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
-    fixYouthLessonTime();
     document.body.innerHTML = `<div class="app"><aside class="side"><div class="brand"><span class="dot"></span>Life OS</div><nav class="nav" id="nav" aria-label="الأقسام"></nav></aside>
       <main class="main"><div class="top"><button class="btn menu-btn" data-a="menu" aria-label="القائمة">☰</button><h1 id="title"></h1><span class="pill" id="today"></span><span class="pill" id="savebadge">…</span></div><div id="view"></div></main></div>
       `;
@@ -5934,6 +5933,7 @@ ${onceCard}
     await Store.open();
     const gBack = takeGoogleReturn();
     S = E.bootstrap(await Store.load(), SNAP);
+    fixYouthLessonTime();
     save(); render();
     if (gBack && lsGet('lifeos-after') === 'backup') { lsSet('lifeos-after', null); driveBackup(tokenNow()); }
     else if (calQueue().length && tokenNow()) calPush(); // an edit waiting for Google goes first, then the calendar is read again
