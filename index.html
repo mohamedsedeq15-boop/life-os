@@ -4368,7 +4368,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       return `<li class="kslot${late ? ' behind' : ''}"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${esc(it.title)}</span><span class="kv">${pr.total ? E.ar(pr.pct) + '٪' : '—'}</span>
         ${dueR.length ? `<div class="kw">${dueR.map(x => `<button class="btn sm" data-a="k-wird" data-id="${it.id}" data-w="${x.w.id}" data-n="${x.r.n}">✓ ${esc(wirdText(x.w, x.r))}${x.late ? wirdDayNote(x.r) : ''}</button>`).join('')}</div>` : ''}
         ${late ? `<div class="small" style="color:var(--bad)">متراكم ${E.ar(late)}</div>` : ''}</li>`;
-    }).join('')}</ol>${(gs || []).length ? `<ul class="list" style="margin-top:8px">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span style="flex:1">${esc(g.title)}</span></li>`).join('')}</ul>` : ''}</div>`;
+    }).join('')}</ol></div>`;
 
   /** MIDDLE — آلية التنفيذ والتقويم: the largest area, five columns side by side, the «شغال» items with their daily ورد. */
   const knwExec = () => `<div class="card" data-s="knowledge"><h2>آلية التنفيذ والتقويم</h2>
@@ -5851,7 +5851,15 @@ ${onceCard}
     else if (tokenNow() && (!S.sync.lastDrive || S.sync.lastDrive.slice(0, 10) !== today())) driveBackup(tokenNow(), true);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('#modal')) autoCalendar(false); });
     setInterval(() => { if (!$('#modal') && route() === 'home') render(); }, 60000);
-    if ((Store.mode === 'server' || location.protocol === 'https:') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); // installed copy works offline
+    if ((Store.mode === 'server' || location.protocol === 'https:') && 'serviceWorker' in navigator) {
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+        reg.update().catch(() => { });
+        setInterval(() => reg.update().catch(() => { }), 30 * 60 * 1000);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => { }); });
+      }).catch(() => { });
+    } // installed copy works offline
     window.addEventListener('pagehide', () => { try { S.savedAt = new Date().toISOString(); localStorage.setItem('lifeos-state', JSON.stringify(S)); } catch (e) { } });
     window.__lifeos = { get state() { return S; }, E, Store, render, save, modal, closeModal, toast, today, tokenNow, getToken, wirdWhen };
   }
