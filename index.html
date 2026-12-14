@@ -5001,9 +5001,17 @@ ${onceCard}
       // and the percentage over the whole surah. The list itself stays on the surahs this week's wird touches.
       const inWeek = new Set(src.quarters.map(n => E.qSegments([n])[0].name));
       const whole = E.qSegments(E.qSections(S).C).filter(g => inWeek.has(g.name));
+      // 14 Dec (user): this card seeds revTicks from the plan once, then reads ONLY revTicks for its colour —
+      // nothing that was already marked disappears, and a tap is an honest toggle.
+      if (S.qplan && S.qplan.revSeeded !== today()) {
+        S.qplan.revTicks = S.qplan.revTicks || {}; let seeded = 0;
+        for (const gg of whole) for (const nn of gg.quarters) { const kk = today() + '|c|' + nn; if (rec.has(nn) && !(kk in S.qplan.revTicks)) { S.qplan.revTicks[kk] = true; seeded++; } }
+        S.qplan.revSeeded = today();
+        if (seeded) save();
+      }
       const revKey = n => today() + '|c|' + n;
       const revOn = n => !!(S.qplan && S.qplan.revTicks && S.qplan.revTicks[revKey(n)]);
-      const cards = whole.map(g => sqCard('c:' + g.name, g.name, g.quarters.map(n => ({ n, num: E.qIndexInSurah(n), st: (rec.has(n) || revOn(n)) ? 'on' : 'off', k: 'c' })), g.quarters.filter(n => rec.has(n) || revOn(n)).length, g.quarters.length, g.quarters.length > 2 ? 'أرباع' : 'ربع')).join('');
+      const cards = whole.map(g => sqCard('c:' + g.name, g.name, g.quarters.map(n => ({ n, num: E.qIndexInSurah(n), st: revOn(n) ? 'on' : 'off', k: 'c' })), g.quarters.filter(n => revOn(n)).length, g.quarters.length, g.quarters.length > 2 ? 'أرباع' : 'ربع')).join('');
       const nAll = src.quarters.length, nDone = src.quarters.filter(n => rec.has(n)).length, pct = nAll ? Math.round(nDone * 100 / nAll) : 0;
       const owedOut = (p.owed || []).filter(o => !E.qUnitQuarters(S, 'c', o.u).every(n => new Set(src.quarters).has(n)));
       return `<div class="qc qc-new${nDone >= nAll ? ' st-done' : ''}">${head}
@@ -5917,7 +5925,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612141418';
+    const BUILD = '202612141501';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
