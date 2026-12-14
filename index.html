@@ -4182,7 +4182,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       if (tr === 'study') return srcStudy() + f('pages', 'ورق') + f('lessons', 'شرح');
       return '';
     };
-    return `<div class="card" data-s="knowledge"><h2>الخريطة</h2>
+    const act = ((S.knowledge || {}).items || []).filter(i => i.status === 'active').length;
+    return `<div class="card" data-s="knowledge"><h2>الخريطة<span class="sp"></span>${act ? `<button class="btn sm ghost" data-a="k-freeze-all">جمّد الكل</button>` : ''}</h2>
       <div class="ktbl"><table><thead><tr>${K_FIVE.map(([tr, name]) => `<th>${name}</th>`).join('')}</tr></thead><tbody><tr>
       ${K_FIVE.map(([tr, name]) => {
         const its = colItems(K_COL[tr]);
@@ -5391,6 +5392,10 @@ ${onceCard}
       case 'wird-del': S.awrad.splice(+t.dataset.i, 1); save(); render(); break;
       case 'k-del': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (it && confirm('حذف «' + it.title + '»؟')) { S.knowledge.items = S.knowledge.items.filter(x => x !== it); save(); render(); } break; }
       case 'k-step-del': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it.steps.splice(+t.dataset.i, 1); save(); render(); break; }
+      case 'k-freeze-all': { const act = S.knowledge.items.filter(i => i.status === 'active');
+        if (!act.length) { toast('مفيش بند شغال'); break; }
+        if (!confirm('أجمّد ' + E.ar(act.length) + ' بند شغال؟ هيرجعوا «متجمد» وترجّعهم واحد واحد لما تحب.')) break;
+        act.forEach(i => { i.status = 'paused'; }); save(); render(); toast('اتجمد ' + E.ar(act.length) + ' بند'); break; }
       case 'k-move': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) break;
         const cur = kColOf(it.track);
         modal(`<h2>نقل «${esc(it.title)}»</h2><div class="kmove-list">${K_FIVE.map(([k, name]) => `<button class="btn${k === cur ? ' primary' : ''}" data-a="k-move-to" data-id="${it.id}" data-col="${k}">${name}${k === cur ? ' ✓' : ''}</button>`).join('')}</div>`); break; }
