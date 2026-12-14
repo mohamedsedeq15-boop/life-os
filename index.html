@@ -919,6 +919,16 @@ a.qm-tag{text-decoration:none}
 
 /* 14 Dec (user): the small date chips beside each surah name — solid black, accent border, orange text (colour only) */
 .qd-d,.sq-card .tag,.qd .tag,.sq-head .tag{background:#000!important;border:1px solid #f08a1e!important;color:#f08a1e!important;padding:1px 8px!important;border-radius:99px!important;font-size:11.5px!important;line-height:1.5!important}
+
+/* ===== 14 Dec (his standing rule): separators, nothing crammed, one title treatment, clear counters ===== */
+.card{padding:16px 18px!important;margin-bottom:16px!important}
+.card h2{color:var(--accent)!important;font-size:15.5px!important;font-weight:700!important;margin:0 0 12px!important;padding:0 0 10px!important;border-bottom:1px solid var(--line2)!important}
+.list li{padding:11px 0!important;gap:12px!important;border-bottom:1px solid var(--line)!important}
+.list li:last-child{border-bottom:0!important}
+.wkct{flex:0 0 auto!important;min-width:46px!important;text-align:center!important;background:#000!important;border:1px solid #f08a1e!important;color:#f08a1e!important;border-radius:99px!important;padding:2px 9px!important;font-size:13px!important;font-weight:700!important;font-variant-numeric:tabular-nums}
+#view{padding-bottom:170px!important}
+.sq.on{background:#2f8f5b!important;border-color:#2f8f5b!important;color:#fff!important}
+.sq.on .sq-n,.sq.on .sq-w{color:#fff!important}
 </style>
 </head>
 <body>
@@ -4838,7 +4848,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         return `<div class="wk-it" style="border-inline-start:3px solid ${fileColor(fileOfBlock(b))}"><bdi dir="ltr" class="muted">${b.start}</bdi> ${st === 'done' ? '✓ ' : ''}${esc(b.title.replace(/ — جديد:.*/, ''))}</div>`; }).join(''); };
     const mg = monthGoals();
     return `<div class="row noprint" style="margin-bottom:12px"><button class="btn" data-a="go-week2" data-d="${E.addDays(ws, -7)}">→ السابق</button><strong>${fmtDate(ws)} – ${fmtDate(we)}</strong><button class="btn" data-a="go-week2" data-d="${E.addDays(ws, 7)}">التالي ←</button><span style="flex:1"></span><button class="btn primary" data-a="print">طباعة للسبورة</button></div>
-    <div class="card" style="margin-bottom:14px"><h2>مهام الأسبوع</h2><ul class="list">${mg.filter(g => goalWeekStats(g).target).map(g => { const st = goalWeekStats(g); return `<li><span style="flex:1">${st.done >= st.target ? '✓ ' : ''}${esc(g.title)}</span><span class="small muted">${E.ar(st.done)}/${E.ar(st.target)}</span></li>`; }).join('') || '<li class="empty">لا مهام أسبوعية من أهداف الشهر.</li>'}</ul></div>
+    <div class="card" style="margin-bottom:14px"><h2>مهام الأسبوع</h2><ul class="list">${mg.filter(g => goalWeekStats(g).target).map(g => { const st = goalWeekStats(g); return `<li><span style="flex:1">${st.done >= st.target ? '✓ ' : ''}${esc(g.title)}</span><span class="wkct">${E.ar(st.done)}/${E.ar(st.target)}</span></li>`; }).join('') || '<li class="empty">لا مهام أسبوعية من أهداف الشهر.</li>'}</ul></div>
     ${stepsList('week', 'خطوات المشاريع: النهارده والأسبوع ده')}
     <div class="card printable"><h2 class="print-only">أسبوع ${fmtDate(ws)} – ${fmtDate(we)}</h2>
       <div class="small" style="margin-bottom:8px"><strong>أهداف الشهر:</strong> ${mg.map(g => { const st = goalWeekStats(g); return esc(g.title) + (st.target ? ` (${E.ar(st.done)}/${E.ar(st.target)})` : ''); }).join(' · ') || '—'}</div>
@@ -5860,7 +5870,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612140937';
+    const BUILD = '202612141116';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
