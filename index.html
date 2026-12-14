@@ -5039,13 +5039,14 @@ ${onceCard}
         const st = doneAll ? 'is-done' : late ? 'is-late' : 'is-now';
         const mark = doneAll ? '✓' : late ? '!' : '';
         const tag = late ? `<span class="qd-late">${lateLabel(E.daysBetween(day, d))}</span>` : '';
-        const on = n => doneAll || !!(q.rTicks || {})[String(n)];
+        const rOff = n => !!(q.rOff && q.rOff[day] && q.rOff[day][String(n)]);
+        const on = n => !rOff(n) && (doneAll || !!(q.rTicks || {})[String(n)]);
         const nOn = qs.filter(on).length, pctDay = qs.length ? Math.round(nOn * 100 / qs.length) : 0;
         const live = tickable || doneAll;   // only the day in hand (or a finished one) answers a tap
         const key = 'r:' + u, open = sqIsOpen(key, qs.length), grp = [];
         for (const n of qs) { const h = Math.floor((n - 1) / 4) + 1, last = grp[grp.length - 1];
           if (last && last.h === h) last.items.push(n); else grp.push({ h, items: [n] }); }
-        const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq ${on(n) ? 'on' : 'off'}" data-a="sq-tap" data-k="r" data-qs="${n}"${live ? '' : ' disabled'}><span class="sq-n">${E.ar(E.qIndexInSurah(n))}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
+        const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq ${on(n) ? 'on' : 'off'}" data-a="sq-tap" data-k="r" data-qs="${n}" data-d="${day}"${live ? '' : ' disabled'}><span class="sq-n">${E.ar(E.qIndexInSurah(n))}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
         return `<li class="qd qd-fold ${st}">
           <button class="qd-head" data-a="sq-open" data-t="${esc(key)}" aria-expanded="${open ? 'true' : 'false'}">
             <span class="qd-mark">${mark}</span>
@@ -5740,6 +5741,11 @@ ${onceCard}
           qs.forEach(n => { const kk = d + '|c|' + n; if (on) delete R[kk]; else R[kk] = true; });
           save(); render(); if (r) toast((on ? '↩ ' : '✓ ') + r.text); break;
         }
+        if (k === 'r' && S.qplan) {                           // the review card's colour follows the tap itself, so a removed mark stays grey
+          const d0 = t.dataset.d || today(), R = (S.qplan.rOff = S.qplan.rOff || {}), dayMap = (R[d0] = R[d0] || {});
+          qs.forEach(n => { if (on) dayMap[String(n)] = true; else delete dayMap[String(n)]; });
+          save(); render(); if (r) toast((on ? '↩ ' : '✓ ') + r.text); break;
+        }
         if (!r && S.qplan) {                                  // old review span: its own log, never qTicks/hist/prog
           const d = today(); S.qplan.revTicks = S.qplan.revTicks || {};
           const anyOn = qs.some(n => S.qplan.revTicks[d + '|c|' + n]);
@@ -5930,7 +5936,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612141752';
+    const BUILD = '202612142213';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
