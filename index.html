@@ -5001,7 +5001,8 @@ ${onceCard}
       // and the percentage over the whole surah. The list itself stays on the surahs this week's wird touches.
       const inWeek = new Set(src.quarters.map(n => E.qSegments([n])[0].name));
       const whole = E.qSegments(E.qSections(S).C).filter(g => inWeek.has(g.name));
-      const cards = whole.map(g => sqCard('c:' + g.name, g.name, g.quarters.map(n => ({ n, num: E.qIndexInSurah(n), st: rec.has(n) ? 'on' : 'off', k: 'c' })), g.quarters.filter(n => rec.has(n)).length, g.quarters.length, g.quarters.length > 2 ? 'أرباع' : 'ربع')).join('');
+      const revOn = n => !!(S.qplan && S.qplan.revTicks && S.qplan.revTicks[today()] && S.qplan.revTicks[today()][n]);
+      const cards = whole.map(g => sqCard('c:' + g.name, g.name, g.quarters.map(n => ({ n, num: E.qIndexInSurah(n), st: (rec.has(n) || revOn(n)) ? 'on' : 'off', k: 'c' })), g.quarters.filter(n => rec.has(n) || revOn(n)).length, g.quarters.length, g.quarters.length > 2 ? 'أرباع' : 'ربع')).join('');
       const nAll = src.quarters.length, nDone = src.quarters.filter(n => rec.has(n)).length, pct = nAll ? Math.round(nDone * 100 / nAll) : 0;
       const owedOut = (p.owed || []).filter(o => !E.qUnitQuarters(S, 'c', o.u).every(n => new Set(src.quarters).has(n)));
       return `<div class="qc qc-new${nDone >= nAll ? ' st-done' : ''}">${head}
@@ -5724,6 +5725,14 @@ ${onceCard}
       case 'sq-tap': { const k = t.dataset.k, qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const on = t.classList.contains('on');
         const r = on ? (k === 'c' ? E.quranUntickSpan(S, today(), qs) : E.quranUntickRQuarter(S, today(), qs))
                      : (k === 'c' ? E.quranTickSpan(S, today(), qs) : E.quranTickRQuarter(S, today(), qs));
+        if (!r && S.qplan) {                                  // old review span: keep it in its own log, never in qTicks/hist/prog
+          const d = today(); S.qplan.revTicks = S.qplan.revTicks || {};
+          const day = S.qplan.revTicks[d] = S.qplan.revTicks[d] || {};
+          const anyOn = qs.some(n => day[n]);
+          if (anyOn) qs.forEach(n => { delete day[n]; }); else qs.forEach(n => { day[n] = 1; });
+          if (!Object.keys(day).length) delete S.qplan.revTicks[d];
+          save(); render(); toast(anyOn ? '↩ اتشال التعليم' : '✓ اتعلّم'); break;
+        }
         save(); render(); if (r) toast((on ? '↩ ' : '✓ ') + r.text); break; }
       case 'sq-open': { const key = t.dataset.t, el = document.getElementById(key); const wasOpen = el ? !el.classList.contains('is-closed') : false; SQ_STATE.set(key, !wasOpen); if (el) el.classList.toggle('is-closed', wasOpen); const c = t.querySelector('.sq-caret'); if (c) c.classList.toggle('is-up', !wasOpen); t.setAttribute('aria-expanded', String(!wasOpen)); break; }
       case 'q-seg-undo': { const qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const r = E.quranUntickSpan(S, today(), qs); save(); render(); if (r) toast('↩ رجع للورد: ' + r.text); break; }
@@ -5908,7 +5917,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612141410';
+    const BUILD = '202612141417';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
