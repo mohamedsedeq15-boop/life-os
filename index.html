@@ -3333,13 +3333,6 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     document.querySelectorAll('details[data-qm-s]').forEach(x => { x.hidden = false; }); }
 
   // ------------------------------------------------------------ events
-  /* 14 Dec: a touch that stops a scroll never synthesises a click — the tile fires one itself so the first tap acts. */
-  let _sqTapAt = 0;
-  document.addEventListener('touchend', e => {
-    const el = e.target && e.target.closest ? e.target.closest('.sq') : null; if (!el) return;
-    const now = Date.now(); if (now - _sqTapAt < 400) return; _sqTapAt = now;
-    e.preventDefault(); el.click();
-  }, { passive: false });
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-qm]'); if (!t) return; const a = t.dataset.qm, { state: S, save, render, toast } = L();
     if (a === 'lv') { e.preventDefault(); e.stopPropagation(); const q = +t.dataset.q, v = M.setLevel(S, q, t.dataset.lv); save();
@@ -5932,7 +5925,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612141741';
+    const BUILD = '202612141743';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
