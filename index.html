@@ -645,9 +645,10 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .kmap-item.done{opacity:.75}
 .vird{background:color-mix(in srgb,var(--panel) 55%,var(--panel2));border-radius:10px;padding:10px;margin-bottom:8px}
 .vhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-.vring{--p:0;width:56px;height:56px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;text-align:center;
-  background:conic-gradient(var(--ok) calc(var(--p)*1%),color-mix(in srgb,var(--panel2) 75%,#000) 0);position:relative}
-.vring::before{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--panel)}
+.vring{width:56px;height:56px;flex:0 0 auto;display:grid;place-items:center;text-align:center;position:relative}
+.vring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.vring .vr-bg{fill:none;stroke:color-mix(in srgb,var(--panel2) 70%,var(--line2));stroke-width:4}
+.vring .vr-fg{fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .25s}
 .vring b,.vring small{position:relative;display:block;font-size:11px;line-height:1.15}
 .vring small{opacity:.65;font-size:10px}
 .vring-s{width:44px;height:44px}
@@ -665,6 +666,8 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .vdot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);background:transparent;margin-inline-start:auto;cursor:pointer}
 .vdot.on{background:var(--ok);border-color:transparent}
 .vset{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:11px;color:var(--muted)}
+.vset .btn{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.vdfmt{display:block;font-size:10px;color:var(--muted);margin-top:2px}
 .vset label{display:grid;gap:3px}
 .vset input{padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
 .vset button{grid-column:1/-1}
@@ -4454,6 +4457,12 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
 
   /** MIDDLE — آلية التنفيذ والتقويم: the largest area, five columns side by side, the «شغال» items with their daily ورد. */
   const V_UNIT = { study: 'درس', read: 'صفحة' };
+  /** 15 Dec: دائرة SVG — القوس بيبدأ من فوق ويلف مع عقارب الساعة. الطول = 2πr والقوس = النسبة منه. */
+  const VR_C = 2 * Math.PI * 16;
+  const vRing = (pct, done, total, small) => `<span class="vring${small ? ' vring-s' : ''}">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="vr-bg" cx="20" cy="20" r="16"></circle>
+        <circle class="vr-fg" cx="20" cy="20" r="16" stroke-dasharray="${VR_C.toFixed(2)}" stroke-dashoffset="${(VR_C * (1 - Math.min(100, Math.max(0, pct)) / 100)).toFixed(2)}"></circle></svg>
+      <b>${E.ar(pct)}٪</b><small>${E.ar(done)}/${E.ar(total)}</small></span>`;
   /** 15 Dec (user): الحساب كله من عندنا، بس هو اللي بيكتب الإجمالي وحجم الورد. الأيام مش متخزنة، بتتحسب من البداية. */
   const virdPlan = it => {
     const v = it.vird || {}, total = +v.total || 0, size = +v.size || 0;
@@ -4469,12 +4478,12 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   };
   const virdCard = it => {
     const u = V_UNIT[kColOf(it.track)] || 'درس', P = virdPlan(it), id = it.id;
-    const ring = `<div class="vring" style="--p:${P.pct}"><b>${E.ar(P.pct)}٪</b><small>${E.ar(P.done)}/${E.ar(P.n)}</small></div>`;
+    const ring = vRing(P.pct, P.done, P.n);
     const form = `<form class="vset" data-form="vird-set" data-id="${id}">
         <label>إجمالي ${u === 'درس' ? 'الدروس' : 'الصفحات'}<input type="number" min="1" inputmode="numeric" name="total" value="${P.total || ''}"></label>
         <label>الورد = كم ${u}<input type="number" min="1" inputmode="numeric" name="size" value="${P.size || ''}"></label>
-        <label>البداية<input type="date" name="start" value="${P.start || ''}"></label>
-        <button class="btn sm primary">احفظ</button></form>`;
+        <label>البداية<input type="date" name="start" lang="ar-EG" dir="ltr" value="${P.start || ''}"><span class="vdfmt">${P.start ? fmtDate(P.start) : 'يوم/شهر/سنة'}</span></label>
+        <button class="btn sm">احفظ</button></form>`;
     const head = `<div class="vhead"><strong>${esc(it.title)}</strong>${P.n ? ring : ''}</div>`;
     if (!P.n) return `<div class="vird">${head}${form}</div>`;
     if (!P.start) return `<div class="vird">${head}<div class="small muted">حدّد تاريخ البداية عشان أيام الأوراد تظهر</div>${form}</div>`;
@@ -4508,7 +4517,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const its = colItems(K_COL[tr]).filter(kVisible);
     const agg = its.map(it => virdPlan(it)).reduce((a, P) => ({ done: a.done + P.done, n: a.n + P.n }), { done: 0, n: 0 });
     const pct = agg.n ? Math.round(agg.done * 100 / agg.n) : 0;
-    const ring = `<span class="sp"></span><span class="vring vring-s" style="--p:${pct}"><b>${E.ar(pct)}٪</b><small>${E.ar(agg.done)}/${E.ar(agg.n)}</small></span>`;
+    const ring = `<span class="sp"></span>${vRing(pct, agg.done, agg.n, true)}`;
     return `<div class="card" data-s="knowledge"><h2>${kColName(tr)}${tr === 'give' ? '' : ring}</h2>
       <div class="kitems">${its.map((it, idx) => `<details class="kacc">
             <summary class="kacc-h"><span class="knum">${E.ar(idx + 1)}</span><span class="kacc-t">${esc(it.title) || 'بدون اسم'}</span><span class="kacc-s">${(K_STATES.find(([k]) => k === stOf(it)) || [, ''])[1]}</span></summary>
@@ -6033,7 +6042,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150058';
+    const BUILD = '202612150107';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
