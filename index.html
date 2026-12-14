@@ -576,10 +576,10 @@ body{
   .qd-body{display:flex;flex-direction:column;gap:2px;min-width:0}
   .qd-d{font-size:12px;font-weight:700}
   .qd-t{font-size:11.5px;color:var(--muted);line-height:1.35}
-  .qd.is-done{border-color:#cfe3da;background:#f2f8f5}
+  .qd.is-done{border-color:color-mix(in srgb, var(--ok) 35%, var(--line));background:color-mix(in srgb, var(--ok) 9%, var(--panel))}
   .qd.is-done .qd-mark{background:var(--ok);border-color:var(--ok)}
-  .qd.is-done .qd-t{color:#7fa394}
-  .qd.is-late{border-color:#efc9c4;background:#fdf3f2}
+  .qd.is-done .qd-t{color:var(--muted)}
+  .qd.is-late{border-color:color-mix(in srgb, var(--bad) 35%, var(--line));background:color-mix(in srgb, var(--bad) 9%, var(--panel))}
   .qd.is-late .qd-mark{background:var(--bad);border-color:var(--bad)}
   .qd.is-now{border-color:var(--ok);border-style:dashed;cursor:pointer}
   .qd.is-now .qd-mark{border-color:var(--ok)}
@@ -590,7 +590,7 @@ body{
   .qd .sq-body{padding-top:11px}
   .qd-late{font-size:10.5px;font-weight:800;color:var(--bad);margin-inline-start:7px}
   .dev-done{text-decoration:line-through;color:var(--muted);font-weight:600}
-  .devg.is-done{border-color:#cfe3da;background:#f6faf8}
+  .devg.is-done{border-color:color-mix(in srgb, var(--ok) 35%, var(--line));background:color-mix(in srgb, var(--ok) 8%, var(--panel))}
 </style>
 </head>
 <body>
@@ -2034,6 +2034,15 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     q.prog.r = 0; q.redo.r = []; q.rPool = {}; q.rBase = 0;
     q.v = 11; return true;
   }
+  /** 14 Dec (user): the old review starts today — if his stored position already reads as a late day, the cycle is
+   *  rebased so the day in hand is today's. From tomorrow the late rows come back on their own if a day is missed. */
+  function seedQuranV12(state) {
+    const q = state.qplan; if (!q || (q.v || 0) >= 12 || (q.v || 0) < 11) return false;
+    const d = new Date(), p2 = n => String(n).padStart(2, '0'), t = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    const pr = q.prog.r || 0, base = q.rBase || 0, handDay = addDays(q.rStart || q.start, pr - base);
+    if (handDay < t) { q.rStart = addDays(t, -pr); q.rBase = 0; }
+    q.v = 12; return true;
+  }
   /** 27 Nov (Instinct reminders): the Quran amounts for `day`, counted ahead from today's position. Today's ticked parts come with done: true. */
   function quranAhead(state, today, day) {
     const x = quranToday(state, today); if (!x) return [];
@@ -2611,6 +2620,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     seedQuranV9(state);
     seedQuranV10(state);
     seedQuranV11(state);
+    seedQuranV12(state);
     seedBiz(state);
     seedTodos(state, dateStr(new Date()));
     return state;
