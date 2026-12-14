@@ -234,6 +234,12 @@ pre.rep{white-space:pre-wrap;font-family:inherit;background:var(--panel2);paddin
 @media (max-width:560px){ .smap .row3{grid-template-columns:1fr} }
 /* v6: ideas, calendar, command box, prices */
 .chip{display:inline-flex;align-items:center;gap:4px;cursor:pointer;border:1px solid var(--line2);background:var(--panel);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:500;color:inherit;text-decoration:none}
+.kplan{margin-top:7px;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel2) 55%,var(--panel))}
+.ktoday{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.kparts{display:flex;flex-wrap:wrap;gap:5px}
+.kchip{font:inherit;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:inherit;cursor:pointer}
+.kchip.done{background:color-mix(in srgb,var(--ok) 16%,var(--panel));border-color:color-mix(in srgb,var(--ok) 45%,var(--line2));text-decoration:line-through;opacity:.85}
+.kdone input[data-f=title]{text-decoration:line-through;opacity:.6}
 .chip.on{background:var(--sc,var(--accent));color:#fff;border-color:transparent} .chip input{margin:0}
 .cmdp{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
 
@@ -2246,7 +2252,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     ['give', 'دروس ألقيها', 'تعليم'], ['take', 'دروس آخذها', 'تلقي'], ['hifz', 'متون للحفظ', 'حفظ'],
     ['study', 'المذاكرة الشخصية', 'مذاكرة مستقلة'], ['read', 'القراءة', 'قراءة'], ['usul', 'خريطة الفنون (أرشيف الأصول)', 'أرشيف الأصول'],
   ];
-  const K_STATUS = { active: 'جارٍ', paused: 'مؤجل حتى رمضان', todo: 'لم يبدأ', done: 'منتهٍ' };
+  const K_STATUS = { active: 'شغال', paused: 'متجمد', todo: 'لم يبدأ', done: 'منجز' };
   function seedKnowledge(state) { return false; }
   /** 23 Nov: work is mostly at night, can't sleep before 23:30. Two sleeps (as in the user's «ضبط اليوم» drawing):
    *  night 23:30–04:00 (3 cycles) + nap after Dhuhr 90 min; Wednesday night out until Fajr → sleep after Fajr Thursday, no nap.
@@ -3963,16 +3969,83 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <div class="qm-nav"><a class="btn sm" href="#qdrill?t=${t}&k=${nextK}">${nxLabel} ←</a><a class="btn sm ghost" href="#qmap?s=${t === 'surah' ? Math.min(114, Math.max(1, +(q.get('s') || qmRS(K).s))) : 2}">خريطة السورة</a><a class="btn sm ghost" href="#qmapall">خريطة القرآن</a></div>
       <div class="small muted" style="margin-top:6px">التقدّم بيتحفظ مع بيانات التطبيق على الجهاز، وبيرجع زي ما هو بعد ما تقفل وتفتح.</div></div>`;
   };
+  // ------------------------------------------------ stage two (14 Dec, user): a plan per item — parts/episodes over days
+  /** Every item in «طلب العلم» carries its source, a plan (parts or episodes spread over days), a ✓ per part and a
+   *  state: شغال / متجمد / منجز. The plan is built outside the app from the فهرس or the episode list (one-tap link or
+   *  pasted JSON) and the ticks stay on this device. Nothing here touches the day plan or the calendar. */
+  const PLAN_UNITS = { part: 'جزء', ep: 'حلقة', lesson: 'درس', page: 'صفحة' };
+  const K_ORDER = { active: 0, todo: 1, paused: 1, done: 2 };
+  const kTrackName = tr => (E.K_TRACKS.find(x => x[0] === tr) || [tr, tr])[1];
+  const kNorm = t => String(t || '').replace(/[\s«»"'’]+/g, '');
+  const planUnit = pl => PLAN_UNITS[(pl && pl.unit) || 'part'] || 'بند';
+  const partName = (pl, x) => x.label || (planUnit(pl) + ' ' + E.ar(x.n));
+  const planProgress = pl => { const ps = (pl && pl.parts) || [], done = ps.filter(x => x.done).length; return { done, total: ps.length, pct: ps.length ? Math.round(done * 100 / ps.length) : 0 }; };
+  const planDay = (pl, d) => ((pl && pl.parts) || []).filter(x => x.date === d);
+  const planLate = (pl, d) => ((pl && pl.parts) || []).filter(x => !x.done && x.date && x.date < d);
+  /** Import a plan: creates the item when it is new, keeps the ticks when the same plan comes back. */
+  function importPlan(j) {
+    const p = typeof j === 'string' ? JSON.parse(j) : j;
+    if (!p || !String(p.title || '').trim()) throw new Error('الخطة محتاجة اسم');
+    const KK = S.knowledge = S.knowledge || { items: [] }; KK.items = KK.items || [];
+    const track = p.track || 'read', title = String(p.title).trim();
+    const kSame = (a, b) => { const x = kNorm(a), y = kNorm(b); return x === y || (x.length > 3 && y.length > 3 && (x.includes(y) || y.includes(x))); };
+    let it = KK.items.find(x => x.track === track && kSame(x.title, title)), created = false;
+    if (!it) { it = { id: E.uid('k'), track, title, status: 'active', when: '', prep: '', steps: [], note: '' }; KK.items.push(it); created = true; }
+    if (p.source && p.source.url) it.src = { url: p.source.url, kind: p.source.kind || 'url', label: p.source.label || '' };
+    const perDay = Math.max(1, +(p.perDay || 1)), st = p.start || today(), old = (it.plan && it.plan.parts) || [];
+    const parts = (p.parts || []).map((x, i) => {
+      const label = typeof x === 'string' ? x : (x.label || '');
+      const date = (typeof x === 'object' && x.date) || E.addDays(st, Math.floor(i / perDay));
+      const prev = old.find(o => kNorm(o.label) === kNorm(label));
+      return { id: prev ? prev.id : E.uid('kp'), n: i + 1, label, date, done: !!(prev && prev.done) };
+    });
+    it.plan = { unit: p.unit || 'part', start: st, perDay, parts, at: nowStamp() };
+    if (it.status !== 'done') it.status = 'active'; // a plan means it is being worked on now
+    return { item: it, created, count: parts.length };
+  }
+  /** «شغال» items rise into «الأهداف»: their progress and the part that is due today. */
+  const knwGoals = gs => {
+    const hasPlan = i => !!(i.plan && (i.plan.parts || []).length);
+    const its = ((S.knowledge || {}).items || []).filter(i => i.status === 'active').sort((a, b) => (hasPlan(b) ? 1 : 0) - (hasPlan(a) ? 1 : 0)), d = today();
+    return `<div class="card" data-s="knowledge"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2>
+      <ul class="list">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span style="flex:1">${esc(g.title)}</span></li>`).join('')}
+      ${its.map(it => { const pl = it.plan, pr = pl ? planProgress(pl) : null, u = pl ? planUnit(pl) : '';
+        const todays = pl ? planDay(pl, d).filter(x => !x.done) : [], late = pl ? planLate(pl, d).length : 0;
+        return `<li style="display:block"><div class="row"><span style="flex:1">${esc(it.title)}</span>${pr ? `<span class="small muted">${E.ar(pr.done)}/${E.ar(pr.total)} ${u}</span>` : `<span class="tag">${esc(kTrackName(it.track))}</span>`}</div>
+          ${pr ? `<div class="bar" style="margin:5px 0 4px"><i style="width:${pr.pct}%"></i></div>` : ''}
+          ${todays.length ? `<div class="ktoday">${todays.map(x => `<button class="btn sm" data-a="k-part" data-id="${it.id}" data-p="${x.id}">✓ ${esc(partName(pl, x))}</button>`).join('')}</div>` : ''}
+          ${late ? `<div class="small" style="color:var(--bad)">متأخر ${E.ar(late)}</div>` : ''}</li>`; }).join('')}
+      ${(gs.length || its.length) ? '' : '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
+  };
   V.knowledge = () => {
     const K = S.knowledge; if (!K) return V.books();
     const st = (it) => `<select data-a="k-edit" data-id="${it.id}" data-f="status">${Object.entries(E.K_STATUS).map(([k, v]) => `<option value="${k}" ${it.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
-    const item = it => `<li style="display:block">
+    const plan = it => { const pl = it.plan; if (!pl || !(pl.parts || []).length) return '';
+      const pr = planProgress(pl), d = today(), u = planUnit(pl), todays = planDay(pl, d).filter(x => !x.done), late = planLate(pl, d);
+      const ahead = pl.parts.filter(x => !x.done), next = ahead.find(x => x.date > d) || ahead[0];
+      return `<div class="kplan">
+        <div class="row"><span class="small muted">${E.ar(pr.done)} من ${E.ar(pr.total)} ${u}</span><span class="small" style="margin-inline-start:auto;font-weight:700">${E.ar(pr.pct)}٪</span></div>
+        <div class="bar" style="margin:5px 0 7px"><i style="width:${pr.pct}%"></i></div>
+        ${todays.length ? `<div class="ktoday"><span class="small muted">النهارده</span>${todays.map(x => `<button class="btn sm" data-a="k-part" data-id="${it.id}" data-p="${x.id}">✓ ${esc(partName(pl, x))}</button>`).join('')}</div>`
+          : next ? `<div class="small muted" style="margin-bottom:6px">الجاي: ${esc(partName(pl, next))} · ${fmtDate(next.date)}</div>` : ''}
+        ${late.length ? `<div class="small" style="color:var(--bad);margin-bottom:6px">متأخر ${E.ar(late.length)}: ${late.slice(0, 3).map(x => esc(partName(pl, x))).join(' · ')}${late.length > 3 ? ' …' : ''}</div>` : ''}
+        <div class="kparts">${pl.parts.map(x => `<button class="kchip${x.done ? ' done' : ''}" data-a="k-part" data-id="${it.id}" data-p="${x.id}">${esc(partName(pl, x))}</button>`).join('')}</div>
+        <form class="row" data-form="k-part-add" data-id="${it.id}" style="margin-top:6px"><input type="text" name="label" placeholder="＋ ${u} جديد" style="flex:1"><button class="btn sm ghost">إضافة</button></form>
+      </div>`; };
+    const item = it => `<li style="display:block" class="${it.status === 'done' ? 'kdone' : ''}">
         <div class="row"><input type="text" value="${esc(it.title)}" data-a="k-edit" data-id="${it.id}" data-f="title" style="flex:1;font-weight:600">${st(it)}<button class="btn sm ghost danger" data-a="k-del" data-id="${it.id}" aria-label="حذف">✕</button></div>
-        <label class="small muted" style="display:block;margin-top:4px">طريقة التحضير<textarea rows="${Math.max(2, kMethod(it).split('\n').length)}" data-a="k-edit" data-id="${it.id}" data-f="method" style="width:100%" placeholder="اكتب الطريقة اللي بتحضّر بيها">${esc(kMethod(it))}</textarea></label>
+        ${it.src && it.src.url ? `<div class="row" style="margin-top:5px"><a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(it.src.url)}">المصدر ↗</a></div>`
+          : it.status === 'active' ? `<div class="row" style="margin-top:5px"><input type="url" name="src" dir="ltr" placeholder="رابط المصدر" data-a="k-src" data-id="${it.id}" style="flex:1;font-size:12px"></div>` : ''}
+        ${plan(it)}
+        ${it.prep ? `<label class="small muted" style="display:block;margin-top:4px">طريقة التحضير<textarea rows="2" data-a="k-edit" data-id="${it.id}" data-f="prep" style="width:100%">${esc(it.prep)}</textarea></label>` : ''}
         ${it.note ? `<div class="small muted">${esc(it.note)}</div>` : ''}</li>`;
-    return `<div class="grid g2">${E.K_TRACKS.filter(([tr]) => ['study', 'read', 'usul'].includes(tr)).map(([tr, name]) => { const its = K.items.filter(i => i.track === tr);
+    const cards = ['read', 'study', 'usul'].map(tr => { const name = kTrackName(tr), its = K.items.filter(i => i.track === tr).sort((a, b) => (K_ORDER[a.status] || 0) - (K_ORDER[b.status] || 0));
       return `<div class="card"><h2>${name} <span class="tag">${E.ar(its.length)}</span></h2><ul class="list">${its.map(item).join('') || '<li class="empty">لا شيء بعد.</li>'}</ul>
-        <form class="row" data-form="k-add" data-track="${tr}" style="margin-top:8px"><input type="text" name="title" placeholder="إضافة إلى «${name}»" required style="flex:1"><button class="btn sm">إضافة</button></form></div>`; }).join('')}</div>`;
+        <form class="row" data-form="k-add" data-track="${tr}" style="margin-top:8px"><input type="text" name="title" placeholder="إضافة إلى «${name}»" required style="flex:1"><button class="btn sm">إضافة</button></form></div>`; }).join('');
+    return `<div class="grid g2">${cards}</div>
+      <div class="card" style="margin-top:14px"><h2>استيراد خطة</h2>
+        <div class="small muted">الخطة بتتبني بره من الفهرست أو قائمة الحلقات، وبعدين تتلزق هنا أو تتفتح كرابط.</div>
+        <form data-form="k-plan-import" style="margin-top:8px"><textarea name="json" rows="3" dir="ltr" placeholder='{"track":"read","title":"اسم الكتاب","parts":["المقدمة","الجزء الأول"]}' style="width:100%;font-size:12px"></textarea><button class="btn sm" style="margin-top:6px">استيراد</button></form></div>`;
   };
 
   V.books = () => {
@@ -4388,7 +4461,7 @@ ${onceCard}
   V.file = (q) => {
     const f = E.FILES.find(x => x.id === q.get('f')) || E.FILES[0];
     const gs = (S.bigGoals || []).filter(g => g.file === f.id);
-    const goalsCard = `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}</span></li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
+    const goalsCard = f.id === 'knowledge' ? knwGoals(gs) : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}</span></li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
     let extra = '';
     if (f.id === 'worship') extra = wardEval() + `<div class="card"><button class="btn" data-a="wird-new">＋ أضيف حاجة</button></div>`;
     if (f.id === 'knowledge') extra = V.knowledge();
@@ -4711,6 +4784,16 @@ ${onceCard}
       save(); toast(`اتضاف ${E.ar(n)} طالب`);
     } catch (e) { history.replaceState(null, '', location.pathname + location.search + '#today'); toast('الرابط ده مش سليم'); }
     render(); return true;
+  }
+  /** One-tap plan link: «#plan=…» carries a plan built from a فهرس or an episode list (ticks are kept on re-import). */
+  function takePlan() {
+    if (!/^#plan=/.test(location.hash)) return false;
+    try {
+      const b = location.hash.slice(6).replace(/-/g, '+').replace(/_/g, '/'), j = JSON.parse(decodeURIComponent(escape(atob(b))));
+      history.replaceState(null, '', location.pathname + location.search + '#file?f=knowledge');
+      const r = importPlan(j); save(); render(); toast(`اتضافت خطة «${r.item.title}»: ${E.ar(r.count)} بند`);
+    } catch (e) { history.replaceState(null, '', location.pathname + location.search + '#file?f=knowledge'); render(); toast('رابط الخطة مش سليم: ' + (e && e.message || '')); }
+    return true;
   }
   V.month = () => {
     const mg = monthGoals();
@@ -5134,6 +5217,8 @@ ${onceCard}
       case 'wird-del': S.awrad.splice(+t.dataset.i, 1); save(); render(); break;
       case 'k-del': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (it && confirm('حذف «' + it.title + '»؟')) { S.knowledge.items = S.knowledge.items.filter(x => x !== it); save(); render(); } break; }
       case 'k-step-del': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it.steps.splice(+t.dataset.i, 1); save(); render(); break; }
+      case 'k-part': { const it = S.knowledge.items.find(x => x.id === t.dataset.id), x = it && it.plan && it.plan.parts.find(y => y.id === t.dataset.p);
+        if (x) { x.done = !x.done; if (x.done) x.at = nowStamp(); else delete x.at; save(); render(); if (x.done) toast('✓ ' + partName(it.plan, x)); } break; }
       case 'q-quarter': { const r = E.quranTickQuarter(S, today(), +t.dataset.u, +t.dataset.q); save(); render(); if (r) toast(r.checked ? '✓ ' + E.quartersText([+t.dataset.q]) : 'اتشال التعليم'); break; }
       case 'q-seg': { const qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const r = E.quranTickSpan(S, today(), qs); save(); render(); if (r) toast('✓ ' + r.text); break; }
       case 'wird-new': { modal(`<h2>حاجة جديدة</h2><label class="f">الاسم<input type="text" id="wn-title" placeholder="أذكار الصباح"></label><label class="f">الوقت (اختياري)<input type="text" id="wn-time" placeholder="07:30 أو بعد العصر"></label>
@@ -5184,7 +5269,9 @@ ${onceCard}
     if (a === 'pj-title') { const p = S.sciProjects.find(x => x.id === t.dataset.p); p.title = t.value.trim() || p.title; save(); return; }
     if (a === 'idea-cat') { S.ideas.find(x => x.id === t.dataset.id).cat = t.value; save(); render(); return; }
     if (a === 'ev-prep') { const k = t.dataset.k; S.taskStatus[k] = Object.assign(S.taskStatus[k] || {}, { prep: t.checked }); save(); render(); return; }
-    if (a === 'k-edit') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it[t.dataset.f] = t.value; save(); return; }
+    if (a === 'k-edit') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it[t.dataset.f] = t.value; save(); if (t.dataset.f === 'status') render(); return; }
+    if (a === 'k-src') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); const u = t.value.trim();
+      if (u) it.src = { url: u, kind: /youtu\.?be/.test(u) ? 'youtube' : 'url', label: '' }; else delete it.src; save(); render(); return; }
     if (a === 'k-step') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it.steps[+t.dataset.i].done = t.checked; save(); return; }
     if (a === 'wird-edit') { const w = S.awrad[+t.dataset.i], f = t.dataset.f || 'title'; if (f === 'time' && !t.value.trim()) delete w.time; else w[f] = t.value.trim(); save(); return; }
     if (a === 'wird-day') { const w = S.awrad[+t.dataset.i], k = +t.dataset.k, cur = w.days || [0, 1, 2, 3, 4, 5, 6]; const nd = t.checked ? [...new Set([...cur, k])].sort() : cur.filter(x => x !== k); w.days = nd.length === 7 ? undefined : nd; if (!w.days) delete w.days; if (w.id === 'w-sport') { const g = (S.bigGoals || []).find(x => x.id === 'g-sport'); if (g) { g.days = nd; E.syncGoalTasks(S); } } save(); return; }
@@ -5227,6 +5314,9 @@ ${onceCard}
       if (f.dataset.form === 'wird-add') { const w = { id: E.uid('w'), title: v.title.trim() }; if ((v.time || '').trim()) w.time = v.time.trim(); S.awrad.push(w); if (f.closest('#modal')) closeModal(); }
       if (f.dataset.form === 'k-add') S.knowledge.items.push({ id: E.uid('k'), track: f.dataset.track, title: v.title, status: 'todo', when: '', prep: '', steps: [], note: '' });
       if (f.dataset.form === 'k-step-add') S.knowledge.items.find(x => x.id === f.dataset.id).steps.push({ t: v.t, done: false });
+      if (f.dataset.form === 'k-part-add') { const it = S.knowledge.items.find(x => x.id === f.dataset.id);
+        if (it && it.plan) { const n = it.plan.parts.length + 1; it.plan.parts.push({ id: E.uid('kp'), n, label: (v.label || '').trim(), date: today(), done: false }); save(); render(); return; } }
+      if (f.dataset.form === 'k-plan-import') { try { const r = importPlan(v.json); save(); render(); toast(`خطة «${r.item.title}»: ${E.ar(r.count)} بند`); } catch (err) { toast('الخطة مش مفهومة: ' + err.message); } return; }
       if (f.dataset.form === 'stu-add') E.addStudent(S, { name: v.name, match: v.match || v.name, parts: Object.keys(E.T_PARTS).filter(k => v['p-' + k] === 'on'), fee: v.fee, cycle: v.cycle });
       if (f.dataset.form === 'ses') { const rng = k => v[k + '-s'] ? { s: +v[k + '-s'], from: +v[k + '-from'] || null, to: +v[k + '-to'] || null } : (v[k + '-text'] || '').trim() ? { text: v[k + '-text'].trim() } : null;
         const st = S.work2.students.find(x => x.id === f.dataset.id), x = E.addSession(S, st.id, { date: v.date, hifz: rng('hifz'), review: rng('review'), hadith: (v.hadith || '').trim(), tafsir: (v.tafsir || '').trim(), level: v.level || null, next: (v.next || '').trim() });
@@ -5281,7 +5371,7 @@ ${onceCard}
     } catch (e) { history.replaceState(null, '', location.pathname + location.search + '#today'); toast('الرابط ده مش سليم'); }
     render(); return true;
   }
-  window.addEventListener('hashchange', () => { if (takeProducts() || takePricing() || takeStudents()) return; if (location.hash === '#sync') { history.replaceState(null, '', location.pathname + location.search + '#today'); render(); syncCalendarLive(); } else render(); });
+  window.addEventListener('hashchange', () => { if (takeProducts() || takePricing() || takeStudents() || takePlan()) return; if (location.hash === '#sync') { history.replaceState(null, '', location.pathname + location.search + '#today'); render(); syncCalendarLive(); } else render(); });
   window.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
   // ------------------------------------------------------------- shell
@@ -5320,7 +5410,7 @@ ${onceCard}
     if (gBack && lsGet('lifeos-after') === 'backup') { lsSet('lifeos-after', null); driveBackup(tokenNow()); }
     else if (calQueue().length && tokenNow()) calPush(); // an edit waiting for Google goes first, then the calendar is read again
     else if (gBack) syncCalendarLive(Date.now() - (lsGet('lifeos-auto-try') || 0) < 5 * 60000);
-    else if (takeProducts() || takePricing() || takeStudents()) {}
+    else if (takeProducts() || takePricing() || takeStudents() || takePlan()) {}
     else if (location.hash === '#sync') { history.replaceState(null, '', location.pathname + location.search + '#today'); render(); syncCalendarLive(); }
     else if (autoCalendar(true)) {}
     else if (tokenNow() && (!S.sync.lastDrive || S.sync.lastDrive.slice(0, 10) !== today())) driveBackup(tokenNow(), true);
