@@ -583,6 +583,12 @@ body{
   .qd.is-late .qd-mark{background:var(--bad);border-color:var(--bad)}
   .qd.is-now{border-color:var(--ok);border-style:dashed;cursor:pointer}
   .qd.is-now .qd-mark{border-color:var(--ok)}
+  .qd.qd-fold{display:block}
+  .qd-head{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start}
+  .qd-head .qd-body{flex:1}
+  .qd-head .sq-caret{margin-inline-start:2px}
+  .qd .sq-body{padding-top:11px}
+  .qd-late{font-size:10.5px;font-weight:800;color:var(--bad);margin-inline-start:7px}
 </style>
 </head>
 <body>
@@ -4404,24 +4410,47 @@ ${onceCard}
         <div class="sq-cards">${cards}</div>
       </div>`;
     };
-    // 14 Dec (user, 03:31): the old review is a day-by-day list — every day of the cycle with its date and its share.
-    // A day that passed unmarked is red; tapping the day in hand turns it green and moves the cycle on.
+    // 14 Dec (user, 03:31 / 05:31): one row for today, and below it only the days that are actually late — never the
+    // whole cycle up front. Today's row behaves like the new section's cards: a fold arrow, and every quarter a chip he
+    // can tap on and tap off again. A missed day stays red with «متأخر يوم/يومين/…» until he ticks it.
     const revCol = p => {
       const head = `<div class="qc-h"><strong>${p.name}</strong></div>`;
       if (p.empty) return `<div class="qc">${head}<div class="qc-amt small muted">لسه مفيش.</div></div>`;
       const q = S.qplan, cyc = q.cycle || 10, pr = q.prog.r || 0, roundStart = Math.floor(pr / cyc) * cyc;
-      const startDay = q.rStart || q.start;
+      const startDay = q.rStart || q.start, base = q.rBase || 0;
+      const dayOf = u => E.addDays(startDay, u - base);
+      const todayU = E.daysBetween(startDay, d) + base;
+      const lastR = (q.hist || []).filter(h => h.part === 'r').slice(-1)[0];
+      const doneTodayU = lastR && lastR.date === d ? lastR.u : null;
+      const lateLabel = n => n === 1 ? 'متأخر يوم' : n === 2 ? 'متأخر يومين' : `متأخر ${E.ar(n)} أيام`;
+      const row = (u, kind) => {
+        const qs = E.qUnitQuarters(S, 'r', u), day = dayOf(u);
+        const doneAll = u < pr || doneTodayU === u;
+        const tickable = !doneAll && u === pr;
+        const late = kind === 'late' && !doneAll;
+        const st = doneAll ? 'is-done' : late ? 'is-late' : 'is-now';
+        const mark = doneAll ? '✓' : late ? '!' : '';
+        const tag = late ? `<span class="qd-late">${lateLabel(E.daysBetween(day, d))}</span>` : '';
+        const on = n => doneAll || !!(q.rTicks || {})[String(n)];
+        const nOn = qs.filter(on).length, pctDay = qs.length ? Math.round(nOn * 100 / qs.length) : 0;
+        const live = tickable || doneAll;   // only the day in hand (or a finished one) answers a tap
+        const key = 'r:' + u, open = sqIsOpen(key, qs.length), grp = [];
+        for (const n of qs) { const h = Math.floor((n - 1) / 4) + 1, last = grp[grp.length - 1];
+          if (last && last.h === h) last.items.push(n); else grp.push({ h, items: [n] }); }
+        const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq ${on(n) ? 'on' : 'off'}" data-a="sq-tap" data-k="r" data-qs="${n}"${live ? '' : ' disabled'}><span class="sq-n">${E.ar(E.qIndexInSurah(n))}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
+        return `<li class="qd qd-fold ${st}">
+          <button class="qd-head" data-a="sq-open" data-t="${esc(key)}" aria-expanded="${open ? 'true' : 'false'}">
+            <span class="qd-mark">${mark}</span>
+            <span class="qd-body"><span class="qd-d">${fmtDate(day)}${tag}</span></span>
+            <span class="small muted">${E.ar(nOn)} من ${E.ar(qs.length)} · ${E.ar(pctDay)}٪</span>
+            <span class="sq-caret${open ? ' is-up' : ''}">▾</span>
+          </button>
+          <div class="sq-body${open ? '' : ' is-closed'}" id="${esc(key)}">${chips}</div>
+        </li>`;
+      };
       const rows = [];
-      for (let u = roundStart; u < roundStart + cyc; u++) {
-        const qs = E.qUnitQuarters(S, 'r', u);
-        const day = E.addDays(startDay, u - (q.rBase || 0));
-        const done = u < pr, inHand = u === pr, late = inHand && day < d;
-        const st = done ? 'is-done' : late ? 'is-late' : inHand ? 'is-now' : '';
-        rows.push(`<li class="qd ${st}" ${inHand ? `data-a="q-tick" data-k="r" role="button" tabindex="0"` : ''}>
-          <span class="qd-mark">${done ? '✓' : late ? '!' : ''}</span>
-          <span class="qd-body"><span class="qd-d">${fmtDate(day)}</span><span class="qd-t">${esc(E.quartersText(qs))}</span></span>
-        </li>`);
-      }
+      rows.push(row(todayU >= 0 ? todayU : pr, 'today'));   // before the cycle's first day there is no today row, so the next share shows
+      for (let u = pr; u < Math.min(todayU, pr + cyc); u++) rows.push(row(u, 'late'));
       const done = Math.max(0, pr - roundStart), pct = Math.round(done * 100 / cyc);
       return `<div class="qc qc-rev${p.behind ? ' st-late' : ''}">${head}
         <ul class="qd-list">${rows.join('')}</ul>

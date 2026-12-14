@@ -239,16 +239,30 @@ if (SEED) {
       firstDate: rows[0] ? ((rows[0].querySelector('.qd-d') || {}).textContent || '') : '',
       firstShare: rows[0] ? ((rows[0].querySelector('.qd-t') || {}).textContent || '') : '',
       dated: rows.filter(r => (((r.querySelector('.qd-d') || {}).textContent) || '').includes('/')).length,
-      now: rows.filter(r => r.classList.contains('is-now')).length };
+      now: rows.filter(r => r.classList.contains('is-now')).length,
+      chips: rows[0] ? rows[0].querySelectorAll('.sq').length : 0 };
   })()`);
-  ck('quran-review-day-by-day', rv.n === 10 && rv.dated === 10 && rv.now === 1 && /\S/.test(rv.firstShare),
-    rv.n + ' days, ' + rv.dated + ' dated, first ' + rv.firstDate + ' «' + rv.firstShare.slice(0, 34) + '»');
-  const rt = await evaljs(`(() => { const row = document.querySelector('.qc-rev .qd.is-now, .qc-rev .qd.is-late'); if (!row) return { ok: false }; row.click(); return { ok: true }; })()`);
+  ck('quran-review-one-day', rv.n === 1 && rv.dated === 1 && rv.now === 1 && rv.chips > 0,
+    rv.n + ' row, ' + rv.dated + ' dated, ' + rv.firstDate + ', ' + rv.chips + ' chips');
+  const rd = await evaljs(`(() => { const row = document.querySelector('.qc-rev .qd'); if (!row) return { ok: false };
+    const head = row.querySelector('.qd-head'), body = row.querySelector('.sq-body');
+    const out = { ok: true, carets: row.querySelectorAll('.sq-caret').length, closed: body ? body.classList.contains('is-closed') : null, chips: row.querySelectorAll('.sq').length };
+    if (head) head.click(); return out; })()`);
+  await sleep(500);
+  const rdOpen = await evaljs(`(() => { const row = document.querySelector('.qc-rev .qd'), b = row.querySelector('.sq-body');
+    return { open: !!b && !b.classList.contains('is-closed'), chips: row.querySelectorAll('.sq').length }; })()`);
+  ck('quran-review-fold', rd.ok && rd.carets === 1 && rd.closed === true && rdOpen.open && rdOpen.chips === rd.chips && rd.chips > 3,
+    rd.ok ? rd.chips + ' chips, folded ' + rd.closed + ' -> open ' + rdOpen.open : 'no day row');
+
+  const tapOn = await evaljs(`(() => { const c = document.querySelector('.qc-rev .sq'); if (!c) return { ok: false }; const before = c.classList.contains('on'); c.click(); return { ok: true, before }; })()`);
   await sleep(700);
-  const rtAfter = await evaljs(`(() => { const rows = [...document.querySelectorAll('.qc-rev .qd')];
-    return { done: rows.filter(r => r.classList.contains('is-done')).length, late: rows.filter(r => r.classList.contains('is-late')).length }; })()`);
-  ck('quran-review-tick', rt.ok && rtAfter.done >= 1,
-    rt.ok ? 'day tapped → ' + rtAfter.done + ' done, ' + rtAfter.late + ' late' : 'no day in hand to tap');
+  const afterOn = await evaljs(`(() => { const row = document.querySelector('.qc-rev .qd'), b = row.querySelector('.sq-body');
+    return { on: row.querySelectorAll('.sq.on').length, open: !!b && !b.classList.contains('is-closed') }; })()`);
+  const tapOff = await evaljs(`(() => { const c = document.querySelector('.qc-rev .sq.on'); if (!c) return { ok: false }; c.click(); return { ok: true }; })()`);
+  await sleep(700);
+  const afterOff = await evaljs(`(() => { const row = document.querySelector('.qc-rev .qd'); return { on: row.querySelectorAll('.sq.on').length }; })()`);
+  ck('quran-review-chip-toggle', tapOn.ok && tapOn.before === false && afterOn.on === 1 && afterOn.open && tapOff.ok && afterOff.on === 0,
+    tapOn.ok ? 'chip tap -> ' + afterOn.on + ' on (still open ' + afterOn.open + '), second tap -> ' + afterOff.on + ' on' : 'no chip to tap');
 }
 
 ws.close(); chrome.kill();
