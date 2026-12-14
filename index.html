@@ -589,6 +589,8 @@ body{
   .qd-head .sq-caret{margin-inline-start:2px}
   .qd .sq-body{padding-top:11px}
   .qd-late{font-size:10.5px;font-weight:800;color:var(--bad);margin-inline-start:7px}
+  .dev-done{text-decoration:line-through;color:var(--muted);font-weight:600}
+  .devg.is-done{border-color:#cfe3da;background:#f6faf8}
 </style>
 </head>
 <body>
@@ -2566,6 +2568,14 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     st.done = !!done; st.doneAt = done ? dateStr(new Date()) : null; return st;
   }
   function delGoalStep(state, goalId, stepId) { const g = (state.bigGoals || []).find(x => x.id === goalId); if (g) g.steps = (g.steps || []).filter(x => x.id !== stepId); }
+  /** 14 Dec (user): «أهداف تطوير الأعمال الشخصية» — a goal of his own with a done tick and its own steps, kept apart from
+   *  the field goals so it never shows up inside a مجال. */
+  function addDevGoal(state, title) {
+    const t = String(title || '').trim(); if (!t) return null;
+    const g = { id: uid('g'), file: 'work', dev: true, title: t, status: 'archive', perWeek: 1, minutes: 60, days: null, energy: 'med', priority: 2, note: '', done: false, steps: [] };
+    state.bigGoals.push(g); return g;
+  }
+  function setGoalDone(state, goalId, done) { const g = (state.bigGoals || []).find(x => x.id === goalId); if (!g) return null; g.done = !!done; return g; }
   /** Removing a field keeps its goals: they become general goals of the same part. */
   function delBizItem(state, itemId) {
     state.biz = (state.biz || []).filter(x => x.id !== itemId);
@@ -2728,7 +2738,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   }
 
   const API = { Q_QUARTERS, qSections, AREAS, CATS, AREA_TO_CAT, DAY_NAMES, SLOT, hm, toMin, dateStr, parseDate, addDays, weekday, localStamp, relMin, daysBetween, weekStart, range, uid, clone, ar, fmtDur, hash,
-    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, qIndexInSurah, qHead, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, seedQuranV6, seedQuranV7, seedQuranV8, seedQuranV9, seedQuranV10, ayahSpan, weekOf, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranTickQuarter, qOld, qReviewPool, qSegments, qChunks, qWeekWird, quranTickSpan, quranUntickSpan, quranTickRQuarter, quranUntickRQuarter, quranUndo, quranUndoEntry, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
+    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, qIndexInSurah, qHead, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, seedQuranV6, seedQuranV7, seedQuranV8, seedQuranV9, seedQuranV10, ayahSpan, weekOf, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranTickQuarter, qOld, qReviewPool, qSegments, qChunks, qWeekWird, quranTickSpan, quranUntickSpan, quranTickRQuarter, quranUntickRQuarter, quranUndo, quranUndoEntry, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addDevGoal, setGoalDone, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
     eventsOn, eventView, planDay, savePlan, currentPlan, replanDay, diffPlans, capacity, taskInstances, logActivity, addIncident, addEnergy, instanceDone,
     periodRange, analyze, reportText, weekStats, weekReview, suggest, REVIEW_AREAS, assistant, assistantContext, pearson };
   g.LifeOS = API;
@@ -4538,7 +4548,7 @@ ${onceCard}
     catch (e) { if (navigator.share) { try { await navigator.share({ text: t }); } catch (x) { } } else modal(`<h2>انسخ النص</h2><textarea rows="12" style="width:100%">${esc(t)}</textarea>`); }
   }
   // ------------------------------------------------------------- v8: «الأعمال» = personal work + charity, a calm place to grow each field (no money here)
-  const bizGoals = (part, itemId) => (S.bigGoals || []).filter(g => g.file === part && (itemId ? g.item === itemId : !g.item || !(S.biz || []).some(x => x.id === g.item)));
+  const bizGoals = (part, itemId) => (S.bigGoals || []).filter(g => g.file === part && !g.dev && (itemId ? g.item === itemId : !g.item || !(S.biz || []).some(x => x.id === g.item)));
   function bizTile() {
     const n = k => (S.biz || []).filter(x => x.part === k).length, gs = (S.bigGoals || []).filter(g => g.file === 'work' || g.file === 'charity'), m = gs.filter(g => g.status === 'month').length;
     return `<a class="card" data-s="work" href="#file?f=work" style="text-decoration:none;color:inherit"><h2>الأعمال</h2><div class="small muted">الشخصية ${E.ar(n('work'))} مجالات · الخيرية ${E.ar(n('charity'))} مجالات</div><div class="small">${E.ar(gs.length)} هدف تطوير، منها ${E.ar(m)} هذا الشهر</div></a>`;
@@ -4550,6 +4560,21 @@ ${onceCard}
     return `<li class="bzg" style="display:block;--gc:${BZ_HUES[(i || 0) % BZ_HUES.length]}"><div class="row"><strong style="flex:1">${esc(g.title)}</strong>${S2.length ? `<span class="small muted">${E.ar(d)}/${E.ar(S2.length)}</span>` : ''}<button class="btn sm ghost danger" data-a="g-del" data-id="${g.id}" aria-label="حذف الهدف">✕</button></div>
       <ul class="bz-steps">${S2.map(x => `<li class="${x.done ? 'bz-done' : ''}"><label style="flex:1"><input type="checkbox" data-a="gs-chk" data-g="${g.id}" data-id="${x.id}" ${x.done ? 'checked' : ''}> <span>${esc(x.title)}</span></label><button class="linkbtn" data-a="gs-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف الخطوة">✕</button></li>`).join('')}</ul>
       <form class="row" data-form="gs-add" data-g="${g.id}" style="margin-top:4px"><input type="text" name="title" placeholder="＋ خطوة" required style="flex:1"><button class="btn sm ghost">إضافة</button></form></li>`;
+  }
+  /** 14 Dec (user): the section at the end of ملف الأعمال الشخصية — write a goal, tick it «تم», and give it steps. */
+  function devGoalsCard() {
+    const L = (S.bigGoals || []).filter(g => g.file === 'work' && g.dev);
+    const row = (g, i) => {
+      const st = g.steps || [], d = st.filter(x => x.done).length;
+      return `<li class="bzg devg${g.done ? ' is-done' : ''}" style="display:block;--gc:${BZ_HUES[i % BZ_HUES.length]}">
+        <div class="row"><label style="flex:1;display:flex;align-items:center;gap:8px"><input type="checkbox" data-a="g-done" data-id="${g.id}" ${g.done ? 'checked' : ''} aria-label="تم"><strong class="${g.done ? 'dev-done' : ''}">${esc(g.title)}</strong></label>
+          ${st.length ? `<span class="small muted">${E.ar(d)}/${E.ar(st.length)}</span>` : ''}<button class="btn sm ghost danger" data-a="g-del" data-id="${g.id}" aria-label="حذف الهدف">✕</button></div>
+        <ul class="bz-steps">${st.map(x => `<li class="${x.done ? 'bz-done' : ''}"><label style="flex:1"><input type="checkbox" data-a="gs-chk" data-g="${g.id}" data-id="${x.id}" ${x.done ? 'checked' : ''}> <span>${esc(x.title)}</span></label><button class="linkbtn" data-a="gs-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف الخطوة">✕</button></li>`).join('')}</ul>
+        <form class="row" data-form="gs-add" data-g="${g.id}" style="margin-top:4px"><input type="text" name="title" placeholder="＋ خطوة" required style="flex:1"><button class="btn sm ghost">إضافة</button></form></li>`;
+    };
+    return `<div class="card bz" data-s="work" style="margin-top:14px"><h2>أهداف تطوير الأعمال الشخصية</h2>
+      ${L.length ? `<ul class="list">${L.map(row).join('')}</ul>` : `<div class="small muted">لسه مفيش أهداف هنا.</div>`}
+      <form class="row" data-form="dev-goal" style="margin-top:8px"><input type="text" name="title" placeholder="هدف جديد" required style="flex:1"><button class="btn sm">إضافة</button></form></div>`;
   }
   const bizGoalForm = (it, grp) => `<form class="row" data-form="bz-goal" data-id="${it.id}" data-g="${esc(grp || '')}" style="margin-top:8px"><input type="text" name="title" placeholder="هدف جديد${grp ? ' في ' + esc(grp) : ''}" required style="flex:1"><button class="btn sm">إضافة</button></form>`;
   function bizCard(it) {
@@ -4569,7 +4594,8 @@ ${onceCard}
       <div class="small muted" style="margin-bottom:10px">هدف، وتحته خطوات تعلّم عليها. الحسابات في الشيتات، والمهام في مهام جوجل.</div>
       <div class="grid g2">${items.map(bizCard).join('')}
       ${gen.length ? `<div class="card bz" data-s="${part}"><h2>أهداف عامة</h2><ul class="list">${gen.map(bizGoalRow).join('')}</ul></div>` : ''}
-      <div class="card" data-s="${part}"><h2>＋ مجال جديد</h2><form class="row" data-form="bz-add" data-part="${part}"><input type="text" name="title" placeholder="اسم المجال" required style="flex:1"><button class="btn sm">إضافة</button></form></div></div>`;
+      <div class="card" data-s="${part}"><h2>＋ مجال جديد</h2><form class="row" data-form="bz-add" data-part="${part}"><input type="text" name="title" placeholder="اسم المجال" required style="flex:1"><button class="btn sm">إضافة</button></form></div></div>
+      ${part === 'work' ? devGoalsCard() : ''}`;
   }
   // ------------------------------------------------------------- v7: teaching (paid): students, sessions, 4-session cycles
   const LV = { good: 'جيد', mid: 'متوسط', weak: 'ضعيف' };
@@ -5099,6 +5125,7 @@ ${onceCard}
     if (a === 'k-step') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it.steps[+t.dataset.i].done = t.checked; save(); return; }
     if (a === 'wird-edit') { const w = S.awrad[+t.dataset.i], f = t.dataset.f || 'title'; if (f === 'time' && !t.value.trim()) delete w.time; else w[f] = t.value.trim(); save(); return; }
     if (a === 'wird-day') { const w = S.awrad[+t.dataset.i], k = +t.dataset.k, cur = w.days || [0, 1, 2, 3, 4, 5, 6]; const nd = t.checked ? [...new Set([...cur, k])].sort() : cur.filter(x => x !== k); w.days = nd.length === 7 ? undefined : nd; if (!w.days) delete w.days; if (w.id === 'w-sport') { const g = (S.bigGoals || []).find(x => x.id === 'g-sport'); if (g) { g.days = nd; E.syncGoalTasks(S); } } save(); return; }
+    if (a === 'g-done') { E.setGoalDone(S, t.dataset.id, t.checked); save(); render(); if (t.checked) toast('تم ✓'); return; }
     if (a === 'gs-chk') { E.checkGoalStep(S, t.dataset.g, t.dataset.id, t.checked); save(); render(); if (t.checked) toast('تمام ✓'); return; }
     if (a === 'bz-edit') { const it = (S.biz || []).find(x => x.id === t.dataset.id), f = t.dataset.f; if (!it) return;
       if (f === 'groups') it.groups = t.value.split(/[،,]/).map(x => x.trim()).filter(Boolean); else if (f === 'title') it.title = t.value.trim() || it.title; else it[f] = t.value.trim();
@@ -5133,6 +5160,7 @@ ${onceCard}
       if (f.dataset.form === 'gs-add') { E.addGoalStep(S, f.dataset.g, v.title); save(); render(); const n = document.querySelector(`form[data-form="gs-add"][data-g="${f.dataset.g}"] input`); if (n) n.focus(); return; }
       if (f.dataset.form === 'bz-goal') { E.addBizGoal(S, f.dataset.id, v.title, f.dataset.g);  }
       if (f.dataset.form === 'bz-add') E.addBizItem(S, f.dataset.part, v.title);
+      if (f.dataset.form === 'dev-goal') { E.addDevGoal(S, v.title); save(); render(); const n = document.querySelector('form[data-form="dev-goal"] input'); if (n) n.focus(); return; }
       if (f.dataset.form === 'wird-add') { const w = { id: E.uid('w'), title: v.title.trim() }; if ((v.time || '').trim()) w.time = v.time.trim(); S.awrad.push(w); if (f.closest('#modal')) closeModal(); }
       if (f.dataset.form === 'k-add') S.knowledge.items.push({ id: E.uid('k'), track: f.dataset.track, title: v.title, status: 'todo', when: '', prep: '', steps: [], note: '' });
       if (f.dataset.form === 'k-step-add') S.knowledge.items.find(x => x.id === f.dataset.id).steps.push({ t: v.t, done: false });
