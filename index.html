@@ -888,6 +888,20 @@ a.qm-tag{text-decoration:none}
 @media (max-width:760px){ #nav{grid-template-columns:repeat(7,minmax(0,1fr))!important} #nav .navas{flex-direction:column!important;gap:3px!important;padding:6px 2px!important;font-size:10.5px!important} }
 
 @media (max-width:760px){ .ktbl td[data-h]::before{content:attr(data-h)!important;display:block!important;font-weight:700!important;font-size:12.5px!important;color:var(--muted)!important;margin:0 0 6px!important;padding:0 0 5px!important;border-bottom:1px solid var(--line2)!important} }
+
+/* 14 Dec: real column headings in the stacked view, quiet empty columns, one compact row per mode */
+.kcolh{display:none}
+.kempty{font-size:11.5px!important;color:var(--muted)!important;opacity:.75;padding:4px 2px}
+@media (max-width:760px){ .kcolh{display:block!important;font-weight:700!important;font-size:12.5px!important;color:var(--muted)!important;margin:0 0 6px!important;padding:0 0 5px!important;border-bottom:1px solid var(--line2)!important} }
+.kform{display:flex!important;flex-wrap:nowrap!important;gap:3px!important;align-items:center!important;margin-top:4px!important}
+.kform span{flex:0 0 auto!important;font-size:9.5px!important;color:var(--muted)!important;margin:0!important;grid-column:auto!important}
+.kform input{flex:1 1 0!important;min-width:0!important;font-size:10.5px!important;padding:2px 3px!important}
+.kform .ksave{flex:0 0 auto!important;width:auto!important;padding:1px 6px!important;font-size:11px!important;line-height:1.4!important;margin:0!important}
+.ksrc{margin-top:3px!important}
+.ksrc label{display:flex!important;align-items:center!important;gap:3px!important;margin:0 0 2px!important}
+.ksrc span{flex:0 0 auto!important;font-size:9.5px!important}
+.ksrc input{flex:1 1 0!important;min-width:0!important;margin:0!important;font-size:10.5px!important}
+.kta{margin-top:3px!important;min-height:28px!important}
 </style>
 </head>
 <body>
@@ -4357,9 +4371,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   /** MIDDLE — آلية التنفيذ والتقويم: the largest area, five columns side by side, the «شغال» items with their daily ورد. */
   const knwExec = () => `<div class="card" data-s="knowledge"><h2>آلية التنفيذ والتقويم</h2>
     <div class="ktbl"><table><thead><tr>${K_FIVE.map(([tr, name]) => `<th>${name}</th>`).join('')}</tr></thead><tbody><tr>
-    ${K_FIVE.map(([tr]) => {
+    ${K_FIVE.map(([tr, name]) => {
       const its = colItems(K_COL[tr]).filter(i => i.status === 'active');
-      return `<td data-h="${name}">${its.map(it => {
+      return `<td data-h="${name}"><div class="kcolh">${name}</div>${its.map(it => {
         const pr = wirdProgress(it), dueR = wirdDueRows(it), late = wirdLateRows(it).length;
         const pl = it.plan, plPr = pl ? planProgress(pl) : null, plToday = pl ? planDay(pl, today()).filter(x => !x.done) : [];
         return `<div class="kex${late ? ' behind' : ''}">${kColOf(it.track) === 'listen' ? kSrcLink(it) : ''}${kColOf(it.track) === 'study' ? kSrcLink(it, 'study') : ''}<div class="kex-t">${esc(it.title)}</div>
@@ -4370,7 +4384,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
           ${plToday.map(x => `<button class="btn sm kfull" data-a="k-part" data-id="${it.id}" data-p="${x.id}">✓ ${esc(partName(pl, x))}</button>`).join('')}
           ${it.when ? `<div class="small muted">${esc(it.when)}</div>` : ''}
           <button class="btn sm ghost kfull" data-a="k-add-day" data-id="${it.id}">＋ اليوم</button>
-        </div>`; }).join('') || '<div class="small muted">—</div>'}</td>`;
+        </div>`; }).join('') || '<div class="kempty">لا شيء شغال هنا</div>'}</td>`;
     }).join('')}</tr></tbody></table></div></div>`;
 
   /** BOTTOM — الخريطة: five columns side by side, an add button in each, and the ورد setup for the item. */
@@ -4379,7 +4393,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       const srcF = () => `<div class="ksrc"><label><span>اسم اللي بتسمعه</span><input type="text" value="${esc(kNameOf(it))}" data-a="k-listen-name" data-id="${it.id}" placeholder="اسم اللي بتسمعه"></label><label><span>اللينك</span><input type="url" dir="ltr" inputmode="url" value="${esc(kSrcOf(it, 'listen'))}" data-a="k-src" data-id="${it.id}" placeholder="https://"></label></div>`;
       const srcStudy = () => `<label class="ksrc"><span>لينك المذاكرة</span><input type="url" dir="ltr" inputmode="url" value="${esc(kSrcOf(it, 'study'))}" data-a="k-study-src" data-id="${it.id}" placeholder="https://"></label>`;
       const f = (kind, label) => `<form class="kform" data-form="k-wird" data-id="${it.id}" data-kind="${kind}"><span>${label}</span>
-          <input type="number" name="total" min="0" inputmode="numeric" value="${w(kind).total || ''}" placeholder="العدد"><input type="number" name="perDay" min="1" inputmode="numeric" value="${w(kind).perDay || ''}" placeholder="في اليوم"><button class="btn sm ghost">حفظ</button></form>`;
+          <input type="number" name="total" min="0" inputmode="numeric" value="${w(kind).total || ''}" placeholder="العدد"><input type="number" name="perDay" min="1" inputmode="numeric" value="${w(kind).perDay || ''}" placeholder="في اليوم"><button class="btn sm ghost ksave" aria-label="حفظ">✓</button></form>`;
       if (tr === 'read') return f('pages', 'صفحات');
       if (tr === 'hifz') return f('bayt', 'أبيات');
       if (tr === 'listen') return srcF() + f('lessons', 'حلقات');
@@ -4395,11 +4409,11 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
             <input type="text" value="${esc(it.title)}" data-a="k-edit" data-id="${it.id}" data-f="title" class="kin">
             <select data-a="k-edit" data-id="${it.id}" data-f="status" class="ksel">${Object.entries(E.K_STATUS).map(([k, v]) => `<option value="${k}" ${it.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
             ${(it.when || it.prep) ? `<div class="kmeta"><label class="small muted">الموعد<input type="text" value="${esc(it.when || '')}" data-a="k-edit" data-id="${it.id}" data-f="when"></label><label class="small muted">التحضير<input type="text" value="${esc(it.prep || '')}" data-a="k-edit" data-id="${it.id}" data-f="prep"></label></div>` : ''}
-            ${kColOf(it.track) === 'study' ? `<textarea rows="2" data-a="k-edit" data-id="${it.id}" data-f="kmap" placeholder="خريطة المذاكرة" class="kta">${esc(it.kmap || '')}</textarea>` : ''}
+            ${kColOf(it.track) === 'study' ? `<textarea rows="1" data-a="k-edit" data-id="${it.id}" data-f="kmap" placeholder="خريطة المذاكرة" class="kta">${esc(it.kmap || '')}</textarea>` : ''}
             ${setup(it)}
             <div class="kacts"><button class="btn sm kfull" data-a="k-add-day" data-id="${it.id}">＋ اليوم</button><button class="btn sm ghost danger kdel" data-a="k-del" data-id="${it.id}" aria-label="حذف">✕</button></div>
             <div class="kmv"><button class="btn sm ghost" data-a="k-move" data-id="${it.id}" aria-label="نقل">↔</button><button class="btn sm ghost" data-a="k-up" data-id="${it.id}" aria-label="فوق">↑</button><button class="btn sm ghost" data-a="k-down" data-id="${it.id}" aria-label="تحت">↓</button></div>
-          </div>`).join('') || '<div class="small muted">—</div>'}
+          </div>`).join('') || '<div class="kempty">لا شيء هنا</div>'}
           <form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd"><input type="text" name="title" placeholder="＋ ${name}" required><button class="btn sm">إضافة</button></form></td>`;
       }).join('')}</tr></tbody></table></div></div>`;
   };
