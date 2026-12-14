@@ -568,6 +568,21 @@ body{
   .sq-bar{height:6px;border-radius:999px;background:#eee9df;overflow:hidden;margin-top:9px}
   .sq-bar i{display:block;height:100%;background:var(--ok);border-radius:999px}
   .sq-note{font-size:11.5px;color:var(--muted);margin:8px 2px 0;line-height:1.7}
+
+  /* 14 Dec (user): the old review, one row per day of the cycle */
+  .qd-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .qd{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--panel)}
+  .qd-mark{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex:none}
+  .qd-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .qd-d{font-size:12px;font-weight:700}
+  .qd-t{font-size:11.5px;color:var(--muted);line-height:1.35}
+  .qd.is-done{border-color:#cfe3da;background:#f2f8f5}
+  .qd.is-done .qd-mark{background:var(--ok);border-color:var(--ok)}
+  .qd.is-done .qd-t{color:#7fa394}
+  .qd.is-late{border-color:#efc9c4;background:#fdf3f2}
+  .qd.is-late .qd-mark{background:var(--bad);border-color:var(--bad)}
+  .qd.is-now{border-color:var(--ok);border-style:dashed;cursor:pointer}
+  .qd.is-now .qd-mark{border-color:var(--ok)}
 </style>
 </head>
 <body>
@@ -4096,6 +4111,17 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   // ============================================================= v2 (simple) views
   const NAV_ICON = { today: '◉', week2: '▦', month: '◫', cal: '▣', goals2: '◎', files: '▤', report: '▥', settings: '⚙' };
   const fileColor = id => (E.FILES.find(f => f.id === id) || {}).color || '#999';
+  /** 14 Dec (user): ملف العبادات keeps الأهداف and adds an evaluation of the daily awrad marked in اليوم. */
+  function wardEval() {
+    const days = []; for (let i = 6; i >= 0; i--) days.push(E.addDays(today(), -i));
+    const rows = (S.awrad || []).map(w => {
+      let due = 0, done = 0;
+      for (const day of days) { if (w.days && !w.days.includes(E.weekday(day))) continue; due++; if (((S.awradLog || {})[day] || {})[w.id]) done++; }
+      return { w, due, done, pct: due ? Math.round(done * 100 / due) : 0 };
+    }).filter(r => r.due);
+    if (!rows.length) return '';
+    return `<div class="card"><h2>تقييم العبادات<span class="sp"></span><span class="small muted">آخر ٧ أيام</span></h2><ul class="list">${rows.map(r => `<li><span style="flex:1">${esc(r.w.title)}</span><span class="small muted">${E.ar(r.done)} من ${E.ar(r.due)}</span><div class="bar" style="width:80px;flex:none"><i style="width:${r.pct}%"></i></div><span class="small" style="width:44px;text-align:end">${E.ar(r.pct)}٪</span></li>`).join('')}</ul></div>`;
+  }
   const fileOfBlock = b => E.fileOfArea(b.area);
   function monthGoals() { return (S.bigGoals || []).filter(g => g.status === 'month'); }
   function goalWeekStats(g) {
@@ -4118,7 +4144,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     ${GCID() && (daysSinceDrive() == null || daysSinceDrive() >= 2) ? `<div class="card noprint" style="margin-bottom:12px;padding:10px 14px"><div class="row"><span class="small" style="flex:1">${daysSinceDrive() == null ? 'لسه مفيش نسخة من بياناتك على درايف.' : `آخر نسخة على درايف من ${E.ar(daysSinceDrive())} أيام.`}</span><button class="btn sm primary" data-a="drive-backup">احفظ على درايف</button></div></div>` : ''}
     <div class="card"><h2>الآن</h2>${cur ? todayRow(cur, d, n).replace('class="blk ', 'class="blk now-hl ') : '<div class="muted">وقت متاح</div>'}<div class="muted small" style="margin-top:6px">غير محجوز حتى النوم: ${D(freeAfterNow(plan))}</div></div>
     <div class="card" style="margin-top:14px"><h2>إنجاز اليوم</h2><div class="row achv"><div class="ring" style="--p:${comp.pct}"><span>${E.ar(comp.pct)}٪</span></div><div class="achv-s"><div class="achv-n"><bdi>${D(comp.done)}</bdi> من <bdi>${D(comp.total)}</bdi></div><div class="small muted">اضغط «تم» في الجدول عند الانتهاء، وقيّم حصص القرآن من سطرها.</div></div></div></div>
-      <div class="card" data-s="worship" style="margin-top:14px"><h2>الأوراد والعادات</h2><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>
+      <div class="card" data-s="worship" style="margin-top:14px"><h2>الأوراد والعادات<span class="sp"></span><button class="btn sm ghost" data-a="wird-new" aria-label="إضافة ورد">＋ ورد</button></h2><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>
     <div class="card" style="margin-top:14px"><h2>مواعيد اليوم<span class="sp"></span><button class="btn sm ghost" data-a="log">تسجيل نشاط</button><button class="btn sm" data-a="incident">طارئ أو تأخير</button><button class="btn sm primary" data-a="replan">إعادة تخطيط اليوم</button></h2>
       <div class="tl">${[...items.map(b => [b.startMin, todayRow(b, d, n)]), ...E.extraDone(S, d).map(l => [E.toMin(l.start || '00:00'), extraRow(l)])].sort((x, y) => x[0] - y[0]).map(x => x[1]).join('')}</div>
       ${removedLine(d)}
@@ -4290,7 +4316,7 @@ ${onceCard}
     const gs = (S.bigGoals || []).filter(g => g.file === f.id);
     const goalsCard = `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}</span></li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
     let extra = '';
-    if (f.id === 'worship') extra = `<div class="card"><h2>الأوراد والعادات</h2><div class="small muted" style="margin-bottom:6px">غيّر الاسم أو الوقت أو الأيام من هنا. الوقت ممكن يبقى ساعة (07:30) أو كلام (بعد العصر). لو سبته فاضي بيتحسب لوحده من جدولك.</div><ul class="list">${(S.awrad || []).map((w, i) => `<li style="flex-wrap:wrap;gap:6px"><input type="text" value="${esc(w.title)}" data-a="wird-edit" data-f="title" data-i="${i}" style="flex:2;min-width:140px"><input type="text" value="${esc(w.time || '')}" placeholder="${esc(wirdWhen(w, ensureTodayPlan()).txt) || 'الوقت'}" data-a="wird-edit" data-f="time" data-i="${i}" style="flex:1;min-width:110px"><span class="days">${[0, 1, 2, 3, 4, 5, 6].map(k => `<label title="${E.DAY_NAMES[k]}"><input type="checkbox" data-a="wird-day" data-i="${i}" data-k="${k}" ${!w.days || w.days.includes(k) ? 'checked' : ''}>${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'][k]}</label>`).join('')}</span>${streak(w.id) !== '٠' ? `<span class="small muted">${streak(w.id)} يوم ورا بعض</span>` : ''}<button class="btn sm ghost danger" data-a="wird-del" data-i="${i}" aria-label="حذف">✕</button></li>`).join('')}</ul><form class="row" data-form="wird-add" style="margin-top:6px;flex-wrap:wrap"><input type="text" name="title" placeholder="ورد أو عادة جديدة" required style="flex:2"><input type="text" name="time" placeholder="الوقت (اختياري)" style="flex:1"><button class="btn sm">إضافة</button></form></div>` + V.quran() + (window.QuranMapUI ? window.QuranMapUI.html(S) : '');
+    if (f.id === 'worship') extra = `<div class="card"><h2>الأوراد والعادات</h2><ul class="list">${(S.awrad || []).map((w, i) => `<li style="flex-wrap:wrap;gap:6px"><input type="text" value="${esc(w.title)}" data-a="wird-edit" data-f="title" data-i="${i}" style="flex:2;min-width:140px"><input type="text" value="${esc(w.time || '')}" placeholder="${esc(wirdWhen(w, ensureTodayPlan()).txt) || 'الوقت'}" data-a="wird-edit" data-f="time" data-i="${i}" style="flex:1;min-width:110px"><span class="days">${[0, 1, 2, 3, 4, 5, 6].map(k => `<label title="${E.DAY_NAMES[k]}"><input type="checkbox" data-a="wird-day" data-i="${i}" data-k="${k}" ${!w.days || w.days.includes(k) ? 'checked' : ''}>${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'][k]}</label>`).join('')}</span>${streak(w.id) !== '٠' ? `<span class="small muted">${streak(w.id)} يوم ورا بعض</span>` : ''}<button class="btn sm ghost danger" data-a="wird-del" data-i="${i}" aria-label="حذف">✕</button></li>`).join('')}</ul><form class="row" data-form="wird-add" style="margin-top:6px;flex-wrap:wrap"><input type="text" name="title" placeholder="ورد أو عادة جديدة" required style="flex:2"><input type="text" name="time" placeholder="الوقت (اختياري)" style="flex:1"><button class="btn sm">إضافة</button></form></div>` + wardEval();
     if (f.id === 'knowledge') extra = V.knowledge();
     if (f.id === 'projects') return `<div class="row noprint" style="margin-bottom:10px"><a class="btn" href="#files">→ كل الملفات</a></div>${projectsFile()}`;
     if (f.id === 'work' || f.id === 'charity') return bizPage(f.id);
@@ -4378,23 +4404,29 @@ ${onceCard}
         <div class="sq-cards">${cards}</div>
       </div>`;
     };
-    // 14 Dec (user): the old review keeps the same cards — only the quarters from where he actually is,
-    // and everything before الأنعام is counted as done.
+    // 14 Dec (user, 03:31): the old review is a day-by-day list — every day of the cycle with its date and its share.
+    // A day that passed unmarked is red; tapping the day in hand turns it green and moves the cycle on.
     const revCol = p => {
       const head = `<div class="qc-h"><strong>${p.name}</strong></div>`;
       if (p.empty) return `<div class="qc">${head}<div class="qc-amt small muted">لسه مفيش.</div></div>`;
-      const q = S.qplan, cyc = q.cycle || 10, pr = q.prog.r || 0, pos = (pr % cyc) + 1, roundStart = Math.floor(pr / cyc) * cyc;
-      const doneSet = new Set();
-      for (let u = roundStart; u < pr; u++) for (const n of E.qUnitQuarters(S, 'r', u)) doneSet.add(n);
-      for (const k of Object.keys(q.rTicks || {})) if (q.rTicks[k]) doneSet.add(Number(k));
-      const todaySet = new Set(E.qUnitQuarters(S, 'r', pr));
-      const allOld = E.qOld(S), fromQ = S.qplan.rFrom || allOld[0] || 0, at0 = allOld.indexOf(fromQ);
-      const pool = at0 >= 0 ? allOld.slice(at0) : allOld, first = pool[0] || 0;
-      const cards = E.qSegments(pool).map(g => sqCard('r:' + g.name, g.name, g.quarters.map(n => ({ n, num: E.qIndexInSurah(n), st: doneSet.has(n) ? 'on' : 'off', k: 'r' })), g.quarters.filter(n => doneSet.has(n)).length, g.quarters.length, g.quarters.length > 2 ? 'أرباع' : 'ربع')).join('');
-      const total = pool.length, done = pool.filter(n => doneSet.has(n)).length, pct = total ? Math.round(done * 100 / total) : 0;
-      const firstName = (E.qSegments([first])[0] || {}).name || '';
+      const q = S.qplan, cyc = q.cycle || 10, pr = q.prog.r || 0, roundStart = Math.floor(pr / cyc) * cyc;
+      const startDay = q.rStart || q.start;
+      const rows = [];
+      for (let u = roundStart; u < roundStart + cyc; u++) {
+        const qs = E.qUnitQuarters(S, 'r', u);
+        const day = E.addDays(startDay, u - (q.rBase || 0));
+        const done = u < pr, inHand = u === pr, late = inHand && day < d;
+        const st = done ? 'is-done' : late ? 'is-late' : inHand ? 'is-now' : '';
+        rows.push(`<li class="qd ${st}" ${inHand ? `data-a="q-tick" data-k="r" role="button" tabindex="0"` : ''}>
+          <span class="qd-mark">${done ? '✓' : late ? '!' : ''}</span>
+          <span class="qd-body"><span class="qd-d">${fmtDate(day)}</span><span class="qd-t">${esc(E.quartersText(qs))}</span></span>
+        </li>`);
+      }
+      const done = Math.max(0, pr - roundStart), pct = Math.round(done * 100 / cyc);
       return `<div class="qc qc-rev${p.behind ? ' st-late' : ''}">${head}
-        <div class="sq-cards">${cards}</div>
+        <ul class="qd-list">${rows.join('')}</ul>
+        <div class="qprog"><div class="bar"><i style="width:${pct}%"></i></div><span class="small muted">${E.ar(done)} من ${E.ar(cyc)} في الدورة</span></div>
+        ${p.total != null ? `<div class="small muted qc-foot">المراجعة القديمة ${E.ar(p.total)} ربعًا في الدورة</div>` : ''}
       </div>`;
     };
     const col = p => {
@@ -4990,6 +5022,11 @@ ${onceCard}
       case 'k-step-del': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it.steps.splice(+t.dataset.i, 1); save(); render(); break; }
       case 'q-quarter': { const r = E.quranTickQuarter(S, today(), +t.dataset.u, +t.dataset.q); save(); render(); if (r) toast(r.checked ? '✓ ' + E.quartersText([+t.dataset.q]) : 'اتشال التعليم'); break; }
       case 'q-seg': { const qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const r = E.quranTickSpan(S, today(), qs); save(); render(); if (r) toast('✓ ' + r.text); break; }
+      case 'wird-new': { modal(`<h2>ورد جديد</h2><label class="f">الاسم<input type="text" id="wn-title" placeholder="أذكار الصباح"></label><label class="f">الوقت (اختياري)<input type="text" id="wn-time" placeholder="07:30 أو بعد العصر"></label><div class="row" style="margin-top:10px"><button class="btn primary" data-a="wird-add">أضف</button><button class="btn ghost" data-a="close">إلغاء</button></div>`); break; }
+      case 'wird-add': { if (t.dataset.busy) break; t.dataset.busy = '1'; const ttl = ((document.getElementById('wn-title') || {}).value || '').trim(), tm = ((document.getElementById('wn-time') || {}).value || '').trim();
+        if (!ttl) { delete t.dataset.busy; toast('اكتب اسم الورد'); break; }
+        const w = { id: E.uid('w'), title: ttl }; if (tm) w.time = tm;
+        S.awrad.push(w); closeModal(); save(); render(); toast('اتضاف ✓'); break; }
       case 'sq-tap': { const k = t.dataset.k, qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const on = t.classList.contains('on');
         const r = on ? (k === 'c' ? E.quranUntickSpan(S, today(), qs) : E.quranUntickRQuarter(S, today(), qs))
                      : (k === 'c' ? E.quranTickSpan(S, today(), qs) : E.quranTickRQuarter(S, today(), qs));
@@ -5067,7 +5104,7 @@ ${onceCard}
       if (f.dataset.form === 'gs-add') { E.addGoalStep(S, f.dataset.g, v.title); save(); render(); const n = document.querySelector(`form[data-form="gs-add"][data-g="${f.dataset.g}"] input`); if (n) n.focus(); return; }
       if (f.dataset.form === 'bz-goal') { E.addBizGoal(S, f.dataset.id, v.title, f.dataset.g);  }
       if (f.dataset.form === 'bz-add') E.addBizItem(S, f.dataset.part, v.title);
-      if (f.dataset.form === 'wird-add') { const w = { id: E.uid('w'), title: v.title.trim() }; if ((v.time || '').trim()) w.time = v.time.trim(); S.awrad.push(w); }
+      if (f.dataset.form === 'wird-add') { const w = { id: E.uid('w'), title: v.title.trim() }; if ((v.time || '').trim()) w.time = v.time.trim(); S.awrad.push(w); if (f.closest('#modal')) closeModal(); }
       if (f.dataset.form === 'k-add') S.knowledge.items.push({ id: E.uid('k'), track: f.dataset.track, title: v.title, status: 'todo', when: '', prep: '', steps: [], note: '' });
       if (f.dataset.form === 'k-step-add') S.knowledge.items.find(x => x.id === f.dataset.id).steps.push({ t: v.t, done: false });
       if (f.dataset.form === 'stu-add') E.addStudent(S, { name: v.name, match: v.match || v.name, parts: Object.keys(E.T_PARTS).filter(k => v['p-' + k] === 'on'), fee: v.fee, cycle: v.cycle });

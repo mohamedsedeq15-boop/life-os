@@ -233,17 +233,22 @@ if (SEED) {
   ck('quran-square-undo', undo.ok && afterUndo.pct === tickOne.before,
     undo.ok ? 'second tap takes it back → ' + afterUndo.pct : 'no green square to take back');
 
-  ck('quran-review-from-place', cards.rc && cards.rc.cards > 0 && cards.revFirst.includes('الأنعام') && cards.revFirstNums[0] === '٢' && /\S/.test(cards.revFirstWords[0] || ''),
-    cards.rc ? cards.revFirst + ' starts at الربع ' + cards.revFirstNums[0] + ' «' + (cards.revFirstWords[0] || '') + '» · ' + cards.rc.cards + ' cards' : 'no review cards');
-
-  await evaljs(`(() => { const h = document.querySelector('.qc-rev .sq-head'); if (h && h.getAttribute('aria-expanded') === 'false') h.click(); return 1; })()`);
-  await sleep(400);
-  const rt = await evaljs(`(() => { const b = document.querySelector('.qc-rev .sq[data-k="r"]:not(.on)'); if (!b) return { ok: false };
-    const card = b.closest('.sq-card'); const before = (card.querySelector('.sq-pct') || {}).textContent.trim(); b.click(); return { ok: true, before }; })()`);
+  const rv = await evaljs(`(() => {
+    const rows = [...document.querySelectorAll('.qc-rev .qd')];
+    return { n: rows.length,
+      firstDate: rows[0] ? ((rows[0].querySelector('.qd-d') || {}).textContent || '') : '',
+      firstShare: rows[0] ? ((rows[0].querySelector('.qd-t') || {}).textContent || '') : '',
+      dated: rows.filter(r => (((r.querySelector('.qd-d') || {}).textContent) || '').includes('/')).length,
+      now: rows.filter(r => r.classList.contains('is-now')).length };
+  })()`);
+  ck('quran-review-day-by-day', rv.n === 10 && rv.dated === 10 && rv.now === 1 && /\S/.test(rv.firstShare),
+    rv.n + ' days, ' + rv.dated + ' dated, first ' + rv.firstDate + ' «' + rv.firstShare.slice(0, 34) + '»');
+  const rt = await evaljs(`(() => { const row = document.querySelector('.qc-rev .qd.is-now, .qc-rev .qd.is-late'); if (!row) return { ok: false }; row.click(); return { ok: true }; })()`);
   await sleep(700);
-  const rtAfter = await evaljs(`(() => { const c = document.querySelector('.qc-rev .sq-card'); return { pct: (c.querySelector('.sq-pct') || {}).textContent.trim(), on: c.querySelectorAll('.sq.on').length }; })()`);
-  ck('quran-review-tick', rt.ok && rtAfter.pct !== rt.before,
-    rt.ok ? 'review square tapped → ' + rt.before + ' → ' + rtAfter.pct : 'no review square to tap');
+  const rtAfter = await evaljs(`(() => { const rows = [...document.querySelectorAll('.qc-rev .qd')];
+    return { done: rows.filter(r => r.classList.contains('is-done')).length, late: rows.filter(r => r.classList.contains('is-late')).length }; })()`);
+  ck('quran-review-tick', rt.ok && rtAfter.done >= 1,
+    rt.ok ? 'day tapped → ' + rtAfter.done + ' done, ' + rtAfter.late + ' late' : 'no day in hand to tap');
 }
 
 ws.close(); chrome.kill();
