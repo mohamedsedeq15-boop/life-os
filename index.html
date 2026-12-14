@@ -675,7 +675,9 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .kmap-gh{font-size:11.5px;color:var(--muted);margin:6px 0 4px}
 .kmap-row{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:9px;background:color-mix(in srgb,var(--panel) 60%,var(--panel2));margin-bottom:4px}
 .kmap-row .kmap-t{flex:1;min-width:0;font-size:13px}
-.kmap-row .ksel{flex:0 0 auto}
+.kmap-row{flex-wrap:nowrap}
+.kmap-row .kmap-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kmap-row .ksel{flex:0 0 auto;width:auto;max-width:104px;margin:0;padding:3px 6px;font-size:11.5px}
 .qlist{display:grid;gap:6px;margin-top:8px}
 .qrow{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,var(--panel) 60%,var(--panel2));font-size:13px}
 .qrow .qt{flex:1;min-width:0}
@@ -6058,7 +6060,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150116';
+    const BUILD = '202612150119';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
