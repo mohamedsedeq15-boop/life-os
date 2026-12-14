@@ -5001,7 +5001,8 @@ ${onceCard}
       // and the percentage over the whole surah. The list itself stays on the surahs this week's wird touches.
       const inWeek = new Set(src.quarters.map(n => E.qSegments([n])[0].name));
       const whole = E.qSegments(E.qSections(S).C).filter(g => inWeek.has(g.name));
-      const revOn = n => !!(S.qplan && S.qplan.revTicks && S.qplan.revTicks[today()] && S.qplan.revTicks[today()][n]);
+      const revKey = n => today() + '|c|' + n;
+      const revOn = n => !!(S.qplan && S.qplan.revTicks && S.qplan.revTicks[revKey(n)]);
       const cards = whole.map(g => sqCard('c:' + g.name, g.name, g.quarters.map(n => ({ n, num: E.qIndexInSurah(n), st: (rec.has(n) || revOn(n)) ? 'on' : 'off', k: 'c' })), g.quarters.filter(n => rec.has(n) || revOn(n)).length, g.quarters.length, g.quarters.length > 2 ? 'أرباع' : 'ربع')).join('');
       const nAll = src.quarters.length, nDone = src.quarters.filter(n => rec.has(n)).length, pct = nAll ? Math.round(nDone * 100 / nAll) : 0;
       const owedOut = (p.owed || []).filter(o => !E.qUnitQuarters(S, 'c', o.u).every(n => new Set(src.quarters).has(n)));
@@ -5050,7 +5051,8 @@ ${onceCard}
       const rows = [];
       rows.push(row(todayU >= 0 ? todayU : pr, 'today'));   // before the cycle's first day there is no today row, so the next share shows
       for (let u = pr; u < Math.min(todayU, pr + cyc); u++) rows.push(row(u, 'late'));
-      const done = Math.max(0, pr - roundStart), pct = Math.round(done * 100 / cyc);
+      const revN = (() => { try { const R = (S.qplan && S.qplan.revTicks) || {}; return Object.keys(R).length; } catch (e) { return 0; } })();
+      const done = Math.min(cyc, Math.max(0, pr - roundStart) + revN), pct = Math.round(done * 100 / cyc);
       return `<div class="qc qc-rev${p.behind ? ' st-late' : ''}">${head}
         <ul class="qd-list">${rows.join('')}</ul>
         <div class="qprog"><div class="bar"><i style="width:${pct}%"></i></div><span class="small muted">${E.ar(done)} من ${E.ar(cyc)} في الدورة</span></div>
@@ -5725,12 +5727,10 @@ ${onceCard}
       case 'sq-tap': { const k = t.dataset.k, qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const on = t.classList.contains('on');
         const r = on ? (k === 'c' ? E.quranUntickSpan(S, today(), qs) : E.quranUntickRQuarter(S, today(), qs))
                      : (k === 'c' ? E.quranTickSpan(S, today(), qs) : E.quranTickRQuarter(S, today(), qs));
-        if (!r && S.qplan) {                                  // old review span: keep it in its own log, never in qTicks/hist/prog
+        if (!r && S.qplan) {                                  // old review span: its own log, never qTicks/hist/prog
           const d = today(); S.qplan.revTicks = S.qplan.revTicks || {};
-          const day = S.qplan.revTicks[d] = S.qplan.revTicks[d] || {};
-          const anyOn = qs.some(n => day[n]);
-          if (anyOn) qs.forEach(n => { delete day[n]; }); else qs.forEach(n => { day[n] = 1; });
-          if (!Object.keys(day).length) delete S.qplan.revTicks[d];
+          const anyOn = qs.some(n => S.qplan.revTicks[d + '|c|' + n]);
+          qs.forEach(n => { const kk = d + '|c|' + n; if (anyOn) delete S.qplan.revTicks[kk]; else S.qplan.revTicks[kk] = true; });
           save(); render(); toast(anyOn ? '↩ اتشال التعليم' : '✓ اتعلّم'); break;
         }
         save(); render(); if (r) toast((on ? '↩ ' : '✓ ') + r.text); break; }
@@ -5917,7 +5917,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612141417';
+    const BUILD = '202612141418';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
