@@ -933,6 +933,12 @@ a.qm-tag{text-decoration:none}
 /* 14 Dec (user): the percentage chip beside each surah name — black, orange border, orange text (incl. the zero state) */
 .sq-pct{background:#000!important;border:1px solid #f08a1e!important;color:#f08a1e!important}
 .sq-pct *{color:#f08a1e!important}
+
+.kbranch .kt{color:#f08a1e!important;font-weight:700!important}
+.kitems{border-top:1px solid var(--line2)!important;margin-top:8px!important;padding-top:4px!important}
+.kgoal{font-size:14px!important;padding:7px 2px!important;border-bottom:1px solid var(--line)!important;color:var(--ink)!important}
+.kgoal:last-child{border-bottom:0!important}
+.kslot.kbranch + .kslot.kbranch{margin-top:10px!important}
 </style>
 </head>
 <body>
@@ -3716,7 +3722,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     ['home', 'لوحة التحكم'], ['day', 'التخطيط اليومي'], ['week', 'التخطيط الأسبوعي'], ['goals', 'الأهداف طويلة المدى'],
     ['projects', 'المشروعات'], ['phd', 'المشروع العلمي والبحث العلمي'], ['quran', 'حفظ القرآن ومراجعته'], ['qmap', 'خريطة السور'], ['qmapall', 'خريطة القرآن'], ['qhizb', 'خريطة الحزب'], ['qlearn', 'ربع ربع'], ['qdrill', 'اختبر نفسك'], ['books', 'الكتب والمتون والدروس'],
     ['work', 'العمل والعملاء والدخل'], ['family', 'الأسرة والحياة الشخصية'], ['health', 'الصحة والنوم والطاقة'], ['time', 'إدارة الوقت وتحليله'],
-    ['reports', 'التقارير'], ['settings', 'الإعدادات والتكاملات'], ['ideas', 'الأفكار'], ['cal', 'التقويم'],
+    ['reports', 'التقارير'], ['settings', 'الإعدادات والتكاملات'], ['cal', 'التقويم'],
   ];
   const route = () => (location.hash.slice(1).split('?')[0] || 'today');
   const charts = [];
@@ -4393,14 +4399,11 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const K_MAP_ORDER = ['read', 'listen', 'hifz', 'study', 'give'];
 
   /** TOP — five numbered slots, filled from الخريطة whenever an item there is «شغال». */
-  const knwGoals = gs => `<div class="card" data-s="knowledge"><h2>الأهداف</h2>
-    <ol class="kslots">${K_FIVE.map(([tr, name], i) => {
-      const it = colItems(K_COL[tr]).find(x => x.status === 'active');
-      if (!it) return `<li class="kslot"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${name}</span><span class="kv">—</span></li>`;
-      const pr = wirdProgress(it), dueR = wirdDueRows(it), late = wirdLateRows(it).length;
-      return `<li class="kslot${late ? ' behind' : ''}"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${esc(it.title)}</span><span class="kv">${pr.total ? E.ar(pr.pct) + '٪' : '—'}</span>
-        ${dueR.length ? `<div class="kw">${dueR.map(x => `<button class="btn sm" data-a="k-wird" data-id="${it.id}" data-w="${x.w.id}" data-n="${x.r.n}">✓ ${esc(wirdText(x.w, x.r))}${x.late ? wirdDayNote(x.r) : ''}</button>`).join('')}</div>` : ''}
-        ${late ? `<div class="small" style="color:var(--bad)">متراكم ${E.ar(late)}</div>` : ''}</li>`;
+  const knwGoals = () => `<div class="card" data-s="knowledge"><h2>الأهداف</h2>
+    <ol class="kslots">${K_MAP_ORDER.map((tr, i) => {
+      const act = colItems(K_COL[tr]).filter(x => x.status === 'active');
+      return `<li class="kslot kbranch"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${kColName(tr)}</span><span class="kv"></span>
+        <div class="kitems">${act.length ? act.map(it => `<div class="kgoal">${esc(it.title)}</div>`).join('') : '<div class="kempty">لا شيء شغال</div>'}</div></li>`;
     }).join('')}</ol></div>`;
 
   /** MIDDLE — آلية التنفيذ والتقويم: the largest area, five columns side by side, the «شغال» items with their daily ورد. */
@@ -4469,11 +4472,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
 
   V.knowledge = () => {
     const K = S.knowledge; if (!K) return V.books();
-    return `${knwGoals((S.bigGoals || []).filter(g => g.file === 'knowledge'))}
+    return `${knwGoals()}
       <div style="margin-top:14px"></div>${knwMapSimple()}
-      <div class="card" style="margin-top:14px"><h2>استيراد خطة</h2>
-        <div class="small muted">الخطة بتتبني بره من الفهرست أو قائمة الحلقات، وبعدين تتلزق هنا أو تتفتح كرابط.</div>
-        <form data-form="k-plan-import" style="margin-top:8px"><textarea name="json" rows="3" dir="ltr" placeholder='{"track":"read","title":"اسم الكتاب","parts":["المقدمة","الجزء الأول"]}' style="width:100%;font-size:12px"></textarea><button class="btn sm" style="margin-top:6px">استيراد</button></form></div>`;
+      `;
   };
 
   V.books = () => {
@@ -4882,7 +4883,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return `<div class="card" style="margin-bottom:10px"><div class="small">التعليم على المهام من صفحة <a href="#today">اليوم</a>. الحسابات والفلوس في الشيتات، والمهام والمشتريات في مهام جوجل؛ هنا التطوير بس.</div></div><div class="row noprint" style="margin-bottom:10px"><a class="btn" href="#goals2">أرشيف الأهداف</a><a class="btn" href="#report">تقرير الأسبوع</a></div><div class="grid g3">${E.FILES.filter(f => f.id !== 'charity').map(f => { if (f.id === 'work') return bizTile(); const gs = (S.bigGoals || []).filter(g => g.file === f.id), m = gs.filter(g => g.status === 'month').length;
       const [ws, we] = E.periodRange('week', today()); const mins = S.logs.filter(l => f.areas.includes(l.area) && l.date >= ws && l.date <= we).reduce((a, l) => a + l.minutes, 0);
       return `<a class="card" data-s="${f.id}" href="#file?f=${f.id}" style="text-decoration:none;color:inherit"><h2>${f.name}</h2><div class="small muted">${gs.length} أهداف، منها ${m} هذا الشهر</div><div class="small">وقت هذا الأسبوع: ${D(mins)}</div></a>`; }).join('')}
-      <a class="card" href="#ideas" style="text-decoration:none;color:inherit;border-top:4px solid var(--c-knowledge)"><h2>الأفكار</h2><div class="small muted">${E.ar((S.ideas || []).length)} فكرة: عبادة، حياة، عمل، علم.</div></a>
+      
       <a class="card" href="#appts" style="text-decoration:none;color:inherit;border-top:4px solid var(--info)"><h2>المواعيد الثابتة</h2><div class="small muted">من Google Calendar، مقسّمة: دروس، تسميع، أسرة، التزامات.</div></a></div>`;
   };
   V.appts = (q) => {
