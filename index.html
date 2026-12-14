@@ -39,10 +39,6 @@ strong,b{font-weight:600}
 .brand{font-weight:700;font-size:17px;padding:4px 10px 18px;display:flex;align-items:center;gap:9px;letter-spacing:.01em}
 .brand .dot{width:9px;height:9px;border-radius:3px;background:var(--accent);transform:rotate(45deg)}
 .nav{display:grid;gap:2px}
-.navas{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:transparent;border:0;color:var(--ink2);font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;text-align:start}
-.navas:hover{background:var(--panel2)}
-.navas .n{font-size:15px;line-height:1}
-@media (max-width:760px){ .navas{flex-direction:column;gap:3px;padding:6px 2px;font-size:10.5px} }
 .nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14.5px;font-weight:500}
 .nav a:hover{background:var(--panel2)} .nav a.on{background:color-mix(in srgb,var(--accent) 11%,var(--panel));color:var(--accent);font-weight:600}
 .nav .n{width:20px;text-align:center;color:var(--muted);font-size:13px} .nav a.on .n{color:inherit}
@@ -240,6 +236,48 @@ pre.rep{white-space:pre-wrap;font-family:inherit;background:var(--panel2);paddin
 .chip{display:inline-flex;align-items:center;gap:4px;cursor:pointer;border:1px solid var(--line2);background:var(--panel);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:500;color:inherit;text-decoration:none}
 .kplan{margin-top:7px;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel2) 55%,var(--panel))}
 .ktoday{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.kparts{display:flex;flex-direction:column}
+.krow{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.krow:last-child{border-bottom:0}
+.krow .klabel{flex:1;font-size:13px}
+.krow .tick,.trow .tick{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);color:var(--ok);font-weight:700;cursor:pointer;padding:0;line-height:1}
+.krow .tick.on,.trow .tick.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.krow .btn{flex:0 0 auto}
+.krow.done .klabel{text-decoration:line-through;opacity:.65}
+.trow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:var(--panel2);border-inline-start:3px solid var(--line2);margin-top:8px}
+.trow .tt{flex:1;font-size:13.5px}
+.trow.done .tt{text-decoration:line-through;opacity:.65}
+.kdone input[data-f=title]{text-decoration:line-through;opacity:.6}
+.chip.on{background:var(--sc,var(--accent));color:#fff;border-color:transparent} .chip input{margin:0}
+.cmdp{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+
+.btn.mic{font-size:18px;padding:4px 10px} .btn.mic.on{background:var(--bad);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+ol.price{margin:0;padding-inline-start:20px;display:grid;gap:6px;font-size:14px} ol.price .list{margin-top:4px}
+.calw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calw .cd{border:1px solid var(--line);border-radius:10px;padding:6px;min-height:120px;display:flex;flex-direction:column;gap:4px}
+.calw .cd.now,.calm .cm.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.calw .ch{font-weight:600;font-size:13px;color:var(--muted)}
+.cev{font-size:12.5px;padding:4px 6px;border-radius:7px;background:var(--bg);border-inline-start:3px solid var(--sc,var(--info));line-height:1.35}
+.cev .tm{color:var(--muted);font-size:11.5px}
+.calm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calm .cwh{font-size:12px;color:var(--muted);text-align:center}
+.calm .cm{border:1px solid var(--line);border-radius:8px;padding:4px;min-height:74px;display:flex;flex-direction:column;gap:2px;color:inherit;text-decoration:none;overflow:hidden}
+.calm .cm.out{opacity:.45} .calm .cm b{font-size:12.5px}
+.calm .cm i{font-style:normal;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);border-radius:4px;padding:0 3px}
+@media (max-width:760px){ .nav{grid-template-columns:repeat(6,1fr)!important} .nav a{font-size:10.5px}
+  .calw{grid-template-columns:1fr} .calw .cd{min-height:0} .calm .cm{min-height:54px} .calm .cm i{display:none} }
+.calm .cnt{display:none} @media (max-width:760px){ .calm .cnt{display:inline-block;align-self:flex-start;font-size:10.5px;background:var(--accent);color:#fff;border-radius:99px;padding:0 6px} }
+.tag.linkish{cursor:pointer;font-family:inherit}
+.wirds{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.wd{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
+.wd b{font-size:14px;font-weight:600} .wd span{font-size:12px;color:var(--muted)}
+.wd.on{background:color-mix(in srgb,var(--sc,var(--accent)) 12%,var(--panel));border-color:var(--sc,var(--accent))} .wd.on b{color:var(--sc,var(--accent))}
+@media (max-width:760px){ .wirds{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.sym{font-family:"Noto Naskh Arabic","Geeza Pro","Segoe UI",serif;font-weight:400}
+.days{display:inline-flex;gap:2px} .days label{display:inline-flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--muted)} .days input{margin:0}
+.stu{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+fieldset.rng{border:1px solid var(--line);border-radius:10px;padding:6px 10px 10px;margin:0} fieldset.rng legend{font-size:13px;font-weight:600;padding:0 4px}
 /* Google Tasks card on Today (gtasks.js) */
 .gt-l{margin-top:8px}
 .gt-i .chk{display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;min-width:0}
@@ -412,8 +450,6 @@ a.qm-tag{text-decoration:none}
   --shadow-2:0 2px 5px rgba(26,30,26,.06),0 22px 44px -28px rgba(26,30,26,.5);
   --ink:#1c2226; --ink2:#3a424a; --muted:#6d747c; --line:#e7e2d8;
 }
-input:not([type=checkbox]):not([type=radio]){background:var(--panel2);border:1px solid var(--line2);border-radius:9px;color:var(--ink)}
-input::placeholder,textarea::placeholder{color:color-mix(in srgb, var(--ink) 55%, var(--panel))}
 body{
   background:
     radial-gradient(1100px 520px at 100% -8%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%),
@@ -432,8 +468,8 @@ body{
 .card h2 .sp{flex:1}
 .btn{border-radius:12px; font-weight:600}
 .btn.primary{
-  background:transparent; border:1.5px solid var(--accent); color:var(--accent);
-  box-shadow:none;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 86%, #fff), var(--accent));
+  box-shadow:0 8px 18px -14px color-mix(in srgb, var(--accent) 90%, transparent);
 }
 .card[data-s] .btn.primary, #view[data-s]:not([data-s=""]) .btn.primary{
   background:linear-gradient(180deg, color-mix(in srgb, var(--sc) 86%, #fff), var(--sc));
@@ -580,36 +616,6 @@ body{
   .fama li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .bz-steps a.tel{flex:none;font:inherit;font-size:11.5px;font-weight:700;color:var(--accent);text-decoration:none;border:1px solid var(--line2);border-radius:9px;padding:2px 8px;direction:ltr}
   .devg.is-done{border-color:color-mix(in srgb, var(--ok) 35%, var(--line));background:color-mix(in srgb, var(--ok) 8%, var(--panel))}
-
-/* ===== 14 Dec: separation + type + spacing pass on the LIVE palette (no colour changes) =====
-   scale: screen 22/700 · section 15.5/700 · item 15/600 · label 12.5/600 · caption 12.5/500 · number 28/700 tabular
-   spacing: 4 / 8 / 12 / 16 / 24 · card padding 16x18 · item padding 9x12 · gap between items 8 */
-#view{padding-bottom:104px}
-.card{padding:16px 14px}
-.card + .card,.card + div[style],#view > div[style]{margin-top:16px!important}
-.card h2{font-size:15.5px!important;font-weight:700!important;margin:0 0 12px!important;padding:0 0 10px!important;border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent)!important}
-.card h2 .sp{flex:1}
-.top h1,.top .t1{font-size:22px!important;font-weight:700!important}
-.blk{background:var(--panel2)!important;border:1px solid var(--line)!important;border-inline-start:3px solid var(--c,var(--line2))!important;border-radius:10px!important;padding:9px 12px!important;margin-bottom:8px!important}
-.blk.now{border-color:var(--line2)!important;box-shadow:none!important}
-.blk .tm{font-size:12.5px!important;font-weight:600;font-variant-numeric:tabular-nums;opacity:.85}
-.blk .t{font-size:15px!important;font-weight:600}
-.qseg{border:1px solid var(--line)!important;border-radius:12px!important;margin-bottom:8px!important}
-.qseg-t{font-size:12.5px!important;font-weight:500!important}
-.qseg-n strong{font-size:15px!important;font-weight:700!important}
-.wd{border:1px solid var(--line)!important;border-radius:12px!important}
-.wd b,.wd strong,.wd .t{font-size:15px!important;font-weight:600!important}
-.wd span{font-size:12.5px!important;opacity:.8}
-input,select,textarea{border:1px solid var(--line2)!important;border-radius:10px!important;font-size:14px!important}
-.btn{border:1px solid var(--line2)!important;border-radius:10px!important;font-size:13.5px!important;font-weight:600!important}
-.tag,.pill{font-size:11.5px!important;font-weight:500!important;border:1px solid var(--line)!important;border-radius:99px!important}
-.big{font-size:28px!important;font-weight:700!important;line-height:1.2;font-variant-numeric:tabular-nums}
-/* 14 Dec (user): «المساعد» must not sit on top of content — docked as a compact round control above the tab bar, page padded so nothing hides under it */
-.fab{position:fixed!important;bottom:calc(env(safe-area-inset-bottom,0px) + 74px)!important;inset-inline-end:14px!important;z-index:40!important}
-.btn.primary.fab{width:46px!important;height:46px!important;padding:0!important;border-radius:50%!important;font-size:12px!important;border:2px solid var(--bg)!important;box-shadow:0 6px 18px rgba(0,0,0,.55)!important;display:grid!important;place-items:center!important}
-input[type=checkbox]{-webkit-appearance:none!important;appearance:none!important;width:18px!important;height:18px!important;border:1.5px solid var(--line2)!important;border-radius:5px!important;background:transparent!important;display:inline-grid;place-items:center;flex:none;margin:0}
-input[type=checkbox]:checked{background:var(--accent)!important;border-color:var(--accent)!important}
-input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-size:12px;font-weight:700;line-height:1}
 </style>
 </head>
 <body>
@@ -2251,7 +2257,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   function seedWorship(state) { return false; }
   /** 23 Nov: the knowledge file, taken over from the Notion science archive so Notion can be retired. Everything here is editable in the app. */
   const K_TRACKS = [
-    ['give', 'دروس ألقيها', 'تعليم'], ['take', 'دروس آخذها', 'تلقي'], ['hifz', 'متون للحفظ', 'حفظ'], ['listen', 'السماع', 'سماع'],
+    ['give', 'دروس ألقيها', 'تعليم'], ['take', 'دروس آخذها', 'تلقي'], ['hifz', 'متون للحفظ', 'حفظ'],
     ['study', 'المذاكرة الشخصية', 'مذاكرة مستقلة'], ['read', 'القراءة', 'قراءة'], ['usul', 'خريطة الفنون (أرشيف الأصول)', 'أرشيف الأصول'],
   ];
   const K_STATUS = { active: 'شغال', paused: 'متجمد', todo: 'لم يبدأ', done: 'منجز' };
@@ -4016,121 +4022,45 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return { item: it, created, count: parts.length };
   }
   /** «شغال» items rise into «الأهداف»: their progress and the part that is due today. */
-  // ------------------------------ طلب العلم (14 Dec, user's 4:35 voice note): three blocks — الأهداف / آلية التنفيذ / الخريطة
-  /** الخريطة has five columns; السماع is its own column, and مذاكرة can run ورق + سماع شرح الورق together, each with its own ورد. */
-  const K_FIVE = [['read', 'القراءة'], ['study', 'المذاكرة'], ['listen', 'السماع'], ['hifz', 'الحفظ'], ['give', 'التدريس']];
-  const K_COL = { read: ['read'], study: ['study', 'take', 'usul'], listen: ['listen'], hifz: ['hifz'], give: ['give'] };
-  const kColOf = tr => (K_FIVE.find(([k]) => K_COL[k].includes(tr)) || ['read'])[0];
-  const K_WUNIT = { pages: 'صفحة', bayt: 'بيت', lessons: 'حلقة' };
-  const itWirds = it => (it.wirds || []);
-  /** 14 Dec (user): سماع items carry the series/playlist link he pastes, pinned above the ورد while he works. */
-  const kSrcOf = (it, kind) => kind === 'study' ? (it.studySrc || '') : ((it.src && it.src.url) || '');
-  const kNameOf = it => it.listenName || '';
-  /** Pinned above the ورد: what he is listening to and its link, so both stay visible while he works through it. */
-  const kSrcLink = (it, kind) => { const u = kSrcOf(it, kind), n = kind === 'study' ? '' : kNameOf(it);
-    if (!u && !n) return '';
-    const label = esc(n || (kind === 'study' ? 'لينك المذاكرة' : 'الحلقات'));
-    return u ? `<a class="klink" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">▶ ${label}</a>` : `<span class="klink">▶ ${label}</span>`; };
-  /** A ورد = the slice of the whole (صفحات / أبيات / حلقات) taken on one day. */
-  function wirdRows(w) {
-    const per = Math.max(1, +w.perDay || 1), total = Math.max(0, +w.total || 0), n = Math.ceil(total / per), out = [];
-    for (let i = 1; i <= n; i++) out.push({ n: i, from: (i - 1) * per + 1, to: Math.min(total, i * per), date: E.addDays(w.start || today(), i - 1), done: !!(w.done && w.done[i]) });
-    return out;
-  }
-  const wirdProgress = it => { let done = 0, total = 0; for (const w of itWirds(it)) for (const r of wirdRows(w)) { total++; if (r.done) done++; } return { done, total, pct: total ? Math.round(done * 100 / total) : 0 }; };
-  const wirdTodayRows = it => { const d = today(), out = []; for (const w of itWirds(it)) for (const r of wirdRows(w)) if (r.date === d) out.push({ w, r }); return out; };
-  const wirdLateRows = it => { const d = today(), out = []; for (const w of itWirds(it)) for (const r of wirdRows(w)) if (r.date < d && !r.done) out.push({ w, r }); return out; };
-  /** The next وردs to tick: the oldest ones still open, so a backlog is caught up instead of only today's slot. */
-  const wirdDueRows = it => { const d = today(), out = []; for (const w of itWirds(it)) for (const r of wirdRows(w)) if (!r.done) out.push({ w, r, late: r.date < d }); return out.sort((a, b) => a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : 0).slice(0, 3); };
-  const wirdDayNote = r => r.date < today() ? ` · ${r.date.slice(8, 10)}/${r.date.slice(5, 7)}` : '';
-  const wirdText = (w, r) => w.kind === 'lessons' ? `الحلقة ${E.ar(r.n)}` : `${E.ar(r.from)}–${E.ar(r.to)} ${K_WUNIT[w.kind] || 'صفحة'}`;
-  function setWirds(it, kind, total, perDay) {
-    it.wirds = (it.wirds || []).filter(w => w.kind !== kind);
-    if (+total > 0) it.wirds.push({ id: E.uid('w'), kind, total: +total, perDay: Math.max(1, +perDay || 1), start: today(), done: {} });
-    if (!it.wirds.length) delete it.wirds;
-  }
-  /** Tick a ورد; the last one closes the book («منجز»). */
-  function tickWird(it, wid, n) {
-    const w = (it.wirds || []).find(x => x.id === wid); if (!w) return null;
-    w.done = w.done || {};
-    if (w.done[n]) delete w.done[n]; else w.done[n] = 1;
-    const pr = wirdProgress(it);
-    if (pr.total && pr.done === pr.total) { it.status = 'done'; return 'done'; }
-    return w.done[n] ? 'tick' : 'untick';
-  }
-  /** Items of a column in his own order: the additive `ord` field first, then the order they were added. */
-  const colItems = trs => ((S.knowledge || {}).items || []).map((it, i) => ({ it, i }))
-    .filter(x => trs.includes(x.it.track))
-    .sort((a, b) => ((a.it.ord ?? 9e9) - (b.it.ord ?? 9e9)) || (a.i - b.i))
-    .map(x => x.it);
-  const kColName = k => (K_FIVE.find(([x]) => x === k) || [, ''])[1];
-
-  /** TOP — five numbered slots, filled from الخريطة whenever an item there is «شغال». */
-  const knwGoals = gs => `<div class="card" data-s="knowledge"><h2>الأهداف</h2>
-    <ol class="kslots">${K_FIVE.map(([tr, name], i) => {
-      const it = colItems(K_COL[tr]).find(x => x.status === 'active');
-      if (!it) return `<li class="kslot"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${name}</span><span class="kv">—</span></li>`;
-      const pr = wirdProgress(it), dueR = wirdDueRows(it), late = wirdLateRows(it).length;
-      return `<li class="kslot${late ? ' behind' : ''}"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${esc(it.title)}</span><span class="kv">${pr.total ? E.ar(pr.pct) + '٪' : '—'}</span>
-        ${dueR.length ? `<div class="kw">${dueR.map(x => `<button class="btn sm" data-a="k-wird" data-id="${it.id}" data-w="${x.w.id}" data-n="${x.r.n}">✓ ${esc(wirdText(x.w, x.r))}${x.late ? wirdDayNote(x.r) : ''}</button>`).join('')}</div>` : ''}
-        ${late ? `<div class="small" style="color:var(--bad)">متراكم ${E.ar(late)}</div>` : ''}</li>`;
-    }).join('')}</ol>${(gs || []).length ? `<ul class="list" style="margin-top:8px">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span style="flex:1">${esc(g.title)}</span></li>`).join('')}</ul>` : ''}</div>`;
-
-  /** MIDDLE — آلية التنفيذ والتقويم: the largest area, five columns side by side, the «شغال» items with their daily ورد. */
-  const knwExec = () => `<div class="card" data-s="knowledge"><h2>آلية التنفيذ والتقويم</h2>
-    <div class="ktbl"><table><thead><tr>${K_FIVE.map(([tr, name]) => `<th>${name}</th>`).join('')}</tr></thead><tbody><tr>
-    ${K_FIVE.map(([tr]) => {
-      const its = colItems(K_COL[tr]).filter(i => i.status === 'active');
-      return `<td data-h="${name}">${its.map(it => {
-        const pr = wirdProgress(it), dueR = wirdDueRows(it), late = wirdLateRows(it).length;
-        const pl = it.plan, plPr = pl ? planProgress(pl) : null, plToday = pl ? planDay(pl, today()).filter(x => !x.done) : [];
-        return `<div class="kex${late ? ' behind' : ''}">${kColOf(it.track) === 'listen' ? kSrcLink(it) : ''}${kColOf(it.track) === 'study' ? kSrcLink(it, 'study') : ''}<div class="kex-t">${esc(it.title)}</div>
-          ${pr.total ? `<div class="bar" style="margin:4px 0"><i style="width:${pr.pct}%"></i></div><div class="small muted">${E.ar(pr.done)}/${E.ar(pr.total)} ورد</div>` : ''}
-          ${dueR.map(x => `<button class="btn sm kfull" data-a="k-wird" data-id="${it.id}" data-w="${x.w.id}" data-n="${x.r.n}">✓ ${esc(wirdText(x.w, x.r))}${x.late ? wirdDayNote(x.r) : ''}</button>`).join('')}
-          ${late ? `<div class="small" style="color:var(--bad)">متراكم ${E.ar(late)}</div>` : ''}
-          ${plPr ? `<div class="bar" style="margin:4px 0"><i style="width:${plPr.pct}%"></i></div><div class="small muted">${E.ar(plPr.done)}/${E.ar(plPr.total)} ${planUnit(pl)}</div>` : ''}
-          ${plToday.map(x => `<button class="btn sm kfull" data-a="k-part" data-id="${it.id}" data-p="${x.id}">✓ ${esc(partName(pl, x))}</button>`).join('')}
-          ${it.when ? `<div class="small muted">${esc(it.when)}</div>` : ''}
-          <button class="btn sm ghost kfull" data-a="k-add-day" data-id="${it.id}">＋ اليوم</button>
-        </div>`; }).join('') || '<div class="small muted">—</div>'}</td>`;
-    }).join('')}</tr></tbody></table></div></div>`;
-
-  /** BOTTOM — الخريطة: five columns side by side, an add button in each, and the ورد setup for the item. */
-  const knwMap = () => {
-    const setup = it => { const tr = kColOf(it.track), w = k => itWirds(it).find(x => x.kind === k) || {};
-      const srcF = () => `<div class="ksrc"><label><span>اسم اللي بتسمعه</span><input type="text" value="${esc(kNameOf(it))}" data-a="k-listen-name" data-id="${it.id}" placeholder="اسم اللي بتسمعه"></label><label><span>اللينك</span><input type="url" dir="ltr" inputmode="url" value="${esc(kSrcOf(it, 'listen'))}" data-a="k-src" data-id="${it.id}" placeholder="https://"></label></div>`;
-      const srcStudy = () => `<label class="ksrc"><span>لينك المذاكرة</span><input type="url" dir="ltr" inputmode="url" value="${esc(kSrcOf(it, 'study'))}" data-a="k-study-src" data-id="${it.id}" placeholder="https://"></label>`;
-      const f = (kind, label) => `<form class="kform" data-form="k-wird" data-id="${it.id}" data-kind="${kind}"><span>${label}</span>
-          <input type="number" name="total" min="0" inputmode="numeric" value="${w(kind).total || ''}" placeholder="العدد"><input type="number" name="perDay" min="1" inputmode="numeric" value="${w(kind).perDay || ''}" placeholder="في اليوم"><button class="btn sm ghost">حفظ</button></form>`;
-      if (tr === 'read') return f('pages', 'صفحات');
-      if (tr === 'hifz') return f('bayt', 'أبيات');
-      if (tr === 'listen') return srcF() + f('lessons', 'حلقات');
-      if (tr === 'study') return srcStudy() + f('pages', 'ورق') + f('lessons', 'شرح');
-      return '';
-    };
-    const act = ((S.knowledge || {}).items || []).filter(i => i.status === 'active').length;
-    return `<div class="card" data-s="knowledge"><h2>الخريطة<span class="sp"></span>${act ? `<button class="btn sm ghost" data-a="k-freeze-all">جمّد الكل</button>` : ''}</h2>
-      <div class="ktbl"><table><thead><tr>${K_FIVE.map(([tr, name]) => `<th>${name}</th>`).join('')}</tr></thead><tbody><tr>
-      ${K_FIVE.map(([tr, name]) => {
-        const its = colItems(K_COL[tr]);
-        return `<td data-h="${name}">${its.map(it => `<div class="kmap-item ${it.status}">
-            <input type="text" value="${esc(it.title)}" data-a="k-edit" data-id="${it.id}" data-f="title" class="kin">
-            <select data-a="k-edit" data-id="${it.id}" data-f="status" class="ksel">${Object.entries(E.K_STATUS).map(([k, v]) => `<option value="${k}" ${it.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-            ${(it.when || it.prep) ? `<div class="kmeta"><label class="small muted">الموعد<input type="text" value="${esc(it.when || '')}" data-a="k-edit" data-id="${it.id}" data-f="when"></label><label class="small muted">التحضير<input type="text" value="${esc(it.prep || '')}" data-a="k-edit" data-id="${it.id}" data-f="prep"></label></div>` : ''}
-            ${kColOf(it.track) === 'study' ? `<textarea rows="2" data-a="k-edit" data-id="${it.id}" data-f="kmap" placeholder="خريطة المذاكرة" class="kta">${esc(it.kmap || '')}</textarea>` : ''}
-            ${setup(it)}
-            <div class="kacts"><button class="btn sm kfull" data-a="k-add-day" data-id="${it.id}">＋ اليوم</button><button class="btn sm ghost danger kdel" data-a="k-del" data-id="${it.id}" aria-label="حذف">✕</button></div>
-            <div class="kmv"><button class="btn sm ghost" data-a="k-move" data-id="${it.id}" aria-label="نقل">↔</button><button class="btn sm ghost" data-a="k-up" data-id="${it.id}" aria-label="فوق">↑</button><button class="btn sm ghost" data-a="k-down" data-id="${it.id}" aria-label="تحت">↓</button></div>
-          </div>`).join('') || '<div class="small muted">—</div>'}
-          <form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd"><input type="text" name="title" placeholder="＋ ${name}" required><button class="btn sm">إضافة</button></form></td>`;
-      }).join('')}</tr></tbody></table></div></div>`;
+  const knwGoals = gs => {
+    const hasPlan = i => !!(i.plan && (i.plan.parts || []).length);
+    const its = ((S.knowledge || {}).items || []).filter(i => i.status === 'active').sort((a, b) => (hasPlan(b) ? 1 : 0) - (hasPlan(a) ? 1 : 0)), d = today();
+    return `<div class="card" data-s="knowledge"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2>
+      <ul class="list">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span style="flex:1">${esc(g.title)}</span></li>`).join('')}
+      ${its.map(it => { const pl = it.plan, pr = pl ? planProgress(pl) : null, u = pl ? planUnit(pl) : '';
+        const todays = pl ? planDay(pl, d).filter(x => !x.done) : [], late = pl ? planLate(pl, d).length : 0;
+        return `<li style="display:block"><div class="row"><span style="flex:1">${esc(it.title)}</span>${pr ? `<span class="small muted">${E.ar(pr.done)}/${E.ar(pr.total)} ${u}</span>` : `<span class="tag">${esc(kTrackName(it.track))}</span>`}</div>
+          ${pr ? `<div class="bar" style="margin:5px 0 4px"><i style="width:${pr.pct}%"></i></div>` : ''}
+          ${late ? `<div class="small" style="color:var(--bad)">متأخر ${E.ar(late)}</div>` : ''}
+          <button class="btn sm ghost" style="margin-top:5px" data-a="k-add-day" data-id="${it.id}"${todays.length ? ` data-p="${todays[0].id}"` : ''}>＋ اليوم</button></li>`; }).join('')}
+      ${(gs.length || its.length) ? '' : '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
   };
-
   V.knowledge = () => {
     const K = S.knowledge; if (!K) return V.books();
-    return `${knwGoals((S.bigGoals || []).filter(g => g.file === 'knowledge'))}
-      <div style="margin-top:14px"></div>${knwExec()}
-      <div style="margin-top:14px"></div>${knwMap()}
+    const st = (it) => `<select data-a="k-edit" data-id="${it.id}" data-f="status">${Object.entries(E.K_STATUS).map(([k, v]) => `<option value="${k}" ${it.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+    const plan = it => { const pl = it.plan; if (!pl || !(pl.parts || []).length) return '';
+      const pr = planProgress(pl), u = planUnit(pl), late = planLate(pl, today());
+      return `<div class="kplan">
+        <div class="row"><span class="small muted">${E.ar(pr.done)} من ${E.ar(pr.total)} ${u}</span><span class="small" style="margin-inline-start:auto;font-weight:700">${E.ar(pr.pct)}٪</span></div>
+        <div class="bar" style="margin:5px 0 7px"><i style="width:${pr.pct}%"></i></div>
+        ${late.length ? `<div class="small" style="color:var(--bad);margin-bottom:4px">متأخر ${E.ar(late.length)}</div>` : ''}
+        <div class="kparts">${pl.parts.map(x => `<div class="krow${x.done ? ' done' : ''}">
+          <button class="tick${x.done ? ' on' : ''}" data-a="k-part" data-id="${it.id}" data-p="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button>
+          <span class="klabel">${esc(partName(pl, x))} <span class="small muted">· ${fmtDM(x.date)}</span></span>
+          <button class="btn sm" data-a="k-add-day" data-id="${it.id}" data-p="${x.id}">＋ اليوم</button></div>`).join('')}</div>
+        <form class="row" data-form="k-part-add" data-id="${it.id}" style="margin-top:6px"><input type="text" name="label" placeholder="＋ ${u} جديد" style="flex:1"><button class="btn sm ghost">إضافة</button></form>
+      </div>`; };
+    const item = it => `<li style="display:block" class="${it.status === 'done' ? 'kdone' : ''}">
+        <div class="row"><input type="text" value="${esc(it.title)}" data-a="k-edit" data-id="${it.id}" data-f="title" style="flex:1;font-weight:600">${st(it)}<button class="btn sm ghost danger" data-a="k-del" data-id="${it.id}" aria-label="حذف">✕</button></div>
+        ${it.src && it.src.url ? `<div class="row" style="margin-top:5px"><a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(it.src.url)}">المصدر ↗</a></div>`
+          : it.status === 'active' ? `<div class="row" style="margin-top:5px"><input type="url" name="src" dir="ltr" placeholder="رابط المصدر" data-a="k-src" data-id="${it.id}" style="flex:1;font-size:12px"></div>` : ''}
+        ${plan(it)}
+        ${it.prep ? `<label class="small muted" style="display:block;margin-top:4px">طريقة التحضير<textarea rows="2" data-a="k-edit" data-id="${it.id}" data-f="prep" style="width:100%">${esc(it.prep)}</textarea></label>` : ''}
+        ${it.note ? `<div class="small muted">${esc(it.note)}</div>` : ''}</li>`;
+    const cards = ['read', 'study', 'usul'].map(tr => { const name = kTrackName(tr), its = K.items.filter(i => i.track === tr).sort((a, b) => (K_ORDER[a.status] || 0) - (K_ORDER[b.status] || 0));
+      return `<div class="card"><h2>${name} <span class="tag">${E.ar(its.length)}</span></h2><ul class="list">${its.map(item).join('') || '<li class="empty">لا شيء بعد.</li>'}</ul>
+        <form class="row" data-form="k-add" data-track="${tr}" style="margin-top:8px"><input type="text" name="title" placeholder="إضافة إلى «${name}»" required style="flex:1"><button class="btn sm">إضافة</button></form></div>`; }).join('');
+    return `<div class="grid g2">${cards}</div>
       <div class="card" style="margin-top:14px"><h2>استيراد خطة</h2>
         <div class="small muted">الخطة بتتبني بره من الفهرست أو قائمة الحلقات، وبعدين تتلزق هنا أو تتفتح كرابط.</div>
         <form data-form="k-plan-import" style="margin-top:8px"><textarea name="json" rows="3" dir="ltr" placeholder='{"track":"read","title":"اسم الكتاب","parts":["المقدمة","الجزء الأول"]}' style="width:100%;font-size:12px"></textarea><button class="btn sm" style="margin-top:6px">استيراد</button></form></div>`;
@@ -4562,7 +4492,7 @@ ${onceCard}
   V.file = (q) => {
     const f = E.FILES.find(x => x.id === q.get('f')) || E.FILES[0];
     const gs = (S.bigGoals || []).filter(g => g.file === f.id);
-    const goalsCard = f.id === 'knowledge' ? '' : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}</span></li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
+    const goalsCard = f.id === 'knowledge' ? knwGoals(gs) : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}</span></li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
     let extra = '';
     if (f.id === 'worship') extra = wardEval() + `<div class="card"><button class="btn" data-a="wird-new">＋ أضيف حاجة</button></div>`;
     if (f.id === 'knowledge') extra = V.knowledge();
@@ -5318,31 +5248,6 @@ ${onceCard}
       case 'wird-del': S.awrad.splice(+t.dataset.i, 1); save(); render(); break;
       case 'k-del': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (it && confirm('حذف «' + it.title + '»؟')) { S.knowledge.items = S.knowledge.items.filter(x => x !== it); save(); render(); } break; }
       case 'k-step-del': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it.steps.splice(+t.dataset.i, 1); save(); render(); break; }
-      case 'k-freeze-all': { const act = S.knowledge.items.filter(i => i.status === 'active');
-        if (!act.length) { toast('مفيش بند شغال'); break; }
-        if (!confirm('أجمّد ' + E.ar(act.length) + ' بند شغال؟ هيرجعوا «متجمد» وترجّعهم واحد واحد لما تحب.')) break;
-        act.forEach(i => { i.status = 'paused'; }); save(); render(); toast('اتجمد ' + E.ar(act.length) + ' بند'); break; }
-      case 'k-move': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) break;
-        const cur = kColOf(it.track);
-        modal(`<h2>نقل «${esc(it.title)}»</h2><div class="kmove-list">${K_FIVE.map(([k, name]) => `<button class="btn${k === cur ? ' primary' : ''}" data-a="k-move-to" data-id="${it.id}" data-col="${k}">${name}${k === cur ? ' ✓' : ''}</button>`).join('')}</div>`); break; }
-      case 'k-move-to': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) break;
-        const col = t.dataset.col; if (kColOf(it.track) !== col) {
-          const rest = colItems(K_COL[col]);
-          it.track = K_COL[col][0];
-          it.ord = rest.length ? Math.max(...rest.map(x => x.ord ?? 0)) + 1 : 0;
-          delete it.wirds; // wirds belong to the old column's unit
-        }
-        save(); closeModal(); render(); toast('اتنقل إلى ' + kColName(col)); break; }
-      case 'k-up': case 'k-down': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) break;
-        const list = colItems(K_COL[kColOf(it.track)]);
-        list.forEach((x, i) => { x.ord = i; });
-        const i = list.indexOf(it), j = t.dataset.a === 'k-up' ? i - 1 : i + 1;
-        if (j < 0 || j >= list.length) break;
-        [list[i].ord, list[j].ord] = [list[j].ord, list[i].ord];
-        save(); render(); break; }
-      case 'k-wird': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) break;
-        const r = tickWird(it, t.dataset.w, +t.dataset.n); save(); render();
-        if (r === 'done') toast('خلص الكتاب ✓ اتحول لمنجز'); else if (r === 'tick') toast('✓ ورد النهارده'); break; }
       case 'k-add-day': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) break;
         const pl = it.plan, x = pl && (pl.parts || []).find(y => y.id === t.dataset.p);
         if (!addToDay({ kind: 'kpart', itemId: it.id, partId: x ? x.id : '', title: it.title, label: x ? partName(pl, x) : '', src: (it.src && it.src.url) || '', href: '#file?f=knowledge' })) { toast('موجود في اليوم خلاص'); break; }
@@ -5407,10 +5312,6 @@ ${onceCard}
     if (a === 'k-edit') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it[t.dataset.f] = t.value; save(); if (t.dataset.f === 'status') render(); return; }
     if (a === 'k-src') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); const u = t.value.trim();
       if (u) it.src = { url: u, kind: /youtu\.?be/.test(u) ? 'youtube' : 'url', label: '' }; else delete it.src; save(); render(); return; }
-    if (a === 'k-study-src') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); const u = t.value.trim();
-      if (u) it.studySrc = u; else delete it.studySrc; save(); render(); return; }
-    if (a === 'k-listen-name') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); const v = t.value.trim();
-      if (v) it.listenName = v; else delete it.listenName; save(); return; }
     if (a === 'k-step') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it.steps[+t.dataset.i].done = t.checked; save(); return; }
     if (a === 'wird-edit') { const w = S.awrad[+t.dataset.i], f = t.dataset.f || 'title'; if (f === 'time' && !t.value.trim()) delete w.time; else w[f] = t.value.trim(); save(); return; }
     if (a === 'wird-day') { const w = S.awrad[+t.dataset.i], k = +t.dataset.k, cur = w.days || [0, 1, 2, 3, 4, 5, 6]; const nd = t.checked ? [...new Set([...cur, k])].sort() : cur.filter(x => x !== k); w.days = nd.length === 7 ? undefined : nd; if (!w.days) delete w.days; if (w.id === 'w-sport') { const g = (S.bigGoals || []).find(x => x.id === 'g-sport'); if (g) { g.days = nd; E.syncGoalTasks(S); } } save(); return; }
@@ -5455,8 +5356,6 @@ ${onceCard}
       if (f.dataset.form === 'k-step-add') S.knowledge.items.find(x => x.id === f.dataset.id).steps.push({ t: v.t, done: false });
       if (f.dataset.form === 'k-part-add') { const it = S.knowledge.items.find(x => x.id === f.dataset.id);
         if (it && it.plan) { const n = it.plan.parts.length + 1; it.plan.parts.push({ id: E.uid('kp'), n, label: (v.label || '').trim(), date: today(), done: false }); save(); render(); return; } }
-      if (f.dataset.form === 'k-wird') { const it = S.knowledge.items.find(x => x.id === f.dataset.id);
-        if (it) { setWirds(it, f.dataset.kind, v.total, v.perDay); save(); render(); toast(+v.total > 0 ? 'اتظبط الورد' : 'اتشال الورد'); return; } }
       if (f.dataset.form === 'k-plan-import') { try { const r = importPlan(v.json); save(); render(); toast(`خطة «${r.item.title}»: ${E.ar(r.count)} بند`); } catch (err) { toast('الخطة مش مفهومة: ' + err.message); } return; }
       if (f.dataset.form === 'stu-add') E.addStudent(S, { name: v.name, match: v.match || v.name, parts: Object.keys(E.T_PARTS).filter(k => v['p-' + k] === 'on'), fee: v.fee, cycle: v.cycle });
       if (f.dataset.form === 'ses') { const rng = k => v[k + '-s'] ? { s: +v[k + '-s'], from: +v[k + '-from'] || null, to: +v[k + '-to'] || null } : (v[k + '-text'] || '').trim() ? { text: v[k + '-text'].trim() } : null;
@@ -5521,7 +5420,7 @@ ${onceCard}
     while (charts.length) charts.pop().destroy();
     const r = route(), q = new URLSearchParams(location.hash.split('?')[1] || ''), sec = SECTIONS.find(s => s[0] === r) || SECTIONS[0];
     const navOn = MAIN.some(m => m[0] === sec[0]) ? sec[0] : sec[0] === 'goals2' || sec[0] === 'report' || sec[0] === 'file' || sec[0] === 'appts' || ['quran', 'qmap', 'qmapall', 'qhizb', 'qlearn', 'qdrill', 'phd', 'books', 'work', 'projects', 'family', 'health', 'ideas'].includes(sec[0]) ? 'files' : sec[0] === 'day' ? 'today' : sec[0] === 'reports' || sec[0] === 'time' ? 'report' : 'today';
-    $('#nav').innerHTML = MAIN.map(([id, name]) => `<a href="#${id}" class="${id === navOn ? 'on' : ''}"><span class="n">${NAV_ICON[id]}</span>${name}</a>`).join('') + `<button class="navas" data-a="assistant"><span class="n">◍</span>المساعد</button>`;
+    $('#nav').innerHTML = MAIN.map(([id, name]) => `<a href="#${id}" class="${id === navOn ? 'on' : ''}"><span class="n">${NAV_ICON[id]}</span>${name}</a>`).join('');
     $('#title').textContent = sec[0] === 'file' ? ((E.FILES.find(f => f.id === q.get('f')) || {}).name || 'الملف') : sec[1];
     $('#today').textContent = `${fmtDate(today())} · ${nowStamp().slice(11, 16)}`;
     let html; try { html = V[sec[0]](q); } catch (err) { console.error(err); html = `<div class="card"><h2>تعذر عرض القسم</h2><pre class="small">${esc(err.stack || err)}</pre></div>`; }
@@ -5536,7 +5435,7 @@ ${onceCard}
     try { const th = localStorage.getItem('lifeos-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
     document.body.innerHTML = `<div class="app"><aside class="side"><div class="brand"><span class="dot"></span>Life OS</div><nav class="nav" id="nav" aria-label="الأقسام"></nav></aside>
       <main class="main"><div class="top"><button class="btn menu-btn" data-a="menu" aria-label="القائمة">☰</button><h1 id="title"></h1><span class="pill" id="today"></span><span class="pill" id="savebadge">…</span></div><div id="view"></div></main></div>
-      `;
+      <button class="btn primary fab" data-a="assistant">المساعد</button>`;
     { // «المساعد» ظاهر فوق بس؛ نزلت تقرا؟ يختفي ويفضل مختفي لحد ما تطلع تاني — كده مش بيغطي المحتوى خالص
       let y0 = 0;
       addEventListener('scroll', () => {
