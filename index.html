@@ -671,6 +671,11 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .vset label{display:grid;gap:3px}
 .vset input{padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
 .vset button{grid-column:1/-1}
+.kmap-grp{margin-bottom:10px}
+.kmap-gh{font-size:11.5px;color:var(--muted);margin:6px 0 4px}
+.kmap-row{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:9px;background:color-mix(in srgb,var(--panel) 60%,var(--panel2));margin-bottom:4px}
+.kmap-row .kmap-t{flex:1;min-width:0;font-size:13px}
+.kmap-row .ksel{flex:0 0 auto}
 .qlist{display:grid;gap:6px;margin-top:8px}
 .qrow{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,var(--panel) 60%,var(--panel2));font-size:13px}
 .qrow .qt{flex:1;min-width:0}
@@ -4505,6 +4510,16 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
 
   /** 14 Dec (user): الخريطة renders exactly like الأهداف — numbered branches, and inside each branch one row per item:
    *  the name field and the four-state dropdown. No wird, no progress, no extra details on this surface. */
+  /** 15 Dec (user): الخريطة = سطح التسجيل — اسم وحالة بس، من غير دواير ولا أوراد. */
+  const knwMapPlain = () => `<div class="card" data-s="knowledge"><h2>الخريطة</h2>
+    ${K_MAP_ORDER.map(tr => {
+      const its = colItems(K_COL[tr]).filter(kVisible);
+      return `<div class="kmap-grp"><div class="kmap-gh">${kColName(tr)}</div>
+        ${its.map(it => `<div class="kmap-row"><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
+          <select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`).join('') || '<div class="kempty">مفيش بنود هنا</div>'}
+        <form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd kadd1"><input type="text" name="title" placeholder="＋ ${kColName(tr)}" required><button class="btn sm" aria-label="إضافة">＋</button></form></div>`;
+    }).join('')}</div>`;
+
   /** 15 Dec (user): قائمة انتظار — أي حاجة عايز ياجلها ويكتبها هنا، ويسحبها لقسم لما يبقى جاهز. */
   const knwQueue = () => {
     const Q = ((S.knowledge || {}).queue) || [];
@@ -4565,6 +4580,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   V.knowledge = () => {
     const K = S.knowledge; if (!K) return V.books();
     return `${knwGoals()}
+      <div style="margin-top:14px"></div>${knwMapPlain()}
       <div style="margin-top:14px"></div>${K_MAP_ORDER.map(tr => knwSection(tr)).join('<div style="margin-top:14px"></div>')}
       <div style="margin-top:14px"></div>${knwQueue()}
       `;
@@ -6042,7 +6058,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150107';
+    const BUILD = '202612150116';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
