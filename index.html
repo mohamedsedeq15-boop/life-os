@@ -5735,6 +5735,11 @@ ${onceCard}
       case 'sq-tap': { const k = t.dataset.k, qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const on = t.classList.contains('on');
         const r = on ? (k === 'c' ? E.quranUntickSpan(S, today(), qs) : E.quranUntickRQuarter(S, today(), qs))
                      : (k === 'c' ? E.quranTickSpan(S, today(), qs) : E.quranTickRQuarter(S, today(), qs));
+        if (k === 'c' && S.qplan) {                           // the card's colour and count read revTicks: keep them in step with the tap itself
+          const R = (S.qplan.revTicks = S.qplan.revTicks || {}), d = today();
+          qs.forEach(n => { const kk = d + '|c|' + n; if (on) delete R[kk]; else R[kk] = true; });
+          save(); render(); if (r) toast((on ? '↩ ' : '✓ ') + r.text); break;
+        }
         if (!r && S.qplan) {                                  // old review span: its own log, never qTicks/hist/prog
           const d = today(); S.qplan.revTicks = S.qplan.revTicks || {};
           const anyOn = qs.some(n => S.qplan.revTicks[d + '|c|' + n]);
@@ -5925,7 +5930,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612141743';
+    const BUILD = '202612141752';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
