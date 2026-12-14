@@ -939,6 +939,18 @@ a.qm-tag{text-decoration:none}
 .kgoal{font-size:14px!important;padding:7px 2px!important;border-bottom:1px solid var(--line)!important;color:var(--ink)!important}
 .kgoal:last-child{border-bottom:0!important}
 .kslot.kbranch + .kslot.kbranch{margin-top:10px!important}
+
+/* 14 Dec (user): الخريطة rows are accordions, numbered, with delete/move/reorder inside */
+.kacc{border:1px solid var(--line)!important;border-radius:10px!important;background:var(--panel2)!important;margin-bottom:6px!important}
+.kacc-h{display:flex!important;align-items:center!important;gap:8px!important;padding:9px 10px!important;cursor:pointer!important;list-style:none!important;font-size:14px!important}
+.kacc-h::-webkit-details-marker{display:none}
+.knum{flex:0 0 auto!important;min-width:22px!important;height:22px!important;border-radius:50%!important;border:1px solid #f08a1e!important;color:#f08a1e!important;display:grid!important;place-items:center!important;font-size:11px!important;font-weight:700!important}
+.kacc-t{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--ink)!important}
+.kacc-s{flex:0 0 auto!important;font-size:11px!important;color:var(--muted)!important;border:1px solid var(--line)!important;border-radius:99px!important;padding:0 8px!important}
+.kacc-b{padding:0 10px 10px!important;border-top:1px solid var(--line)!important;display:grid!important;gap:6px!important}
+.kacc-b .kin,.kacc-b .ksel{width:100%!important;margin-top:6px!important}
+.kacts2{display:flex!important;gap:4px!important;margin-top:6px!important}
+.kacts2 .btn{flex:1 1 0!important;padding:2px 0!important;font-size:12px!important}
 </style>
 </head>
 <body>
@@ -4431,10 +4443,13 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     <ol class="kslots">${K_MAP_ORDER.map((tr, i) => {
       const its = colItems(K_COL[tr]);
       return `<li class="kslot kbranch"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${kColName(tr)}</span><span class="kv">${its.length ? E.ar(its.length) : ''}</span>
-        <div class="kitems">${its.map(it => `<div class="krow1">
-            <input type="text" class="kin" value="${esc(it.title)}" data-a="k-edit" data-id="${it.id}" data-f="title">
-            <select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-          </div>`).join('')}
+        <div class="kitems">${its.map((it, idx) => `<details class="kacc">
+            <summary class="kacc-h"><span class="knum">${E.ar(idx + 1)}</span><span class="kacc-t">${esc(it.title) || 'بدون اسم'}</span><span class="kacc-s">${(K_STATES.find(([k]) => k === stOf(it)) || [, ''])[1]}</span></summary>
+            <div class="kacc-b">
+              <input type="text" class="kin" value="${esc(it.title)}" data-a="k-edit" data-id="${it.id}" data-f="title">
+              <select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+              <div class="kacts2"><button class="btn sm ghost" data-a="k-up" data-id="${it.id}" aria-label="فوق">↑</button><button class="btn sm ghost" data-a="k-down" data-id="${it.id}" aria-label="تحت">↓</button><button class="btn sm ghost" data-a="k-move" data-id="${it.id}" aria-label="نقل">↔</button><button class="btn sm ghost kdel" data-a="k-del" data-id="${it.id}" aria-label="حذف">✕</button></div>
+            </div></details>`).join('')}
           <form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd kadd1"><input type="text" name="title" placeholder="اسم البند" required><button class="btn sm" aria-label="إضافة">＋</button></form>
         </div></li>`;
     }).join('')}</ol></div>`;
@@ -5875,7 +5890,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612141227';
+    const BUILD = '202612141246';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
