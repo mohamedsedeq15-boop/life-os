@@ -5774,50 +5774,129 @@ ${onceCard}
     if (x === 'done' || x === 'waste') return Object.assign({}, c, { kind: 'log', category: x === 'waste' ? 'unplanned' : 'achievement', minutes: m });
     return Object.assign({}, c, { kind: x, cat: c.cat || 'life', minutes: m, category: undefined });
   }
-  /** 15 Dec (user): المساعد عملي — كل سؤال جوابه من بياناته ووراه زرار يعمل حاجة. */
-  function assistantQA() {
-    const page = suggestPage();
-    const books = ((S.knowledge || {}).items || []).filter(kVisible)
+  /** 15 Dec (user): المساعد عملي على كل شاشة — ٤ لـ٦ أسئلة، كل جواب من بياناته ووراه زرار،
+   *  ولو البيانات ناقصة بيقول ناقص إيه بالظبط، وبيتبع الشاشة وهو مفتوح. */
+  const AST_PAGE = () => {
+    const r = route(), f = new URLSearchParams(location.hash.split('?')[1] || '').get('f');
+    if (r === 'file' && (f === 'worship' || f === 'quran')) return 'quran';
+    if (r === 'file' && f === 'knowledge') return 'knowledge';
+    if (r === 'file') return 'files';
+    if (r === 'week2' || r === 'month' || r === 'report' || r === 'reports') return 'stats';
+    if (r === 'cal') return 'appts';
+    return 'today';
+  };
+  const AST_NAME = { today: 'اليوم', quran: 'القرآن والأوراد', knowledge: 'طلب العلم', files: 'الملفات', stats: 'الأسبوع والإحصاء', appts: 'المواعيد والمهام' };
+  function astBooks() {
+    return ((S.knowledge || {}).items || []).filter(kVisible)
       .filter(i => i.status === 'active' && i.vird && +i.vird.total > 0).map(it => ({ it, P: virdPlan(it) }));
-    const late = b => b.P.rows.filter(r => r.late).length;
-    const q = S.quran || {}, prog = q.prog || {};
-    const rElapsed = q.rStart ? E.daysBetween(q.rStart, today()) + 1 : 0;
-    const rLate = Math.max(0, rElapsed - (prog.r || 0));
-    const weakQ = Object.values(q.quarters || {}).filter(x => x.level === 'weak').length;
-    const out = [];
+  }
+  const astLate = b => b.P.rows.filter(r => r.late).length;
+  function assistantQA() {
+    const page = AST_PAGE(), out = [], T = today();
+    const books = astBooks();
     const weakest = books.slice().sort((x, y) => x.P.pct - y.P.pct)[0];
-    const mostLate = books.slice().sort((x, y) => late(y) - late(x))[0];
+    const mostLate = books.slice().sort((x, y) => astLate(y) - astLate(x))[0];
     const openBook = b => ({ l: 'افتحه', a: 'assist-go', id: b.it.id });
-    if (page === 'worship') {
-      out.push({ q: 'إيه المتراكم في المراجعة؟', a: rElapsed ? `فاتك ${E.ar(rLate)} يوم في المراجعة: خلّصت ${E.ar(prog.r || 0)} من ${E.ar(rElapsed)} يوم.` : 'مفيش بداية مسجّلة للمراجعة.', act: { l: 'افتح القرآن', a: 'goto', h: '#file?f=quran' } });
-      out.push({ q: 'أضعف الأرباع عندي؟', a: weakQ ? `${E.ar(weakQ)} ربع متسجل ضعيف.` : 'مفيش أرباع متسجلة ضعيفة.', act: { l: 'افتح القرآن', a: 'goto', h: '#file?f=quran' } });
-      if (books.length) out.push({ q: 'أنهي ورد أبدأ بيه؟', a: `«${weakest.it.title}»: ${E.ar(weakest.P.done)} من ${E.ar(weakest.P.n)} ورد (${E.ar(weakest.P.pct)}٪)${late(weakest) ? `، وفاتك ${E.ar(late(weakest))}` : ''}.`, act: openBook(weakest) });
+    const go = (l, h) => ({ l, a: 'goto', h });
+    const q = S.quran || {}, prog = q.prog || {}, per = q.cPerDay || 8;
+    const C = (function () { try { return E.qSections(S).C || []; } catch (e) { return []; } })();
+    const rElapsed = q.rStart ? E.daysBetween(q.rStart, T) + 1 : 0;
+    const rLate = Math.max(0, rElapsed - (prog.r || 0));
+    const weakQ = Object.values(q.quarters || {}).filter(x => x.level === 'weak');
+    const nowM = nowMin();
+    const evs = E.eventsOn(S, T);
+    const nextEv = evs.filter(e => E.relMin(e.end, T) > nowM)[0];
+    const weekLogs = (S.logs || []).filter(l => l.date >= E.addDays(T, -6) && l.date <= T);
+    const wasted = weekLogs.filter(l => l.category === 'wasted').reduce((a2, l) => a2 + (l.minutes || 0), 0);
+    const doneMin = weekLogs.filter(l => l.category === 'achievement').reduce((a2, l) => a2 + (l.minutes || 0), 0);
+    const openTasks = (S.tasks || []).filter(t => t.status !== 'cancelled' && t.status !== 'done' && t.date <= T);
+
+    if (page === 'quran') {
+      out.push({ q: 'ورد النهارده كام؟', a: `الجديد: ${E.ar(per)} ربع في الحصة${prog.c ? `، خلّصت ${E.ar(prog.c)} حصة` : ''}. المراجعة: ${rElapsed ? `يوم ${E.ar(Math.min(rElapsed, prog.r + 1))} من ${E.ar(rElapsed)}` : 'مفيش بداية مسجّلة'}.`, act: go('افتح القرآن', '#file?f=quran') });
+      out.push({ q: 'إيه المتراكم في المراجعة؟', a: rElapsed ? `فاتك ${E.ar(rLate)} يوم مراجعة (خلصت ${E.ar(prog.r || 0)} من ${E.ar(rElapsed)}).` : 'مفيش تاريخ بداية للمراجعة — حدده من كارت المراجعة عشان أقدر أحسب المتراكم.', act: go('افتح القرآن', '#file?f=quran') });
+      out.push({ q: 'أضعف الأرباع عندي؟', a: weakQ.length ? `${E.ar(weakQ.length)} ربع متسجل ضعيف${weakQ[0] ? `، أولهم «${weakQ[0].title || ''}»` : ''}.` : 'مفيش أرباع متسجلة ضعيفة — لسه مفيش تقييم أرباع.', act: go('افتح القرآن', '#file?f=quran') });
+      out.push({ q: 'إمتى أخلص الجديد؟', a: C.length ? `فاضل ${E.ar(Math.max(0, C.length - (prog.c || 0) * per))} ربع في الجديد، بـ${E.ar(per)} ربع في الحصة → ${E.ar(Math.ceil(Math.max(0, C.length - (prog.c || 0) * per) / per))} حصة.` : 'مفيش أرباع مسجلة في خطة القرآن.', act: go('افتح القرآن', '#file?f=quran') });
+      if (books.length) out.push({ q: 'أنهي ورد أبدأ بيه؟', a: `«${weakest.it.title}»: ${E.ar(weakest.P.done)} من ${E.ar(weakest.P.n)} (${E.ar(weakest.P.pct)}٪)${astLate(weakest) ? `، وفاتك ${E.ar(astLate(weakest))}` : ''}.`, act: openBook(weakest) });
       return out;
     }
-    if (books.length) {
-      out.push({ q: 'أضعف ورد عندي إيه؟', a: `«${weakest.it.title}» أضعف ورد: ${E.ar(weakest.P.done)} من ${E.ar(weakest.P.n)} (${E.ar(weakest.P.pct)}٪)${late(weakest) ? `، وفاتك ${E.ar(late(weakest))} ورد` : ''}.`, act: openBook(weakest) });
-      const totalLate = books.reduce((a2, b2) => a2 + late(b2), 0);
-      out.push({ q: 'إيه اللي فاتني؟', a: (totalLate || rLate) ? `${E.ar(totalLate)} ورد متأخر في ${E.ar(books.filter(b2 => late(b2)).length)} كتاب${rLate ? `، و${E.ar(rLate)} يوم متراكم في مراجعة القرآن` : ''}.` : 'مفيش حاجة متأخرة.', act: { l: 'افتح طلب العلم', a: 'goto', h: '#file?f=knowledge' } });
-      const nowM = nowMin();
-      const next = E.eventsOn(S, today()).filter(e => E.relMin(e.end, today()) > nowM)[0];
-      if (next) out.push({ q: 'أبدأ بإيه دلوقتي؟', a: `أقرب حاجة: «${next.title}» ${next.start.slice(11, 16)}–${next.end.slice(11, 16)}.`, act: { l: 'افتح اليوم', a: 'goto', h: '#today' } });
-      else if (mostLate) out.push({ q: 'أبدأ بإيه دلوقتي؟', a: `مفيش موعد جاي. ابدأ بـ«${mostLate.it.title}»: الورد ${E.ar(mostLate.P.rows.filter(r => !r.on && r.i <= mostLate.P.tIdx)[0] ? mostLate.P.rows.filter(r => !r.on && r.i <= mostLate.P.tIdx)[0].i : mostLate.P.tIdx)}، وفاتك ${E.ar(late(mostLate))}.`, act: openBook(mostLate) });
-      const rem = weakest.P.n - weakest.P.done;
-      out.push({ q: 'إمتى أخلص؟', a: `فاضل ${E.ar(rem)} ورد في «${weakest.it.title}»، بنظام ${weakest.P.step === 1 ? 'كل يوم' : weakest.P.step === 7 ? 'كل أسبوع' : 'كل ' + E.ar(weakest.P.step) + ' أيام'} → تخلص ${fmtDate(E.addDays(today(), rem * weakest.P.step))}.`, act: openBook(weakest) });
+    if (page === 'knowledge') {
+      if (!books.length) {
+        out.push({ q: 'خطة الأوراد واقفة على إيه؟', a: 'مفيش كتاب عليه ورد. افتح أي كتاب في المذاكرة أو القراءة وحدد الإجمالي وحجم الورد وتاريخ البداية.', act: go('افتح طلب العلم', '#file?f=knowledge') });
+      } else {
+        out.push({ q: 'أضعف ورد عندي إيه؟', a: `«${weakest.it.title}»: ${E.ar(weakest.P.done)} من ${E.ar(weakest.P.n)} (${E.ar(weakest.P.pct)}٪)${astLate(weakest) ? `، وفاتك ${E.ar(astLate(weakest))}` : ''}.`, act: openBook(weakest) });
+        out.push({ q: 'إيه اللي فاتني في الأوراد؟', a: books.some(b2 => astLate(b2)) ? `${E.ar(books.reduce((a2, b2) => a2 + astLate(b2), 0))} ورد متأخر في ${E.ar(books.filter(b2 => astLate(b2)).length)} كتاب.` : 'مفيش ورد متأخر.', act: go('افتح طلب العلم', '#file?f=knowledge') });
+        out.push({ q: 'إمتى أخلص أضعف كتاب؟', a: (function () { const rem = weakest.P.n - weakest.P.done; return `فاضل ${E.ar(rem)} ورد، بنظام ${weakest.P.step === 1 ? 'كل يوم' : weakest.P.step === 7 ? 'كل أسبوع' : 'كل ' + E.ar(weakest.P.step) + ' أيام'} → ${fmtDate(E.addDays(T, rem * weakest.P.step))}.`; })(), act: openBook(weakest) });
+        out.push({ q: 'أنهي كتاب أهم من غيره؟', a: `الأكتر تأخيرًا: «${mostLate.it.title}» بـ${E.ar(astLate(mostLate))} ورد متأخر.`, act: openBook(mostLate) });
+      }
+      out.push({ q: 'الخريطة فيها كام شغال وكام منجز؟', a: (function () { const its = ((S.knowledge || {}).items || []).filter(kVisible);
+        return `${E.ar(its.filter(x => x.status === 'active').length)} شغال، ${E.ar(its.filter(x => x.status === 'done').length)} منجز، ${E.ar(its.filter(x => x.status === 'paused' || x.status === 'hold').length)} متجمد/متوقف.`; })(), act: go('افتح طلب العلم', '#file?f=knowledge') });
       return out;
     }
-    out.push({ q: 'إيه اللي فاتني؟', a: rLate ? `${E.ar(rLate)} يوم متراكم في مراجعة القرآن.` : 'مفيش حاجة متأخرة، ومفيش كتاب عليه ورد.', act: { l: 'افتح طلب العلم', a: 'goto', h: '#file?f=knowledge' } });
+    if (page === 'files') {
+      const ps = Object.values(S.projects || {}).filter(p => p.kind !== 'archive');
+      if (!ps.length) { out.push({ q: 'إيه الملفات اللي عندي؟', a: 'مفيش ملفات مسجلة. ضيف ملف من شاشة الملفات.', act: go('افتح الملفات', '#files') }); return out; }
+      const withLog = ps.map(p => ({ p, n: weekLogs.filter(l => l.projectRef === p.id).length }));
+      const dead = withLog.filter(x => !x.n);
+      out.push({ q: 'أي ملف مش ماشي؟', a: dead.length ? `${E.ar(dead.length)} ملف من غير أي تسجيل الأسبوع ده: ${dead.slice(0, 3).map(x => '«' + esc(x.p.name) + '»').join('، ')}.` : 'كل الملفات فيها تسجيل الأسبوع ده.', act: go('افتح الملفات', '#files') });
+      out.push({ q: 'أنهي ملف أهم؟', a: withLog.length ? `الأكتر حركة: «${withLog.slice().sort((x, y) => y.n - x.n)[0].p.name}» بـ${E.ar(withLog.slice().sort((x, y) => y.n - x.n)[0].n)} تسجيل الأسبوع ده.` : 'مفيش تسجيلات الأسبوع ده على أي ملف.', act: go('افتح الملفات', '#files') });
+      out.push({ q: 'كام ملف شغال؟', a: `${E.ar(ps.length)} ملف، منهم ${E.ar(withLog.filter(x => x.n).length)} اتحرّكوا الأسبوع ده.`, act: go('افتح الملفات', '#files') });
+      return out;
+    }
+    if (page === 'appts') {
+      const late = openTasks.filter(t => t.date < T);
+      const tomorrow = (S.tasks || []).filter(t => t.date === E.addDays(T, 1));
+      out.push({ q: 'إيه المتأخر؟', a: late.length ? `${E.ar(late.length)} مهمة متأخرة، أقدمها «${esc(late[0].title)}» من ${fmtDate(late[0].date)}.` : 'مفيش مهام متأخرة.', act: go('افتح المهام', '#today') });
+      out.push({ q: 'إيه اللي بكرة؟', a: tomorrow.length ? `${E.ar(tomorrow.length)} مهمة بكرة: ${tomorrow.slice(0, 3).map(t => '«' + esc(t.title) + '»').join('، ')}.` : 'مفيش مهام مسجلة لبكرة.', act: go('افتح التقويم', '#cal') });
+      out.push({ q: 'إيه مواعيد النهارده؟', a: evs.length ? `${E.ar(evs.length)} موعد: ${evs.slice(0, 3).map(e => e.start.slice(11, 16) + ' ' + esc(e.title)).join(' · ')}.` : 'مفيش مواعيد النهارده في التقويم.', act: go('افتح اليوم', '#today') });
+      out.push({ q: 'إيه اللي مش متسجل في التقويم؟', a: openTasks.length ? `${E.ar(openTasks.length)} مهمة مالهاش موعد في التقويم (المهام مش بتتكتب في التقويم، بس خطة اليوم بتتكتب).` : 'مفيش مهام مفتوحة.', act: go('افتح اليوم', '#today') });
+      return out;
+    }
+    if (page === 'stats') {
+      const weakestQ = Object.values(q.quarters || {}).filter(x => x.level === 'weak').length;
+      const strongQ = Object.values(q.quarters || {}).filter(x => x.level === 'good').length;
+      out.push({ q: 'إيه أكثر حاجة ضاعت مني الأسبوع ده؟', a: wasted ? `${D(wasted)} وقت ضايع مسجل في آخر ٧ أيام${(() => { const w = weekLogs.filter(l => l.category === 'wasted').sort((x, y) => (y.minutes || 0) - (x.minutes || 0))[0]; return w ? `، أكترها «${esc(w.title)}»` : ''; })()}.` : 'مفيش وقت ضايع مسجل الأسبوع ده.', act: go('افتح الأسبوع', '#week2') });
+      out.push({ q: 'أنا اتقدمت ولا لأ؟', a: `المنجز المسجل الأسبوع ده ${D(doneMin)}${wasted ? ` مقابل ${D(wasted)} ضايع` : ''}.`, act: go('افتح التقارير', '#report') });
+      out.push({ q: 'الأرباع الضعيفة كام؟', a: weakQ ? `${E.ar(weakQ)} ربع ضعيف و${E.ar(strongQ)} متقن.` : 'مفيش تقييم أرباع مسجل.', act: go('افتح القرآن', '#file?f=quran') });
+      out.push({ q: 'إيه اتجاه الأسبوع؟', a: weekLogs.length ? `فيه ${E.ar(weekLogs.length)} تسجيل في آخر ٧ أيام (${D(doneMin + wasted)} إجمالي).` : 'مفيش أي تسجيل في آخر ٧ أيام — مش قادر أحكم على اتجاه.', act: go('افتح التقارير', '#report') });
+      return out;
+    }
+    // اليوم
+    out.push({ q: 'أضعف ورد عندي إيه؟', a: books.length ? `«${weakest.it.title}»: ${E.ar(weakest.P.done)} من ${E.ar(weakest.P.n)} (${E.ar(weakest.P.pct)}٪)${astLate(weakest) ? `، وفاتك ${E.ar(astLate(weakest))}` : ''}.` : 'مفيش كتاب عليه ورد — حدد ورد لأي كتاب في طلب العلم الأول.', act: books.length ? openBook(weakest) : go('افتح طلب العلم', '#file?f=knowledge') });
+    out.push({ q: 'إيه اللي فاتني؟', a: (books.some(b2 => astLate(b2)) || rLate) ? `${E.ar(books.reduce((a2, b2) => a2 + astLate(b2), 0))} ورد متأخر${rLate ? ` و${E.ar(rLate)} يوم متراكم في مراجعة القرآن` : ''}.` : 'مفيش حاجة متأخرة النهارده.', act: go('افتح طلب العلم', '#file?f=knowledge') });
+    out.push({ q: 'أبدأ بإيه دلوقتي؟', a: nextEv ? `أقرب موعد: «${esc(nextEv.title)}» ${nextEv.start.slice(11, 16)}–${nextEv.end.slice(11, 16)}.` : mostLate ? `مفيش موعد جاي. ابدأ بـ«${esc(mostLate.it.title)}» (فاتك ${E.ar(astLate(mostLate))} ورد).` : 'مفيش مواعيد ولا أوراد مستحقة — ابدأ بمهمة من مهام اليوم.', act: nextEv ? go('افتح اليوم', '#today') : mostLate ? openBook(mostLate) : go('افتح اليوم', '#today') });
+    out.push({ q: 'إمتى أخلص؟', a: books.length ? (function () { const rem = weakest.P.n - weakest.P.done; return `«${esc(weakest.it.title)}»: فاضل ${E.ar(rem)} ورد بنظام ${weakest.P.step === 1 ? 'كل يوم' : weakest.P.step === 7 ? 'كل أسبوع' : 'كل ' + E.ar(weakest.P.step) + ' أيام'} → ${fmtDate(E.addDays(T, rem * weakest.P.step))}.`; })() : 'مفيش ورد محدد، فمش قادر أحسب تاريخ خلاص.', act: books.length ? openBook(weakest) : go('افتح طلب العلم', '#file?f=knowledge') });
+    out.push({ q: 'إيه اللي مش محجوز في اليوم؟', a: (function () { const endM = E.toMin((S.settings || {}).sleepTime || '23:30'); const left = Math.max(0, endM - nowM);
+      const busy = evs.filter(e => E.relMin(e.end, T) > nowM).reduce((a2, e) => a2 + Math.max(0, E.relMin(e.end, T) - Math.max(nowM, E.relMin(e.start, T))), 0);
+      return `فاضل من اليوم ${D(left)}، منهم ${D(Math.max(0, left - busy))} من غير مواعيد${S.plans && S.plans[T] ? '' : ' — ومفيش خطة متولدة للنهارده'}.`; })(), act: go('افتح اليوم', '#today') });
+    out.push({ q: 'إيه أكتر حاجة ضاعت مني الأسبوع ده؟', a: wasted ? `${D(wasted)} وقت ضايع مسجل في آخر ٧ أيام.` : 'مفيش وقت ضايع مسجل الأسبوع ده.', act: go('افتح الأسبوع', '#week2') });
     return out;
   }
-  function assistantDialog() {
+  function astBody() {
     const list = assistantQA();
-    const where = { report: 'التقارير', worship: 'القرآن والأوراد', work: 'العمل', goals: 'الأهداف', today: 'اليوم' }[suggestPage()] || 'اليوم';
-    modal(`<h2>المساعد</h2>
-      <section class="ast"><h3>اسأل عن ${where}</h3>
+    return `<h3>اسأل عن ${AST_NAME[AST_PAGE()] || 'اليوم'}</h3>
       <div class="small muted">كل جواب من بياناتك، وجنبه اللي تعمله على طول.</div>
       <div class="sugs">${list.map((x, i) => `<div class="qa"><button type="button" class="sug${i === 0 ? ' on' : ''}" data-sg="${i}">${esc(x.q)}</button>
-        <div class="sa" id="sa${i}"${i === 0 ? '' : ' hidden'}><div>${esc(x.a)}</div>${x.act ? `<button class="btn sm primary" data-a="${x.act.a}"${x.act.id ? ` data-id="${x.act.id}"` : ''}${x.act.h ? ` data-h="${x.act.h}"` : ''}>${esc(x.act.l)}</button>` : ''}</div></div>`).join('')}</div></section>`, m => {
-      m.querySelectorAll('[data-sg]').forEach(b => b.addEventListener('click', () => { const a2 = $('#sa' + b.dataset.sg, m); a2.hidden = !a2.hidden; b.classList.toggle('on', !a2.hidden); }));
+        <div class="sa" id="sa${i}"${i === 0 ? '' : ' hidden'}><div>${esc(x.a)}</div>${x.act ? `<button class="btn sm primary" data-a="${x.act.a}"${x.act.id ? ` data-id="${x.act.id}"` : ''}${x.act.h ? ` data-h="${x.act.h}"` : ''}>${esc(x.act.l)}</button>` : ''}</div></div>`).join('')}</div>
+      <form id="ast-ask" class="row" style="margin-top:10px"><input type="text" name="q" style="flex:1" placeholder="اكتب سؤالك بنفسك…"><button class="btn sm">اسأل</button></form>
+      <div id="ast-own" class="small" style="margin-top:6px"></div>`;
+  }
+  function assistantDialog() {
+    modal(`<h2>المساعد</h2><section class="ast" id="ast-root">${astBody()}</section>`, m => {
+      const bind = () => {
+        m.querySelectorAll('[data-sg]').forEach(b => b.addEventListener('click', () => { const a2 = $('#sa' + b.dataset.sg, m); a2.hidden = !a2.hidden; b.classList.toggle('on', !a2.hidden); }));
+        const f = $('#ast-ask', m);
+        if (f) f.addEventListener('submit', e => {
+          e.preventDefault(); const txt = (new FormData(f).get('q') || '').trim(); if (!txt) return;
+          const list = assistantQA();
+          const hit = list.map(x => ({ x, s: [...x.q].filter(ch => txt.includes(ch)).length })).sort((a2, b2) => b2.s - a2.s)[0];
+          const box = $('#ast-own', m);
+          box.innerHTML = hit && hit.s >= 3 ? `<b>${esc(hit.x.q)}</b><div>${esc(hit.x.a)}</div>` : 'مش فاهم السؤال ده. المساعد بيرد على الأسئلة اللي فوق بس — دوس على واحد منها.';
+        });
+      };
+      bind();
+      // يتبع الشاشة وهو مفتوح: الأسئلة بتتغير في مكانها من غير ما يقفل
+      const onNav = () => { const root = $('#ast-root', m); if (!root) { removeEventListener('hashchange', onNav); return; } root.innerHTML = astBody(); bind(); };
+      addEventListener('hashchange', onNav);
     });
   }
 
@@ -6231,7 +6310,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150818';
+    const BUILD = '202612150832';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
