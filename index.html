@@ -5326,8 +5326,11 @@ ${onceCard}
       // 14 Dec (user): the card is the whole surah — every quarter from its first to its last, the learned ones green,
       // and the percentage over the whole surah. The list itself stays on the surahs this week's wird touches.
       const inWeek = new Set(src.quarters.map(n => E.qSegments([n])[0].name));
+      // 16 Dec (user): كل سورة لسه فيها أرباع بتفضل في البند، والسورة اللي هو واقف فيها بتظهر دايمًا حتى لو الأسبوع عدّاها.
       const doneQ = new Set(E.qRecitedDone(S));
-      const whole = E.qSegments(E.qSections(S).C).filter(g => inWeek.has(g.name) && !g.quarters.every(n => doneQ.has(n)));   // 16 Dec (user): السورة اللي خلصت ماتفضلش في «الجديد»
+      const posQ = (p.cur && p.cur.quarters && p.cur.quarters.length) ? Math.min.apply(null, p.cur.quarters) : null;
+      const whole = E.qSegments(E.qSections(S).C).filter(g => !g.quarters.every(n => doneQ.has(n)) &&
+        (inWeek.has(g.name) || (posQ != null && g.quarters.indexOf(posQ) >= 0)));   // 16 Dec (user): السورة اللي خلصت ماتفضلش في «الجديد»
       // 14 Dec (user): this card seeds revTicks from the plan once, then reads ONLY revTicks for its colour —
       // nothing that was already marked disappears, and a tap is an honest toggle.
       if (S.qplan && S.qplan.revSeeded !== today()) {
@@ -6451,7 +6454,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612160205';
+    const BUILD = '202612160215';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
