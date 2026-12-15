@@ -465,6 +465,7 @@ body{
 .qc-new{background:linear-gradient(180deg, color-mix(in srgb, var(--sc) 4%, var(--panel)), var(--panel)); border-color:color-mix(in srgb, var(--sc) 24%, var(--line)); gap:8px}
 .qc-new.st-done{background:linear-gradient(180deg, color-mix(in srgb, var(--ok) 7%, var(--panel)), var(--panel)); border-color:color-mix(in srgb, var(--ok) 30%, var(--line))}
 .qc-h strong{font-size:15.5px}
+.qc-h .qcedit{align-self:center;margin-top:4px;font-size:11px;padding:2px 8px}
 .qc-amt{font-size:14.5px; font-weight:600}
 .qc-span{text-align:center; font-size:12px; margin-top:-2px}
 .qsum{display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap}
@@ -5171,7 +5172,7 @@ ${onceCard}
       </div>`;
     };
     const col = p => {
-      const head = `<div class="qc-h"><strong>${p.name}</strong><span class="small muted">${p.sub}</span>${p.todayDone ? '' : `<span class="qc-when">🕐 ${when(p.key)}</span>`}</div>`;
+      const head = `<div class="qc-h"><strong>${p.name}</strong><span class="small muted">${p.sub}</span>${p.todayDone ? '' : `<span class="qc-when">🕐 ${when(p.key)}</span>`}${p.key === 'c' ? '<button class="btn sm ghost qcedit" data-a="c-edit">تعديل</button>' : ''}</div>`;
       if (p.finished) return `<div class="qc is-done">${head}<div class="qc-amt">خلص الجديد لحد الناس 🎉</div></div>`;
       if (p.empty) return `<div class="qc">${head}<div class="qc-amt small muted">لسه مفيش.</div></div>`;
       const wk = p.week ? `<div class="small muted" style="margin-top:4px">نصاب الأسبوع (${E.ar(p.week.n)} ربع): ${esc(p.week.text)}<br>${esc(p.week.span)}</div>` : '';
@@ -5823,6 +5824,10 @@ ${onceCard}
       case 'k-wird': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) break;
         const r = tickWird(it, t.dataset.w, +t.dataset.n); save(); render();
         if (r === 'done') toast('خلص الكتاب ✓ اتحول لمنجز'); else if (r === 'tick') toast('✓ ورد النهارده'); break; }
+      case 'c-edit': { const q = S.qplan || {}; modal(`<h2>تعديل «الجديد»</h2>
+        <form data-form="c-edit" class="form"><label class="f">الوحدات المكتملة من الجديد<input type="number" min="0" inputmode="numeric" name="prog" value="${q.prog && q.prog.c || 0}"></label>
+        <label class="f">تاريخ بداية الجديد<input type="date" name="from" lang="ar-EG" dir="ltr" value="${q.cFrom || q.start || ''}"></label>
+        <div class="row" style="margin-top:10px"><button class="btn ghost" type="button" data-a="close">إلغاء</button><button class="btn primary" type="submit">احفظ</button></div></form>`); break; }
       case 'bk-open': BK_OPEN = t.dataset.id; render(); break;
       case 'exec-prev': EXEC_DAY = Math.max(-365, EXEC_DAY - 1); render(); break;
       case 'exec-next': EXEC_DAY = Math.min(60, EXEC_DAY + 1); render(); break;
@@ -5971,6 +5976,9 @@ ${onceCard}
       if (f.dataset.form === 'k-step-add') S.knowledge.items.find(x => x.id === f.dataset.id).steps.push({ t: v.t, done: false });
       if (f.dataset.form === 'k-part-add') { const it = S.knowledge.items.find(x => x.id === f.dataset.id);
         if (it && it.plan) { const n = it.plan.parts.length + 1; it.plan.parts.push({ id: E.uid('kp'), n, label: (v.label || '').trim(), date: today(), done: false }); save(); render(); return; } }
+      if (f.dataset.form === 'c-edit') { const q = (S.qplan = S.qplan || {}); q.prog = q.prog || {};
+        q.prog.c = Math.max(0, +v.prog || 0); if ((v.from || '').trim()) q.cFrom = v.from.trim();
+        closeModal(); save(); render(); toast('اتعدل الجديد'); return; }
       if (f.dataset.form === 'q-add') { const K = (S.knowledge = S.knowledge || {}); K.queue = K.queue || [];
         K.queue.push({ id: E.uid('q'), title: (v.title || '').trim(), at: today() }); save(); render();
         const n = document.querySelector('form[data-form="q-add"] input'); if (n) n.focus(); return; }
@@ -6078,7 +6086,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150223';
+    const BUILD = '202612150225';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
