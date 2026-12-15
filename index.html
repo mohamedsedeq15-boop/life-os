@@ -665,8 +665,22 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .vday .vd{color:var(--muted);font-size:11px}
 .vdot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);background:transparent;margin-inline-start:auto;cursor:pointer}
 .vdot.on{background:var(--ok);border-color:transparent}
-.vset{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:11px;color:var(--muted)}
-.vset .btn{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.vbox{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel) 70%,var(--panel2))}
+.vbox-s{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:8px 10px;font-size:11.5px;color:var(--muted)}
+.vbox-s::-webkit-details-marker{display:none}
+.vbox-t{flex:1;min-width:0}
+.vbox-e{flex:0 0 auto;color:var(--accent);font-weight:600}
+.vset{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:2px 10px 10px;font-size:11px;color:var(--muted)}
+.vset label{display:grid;gap:3px}
+.vset label span{font-size:11px;color:var(--muted)}
+.vset .vwide{grid-column:1/-1}
+.vset input{padding:8px 9px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;font-size:13px}
+.vset .btn{grid-column:1/-1;background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600;padding:9px 10px;border-radius:9px}
+.dnav{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.dnav .btn{flex:0 0 auto;font-size:11.5px;padding:4px 8px}
+.dnav-d{flex:1;text-align:center;font-size:11.5px;color:var(--muted)}
+.dnav-back{margin:-4px 0 8px;text-align:center}
+.dnav-back .btn{font-size:11.5px}
 .vdfmt{display:block;font-size:10px;color:var(--muted);margin-top:2px}
 .vset label{display:grid;gap:3px}
 .vset input{padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
@@ -680,7 +694,8 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .kbr-h .kv{font-size:11px;color:var(--muted)}
 .kbr-b{margin-top:8px;display:grid;gap:4px}
 .krow{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--panel) 70%,var(--panel2));font-size:13px}
-.krow .knum{font-size:10.5px;color:var(--muted);min-width:16px;padding-top:2px}
+.krow .knum{flex:0 0 auto;width:22px;height:22px;border-radius:8px!important;border:1px solid var(--line2)!important;background:var(--panel)!important;
+  color:var(--ink2)!important;display:grid;place-items:center;font-size:10.5px;font-weight:600;min-width:22px!important}
 .krow .kmap-t{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .krow .ksel{flex:0 0 auto;width:auto;max-width:104px;margin:0;padding:3px 6px;font-size:11.5px}
 .bkrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
@@ -4494,27 +4509,30 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <circle class="vr-fg" cx="20" cy="20" r="16" stroke-dasharray="${VR_C.toFixed(2)}" stroke-dashoffset="${(VR_C * (1 - Math.min(100, Math.max(0, pct)) / 100)).toFixed(2)}"></circle></svg>
       <b>${E.ar(pct)}٪</b><small>${E.ar(done)}/${E.ar(total)}</small></span>`;
   /** 15 Dec (user): الحساب كله من عندنا، بس هو اللي بيكتب الإجمالي وحجم الورد. الأيام مش متخزنة، بتتحسب من البداية. */
-  const virdPlan = it => {
+  const virdPlan = (it, ref) => {
+    const D = ref || today();
     const v = it.vird || {}, total = +v.total || 0, size = +v.size || 0;
     const n = total && size ? Math.ceil(total / size) : 0, start = v.start || '';
     const ticks = v.ticks || {}, off = v.off || {};
     const on = i => !off[i] && !!ticks[i];
     let done = 0; for (let i = 1; i <= n; i++) if (on(i)) done++;
-    const tIdx = start && n ? E.daysBetween(start, today()) + 1 : 0;
+    const tIdx = start && n ? E.daysBetween(start, D) + 1 : 0;
     const rows = [];
     if (start && n) for (let i = 1; i <= n; i++) { const d = E.addDays(start, i - 1);
-      rows.push({ i, d, on: on(i), late: !on(i) && i < tIdx, now: i === tIdx, lateDays: E.daysBetween(d, today()) }); }
+      rows.push({ i, d, on: on(i), late: !on(i) && i < tIdx, now: i === tIdx, lateDays: E.daysBetween(d, D) }); }
     return { total, size, n, start, on, done, rows, tIdx, pct: n ? Math.round(done * 100 / n) : 0 };
   };
-  const virdCard = it => {
-    const u = V_UNIT[kColOf(it.track)] || 'درس', P = virdPlan(it), id = it.id;
+  const virdCard = (it, ref) => {
+    const D = ref || today(), u = V_UNIT[kColOf(it.track)] || 'درس', P = virdPlan(it, D), id = it.id;
     const ring = vRing(P.pct, P.done, P.n);
-    const form = `<form class="vset" data-form="vird-set" data-id="${id}">
-        <label>إجمالي ${u === 'درس' ? 'الدروس' : 'الصفحات'}<input type="number" min="1" inputmode="numeric" name="total" value="${P.total || ''}"></label>
-        <label>الورد = كم ${u}<input type="number" min="1" inputmode="numeric" name="size" value="${P.size || ''}"></label>
-        <label>البداية<input type="date" name="start" lang="ar-EG" dir="ltr" value="${P.start || ''}"><span class="vdfmt">${P.start ? fmtDate(P.start) : 'يوم/شهر/سنة'}</span></label>
-        <button class="btn sm">احفظ</button></form>`;
-    const head = `<div class="vhead"><strong>${esc(it.title)}</strong>${P.n ? ring : ''}</div>`;
+    const sum = P.n ? `إجمالي ${E.ar(P.total)} ${u} · الورد ${E.ar(P.size)} ${u}${P.start ? ' · من ' + fmtDate(P.start) : ''}` : 'لسه مفيش إعداد للورد';
+    const form = `<details class="vbox"${P.n ? '' : ' open'}><summary class="vbox-s"><span class="vbox-t">${sum}</span><span class="vbox-e">${P.n ? 'تعديل' : 'اضبط'}</span></summary>
+        <form class="vset" data-form="vird-set" data-id="${id}">
+          <label><span>إجمالي ${u === 'درس' ? 'الدروس' : 'الصفحات'}</span><input type="number" min="1" inputmode="numeric" name="total" value="${P.total || ''}" placeholder="مثال ٦٠"></label>
+          <label><span>حجم الورد (${u})</span><input type="number" min="1" inputmode="numeric" name="size" value="${P.size || ''}" placeholder="مثال ٢"></label>
+          <label class="vwide"><span>تاريخ البداية</span><input type="date" name="start" lang="ar-EG" dir="ltr" value="${P.start || ''}"><span class="vdfmt">${P.start ? fmtDate(P.start) : 'يوم/شهر/سنة'}</span></label>
+          <button class="btn sm">احفظ الإعداد</button></form></details>`;
+    const head = `<div class="vhead" data-id="${id}"><strong>${esc(it.title)}</strong>${P.n ? ring : ''}</div>`;
     if (!P.n) return `<div class="vird">${head}${form}</div>`;
     if (!P.start) return `<div class="vird">${head}<div class="small muted">حدّد تاريخ البداية عشان أيام الأوراد تظهر</div>${form}</div>`;
     const late = P.rows.filter(r => r.late), now = P.rows.find(r => r.now);
@@ -4526,15 +4544,20 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <details class="vfold"><summary>كل الأوراد (${E.ar(P.n)})</summary><div class="vdays">${P.rows.map(r => `<div class="vday${r.late ? ' is-late' : ''}${r.on ? ' is-done' : ''}"><span>الورد ${E.ar(r.i)}</span><span class="vd">${fmtDate(r.d)}</span><button class="vdot${r.on ? ' on' : ''}" data-a="vird-tick" data-id="${id}" data-i="${r.i}" data-on="${r.on ? 1 : 0}" aria-label="الورد ${E.ar(r.i)}"></button></div>`).join('')}</div></details>
       ${form}</div>`;
   };
-  let BK_OPEN = '';
+  let BK_OPEN = '', EXEC_DAY = 0;
   /** 15 Dec (user): الآلية والتقييم — أسماء الكتب الشغالة في سطر، وتختار كتاب فتشوف دايرته وأوراده لوحده. */
   const knwExec = () => {
     const books = [...colItems(K_COL['study']), ...colItems(K_COL['read'])].filter(kVisible).filter(i => i.status === 'active');
     if (!books.length) return `<div class="card" data-s="knowledge"><h2>الآلية والتقييم</h2><div class="kempty">مفيش كتاب شغال</div></div>`;
     const cur = books.find(b => b.id === BK_OPEN) || books[0];
+    const D = E.addDays(today(), EXEC_DAY);
     return `<div class="card" data-s="knowledge"><h2>الآلية والتقييم</h2>
       <div class="bkrow">${books.map(b => `<button class="bk${b.id === cur.id ? ' on' : ''}" data-a="bk-open" data-id="${b.id}">${esc(b.title)}</button>`).join('')}</div>
-      <div class="bkbody">${virdCard(cur)}</div></div>`;
+      <div class="dnav"><button class="btn sm ghost" data-a="exec-prev">‹ اليوم السابق</button>
+        <span class="dnav-d">${fmtDate(D)}${EXEC_DAY === 0 ? ' · النهارده' : ''}</span>
+        <button class="btn sm ghost" data-a="exec-next">اليوم التالي ›</button></div>
+      ${EXEC_DAY !== 0 ? `<div class="dnav-back"><button class="btn sm" data-a="exec-today">رجوع للنهارده</button></div>` : ''}
+      <div class="bkbody">${virdCard(cur, D)}</div></div>`;
   };
 
   /** 14 Dec (user): الخريطة renders exactly like الأهداف — numbered branches, and inside each branch one row per item:
@@ -5678,7 +5701,7 @@ ${onceCard}
   const kItemMenu = id => { const it = ((S.knowledge || {}).items || []).find(x => x.id === id); if (!it) return;
     modal(`<h2>${esc(it.title)}</h2><div class="kmove-list">${K_MAP_ORDER.map(([k, name]) => `<button class="btn${kColOf(it.track) === k ? ' primary' : ''}" data-a="k-move-to" data-id="${it.id}" data-col="${k}">${name}${kColOf(it.track) === k ? ' ✓' : ''}</button>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="close">إلغاء</button><button class="btn danger" data-a="k-del" data-id="${it.id}">حذف البند</button></div>`); };
-  document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.kacc-h, .krow'); if (!h) return;
+  document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.kacc-h, .krow, .vhead'); if (!h) return;
     const acc = h.closest('.kacc') || h, idEl = acc.querySelector('[data-id]'); if (!idEl) return;
     _lpFired = false; clearTimeout(_lpT); _lpT = setTimeout(() => { _lpFired = true; kItemMenu(idEl.dataset.id); }, 550); }, true);
   ['pointerup', 'pointercancel', 'pointermove'].forEach(ev => document.addEventListener(ev, () => clearTimeout(_lpT), true));
@@ -5786,6 +5809,9 @@ ${onceCard}
         const r = tickWird(it, t.dataset.w, +t.dataset.n); save(); render();
         if (r === 'done') toast('خلص الكتاب ✓ اتحول لمنجز'); else if (r === 'tick') toast('✓ ورد النهارده'); break; }
       case 'bk-open': BK_OPEN = t.dataset.id; render(); break;
+      case 'exec-prev': EXEC_DAY = Math.max(-365, EXEC_DAY - 1); render(); break;
+      case 'exec-next': EXEC_DAY = Math.min(60, EXEC_DAY + 1); render(); break;
+      case 'exec-today': EXEC_DAY = 0; render(); break;
       case 'q-pull': { const K = (S.knowledge = S.knowledge || {}), q = (K.queue || []).find(x => x.id === t.dataset.id); if (!q) break;
         const tr = t.dataset.tr, col = K_COL[tr], list = colItems(col);
         K.items.push({ id: E.uid('k'), track: col[0], title: q.title, status: 'active', when: '', prep: '', steps: [], note: '', ord: list.length });
@@ -5873,7 +5899,13 @@ ${onceCard}
     if (a === 'pj-title') { const p = S.sciProjects.find(x => x.id === t.dataset.p); p.title = t.value.trim() || p.title; save(); return; }
     if (a === 'idea-cat') { S.ideas.find(x => x.id === t.dataset.id).cat = t.value; save(); render(); return; }
     if (a === 'ev-prep') { const k = t.dataset.k; S.taskStatus[k] = Object.assign(S.taskStatus[k] || {}, { prep: t.checked }); save(); render(); return; }
-    if (a === 'k-edit') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it[t.dataset.f] = t.value; save(); if (t.dataset.f === 'status') render(); return; }
+    if (a === 'k-edit') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) return;
+      it[t.dataset.f] = t.value; save();
+      if (t.dataset.f === 'status') { render();
+        if (t.value === 'paused') modal(`<h2>«${esc(it.title)}» اتجمّد</h2><p class="muted">تحب تشيله خالص ولا يفضل في الخريطة متجمد؟</p>
+          <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="close">سيبه متجمّد</button><button class="btn danger" data-a="k-del" data-id="${it.id}">شيله خالص</button></div>`);
+      }
+      return; }
     if (a === 'k-src') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); const u = t.value.trim();
       if (u) it.src = { url: u, kind: /youtu\.?be/.test(u) ? 'youtube' : 'url', label: '' }; else delete it.src; save(); render(); return; }
     if (a === 'k-study-src') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); const u = t.value.trim();
@@ -6029,7 +6061,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150205';
+    const BUILD = '202612150217';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
