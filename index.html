@@ -694,8 +694,11 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .kbr-h .kv{font-size:11px;color:var(--muted)}
 .kbr-b{margin-top:8px;display:grid;gap:4px}
 .krow{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--panel) 70%,var(--panel2));font-size:13px}
-.krow .knum{flex:0 0 auto;width:22px;height:22px;border-radius:8px!important;border:1px solid var(--line2)!important;background:var(--panel)!important;
-  color:var(--ink2)!important;display:grid;place-items:center;font-size:10.5px;font-weight:600;min-width:22px!important}
+.krow .kdot{flex:0 0 auto;width:11px;height:11px;border-radius:3px;margin-top:4px;background:var(--muted);box-shadow:0 0 0 1px color-mix(in srgb,var(--panel) 60%,#000) inset}
+.krow .kdot.active{background:var(--accent)}
+.krow .kdot.done{background:var(--ok)}
+.krow .kdot.paused{background:var(--muted)}
+.krow .kdot.hold{background:var(--warn)}
 .krow .kmap-t{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .krow .ksel{flex:0 0 auto;width:auto;max-width:104px;margin:0;padding:3px 6px;font-size:11.5px}
 .bkrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
@@ -4494,7 +4497,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       const all = colItems(K_COL[tr]).filter(kVisible);
       const its = mode === 'goals' ? all.filter(x => x.status === 'active' || (tr === 'give' && x.status === 'done')) : all;
       return `<details class="kbr" open><summary class="kbr-h"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${kColName(tr)}</span><span class="kv">${its.length ? E.ar(its.length) : ''}</span></summary>
-        <div class="kbr-b">${its.map((it, idx) => `<div class="krow"><span class="knum">${E.ar(idx + 1)}</span><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
+        <div class="kbr-b">${its.map((it, idx) => `<div class="krow"><span class="kdot ${stOf(it)}" title="${(K_STATES.find(([k]) => k === stOf(it)) || [, ''])[1]}"></span><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
           ${mode === 'map' ? `<select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>` : ''}</div>`).join('') || '<div class="kempty">مفيش بنود هنا</div>'}
           ${mode === 'map' ? `<form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd kadd1"><input type="text" name="title" placeholder="＋ ${kColName(tr)}" required><button class="btn sm" aria-label="إضافة">＋</button></form>` : ''}
         </div></details>`;
@@ -6061,7 +6064,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150217';
+    const BUILD = '202612150219';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
