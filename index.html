@@ -4508,7 +4508,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       const its = mode === 'goals' ? all.filter(x => x.status === 'active' || (tr === 'give' && x.status === 'done')) : all;
       const orig = ((S.knowledge || {}).items || []).filter(kVisible).filter(x => kOriginOf(x) === tr).length;
       return `<details class="kbr" open><summary class="kbr-h"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${kColName(tr)}</span><span class="kv">${its.length ? E.ar(its.length) : ''}</span><span class="kor" title="عناصر أصلها من القسم ده">أصلها ${E.ar(orig)}</span></summary>
-        <div class="kbr-b">${its.map((it, idx) => `<div class="krow"><span class="kdot ${stOf(it)}" title="${(K_STATES.find(([k]) => k === stOf(it)) || [, ''])[1]}"></span><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
+        <div class="kbr-b">${its.map((it, idx) => `<div class="krow" data-id="${it.id}"><span class="kdot ${stOf(it)}" title="${(K_STATES.find(([k]) => k === stOf(it)) || [, ''])[1]}"></span><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
           ${mode === 'map' ? `<select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>` : ''}</div>`).join('') || '<div class="kempty">مفيش بنود هنا</div>'}
           ${mode === 'map' ? `<form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd kadd1"><input type="text" name="title" placeholder="＋ ${kColName(tr)}" required><button class="btn sm" aria-label="إضافة">＋</button></form>` : ''}
         </div></details>`;
@@ -5728,7 +5728,7 @@ ${onceCard}
       <div class="row" style="margin-top:10px"><button class="btn danger" data-a="k-del" data-id="${it.id}">حذف البند</button></div>`);
     setTimeout(() => { const inp = document.querySelector('.krename input'); if (inp) { inp.focus(); inp.select(); } }, 60); };
   document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.kacc-h, .krow, .vhead'); if (!h) return;
-    const acc = h.closest('.kacc') || h, idEl = acc.querySelector('[data-id]'); if (!idEl) return;
+    const acc = h.closest('.kacc') || h, idEl = h.dataset.id ? h : acc.querySelector('[data-id]'); if (!idEl) return;
     _lpFired = false; clearTimeout(_lpT); _lpT = setTimeout(() => { _lpFired = true; kItemMenu(idEl.dataset.id); }, 550); }, true);
   ['pointerup', 'pointercancel', 'pointermove'].forEach(ev => document.addEventListener(ev, () => clearTimeout(_lpT), true));
   document.addEventListener('click', e => { if (_lpFired) { _lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);
@@ -6098,7 +6098,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150706';
+    const BUILD = '202612150707';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
