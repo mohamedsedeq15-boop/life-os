@@ -723,6 +723,8 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .kmove-list{display:flex;gap:6px;flex-wrap:wrap}
 .kmove-list .btn{flex:1 1 0}
 body.is-demo .top::after{content:'عرض تجريبي — بيانات توضيحية';font-size:11px;color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:99px;padding:2px 8px;margin-inline-start:auto;white-space:nowrap}
+.hb{flex-direction:column;align-items:center;text-align:center;gap:1px;line-height:1.2}
+.hb .bsub{display:block;font-size:10px;font-weight:400;opacity:.68;white-space:normal}
 .qlist{display:grid;gap:6px;margin-top:8px}
 .qrow{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,var(--panel) 60%,var(--panel2));font-size:13px}
 .qrow .qt{flex:1;min-width:0}
@@ -4049,9 +4051,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <div class="card"><h2>المهمة الحالية</h2>${cur ? `<div style="font-weight:600">${esc(cur.title)}</div><div class="muted small"><bdi dir="ltr">${cur.start}–${cur.end}</bdi></div>` : '<div class="muted">لا يوجد بند الآن — وقت متاح</div>'}${nextB ? `<div class="small" style="margin-top:6px">التالي ${nextB.start}: ${esc(nextB.title)}</div>` : ''}</div>
     </div>
     <div class="row" style="margin:16px 0">
-      <button class="btn primary lg" data-a="log">تسجيل نشاط</button>
-      <button class="btn lg" data-a="replan">إعادة تخطيط اليوم</button>
-      <button class="btn ghost" data-a="incident">تأخير أو طارئ</button>
+      <button class="btn primary lg hb" data-a="log">تسجيل نشاط<span class="bsub">وقت عملته بره الخطة — تسجّله من كام لكام</span></button>
+      <button class="btn lg hb" data-a="replan">إعادة تخطيط اليوم<span class="bsub">باقي اليوم يتوزّع من دلوقتي على الوقت الفاضي</span></button>
+      <button class="btn ghost hb" data-a="incident">تأخير أو طارئ<span class="bsub">موعد اتأخر أو حصل ظرف — يتسجّل ويتزحزح اللي بعده</span></button>
       ${openCf ? `<a class="pill warn" href="#settings">${openCf} تعارضًا ينتظر مراجعتك</a>` : ''}
     </div>
     <div class="grid g2">
@@ -4075,8 +4077,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <button class="btn" data-a="go-day" data-d="${E.addDays(d, 1)}" aria-label="اليوم التالي">←</button>
       <strong>${fmtDate(d)}</strong><span class="sp" style="flex:1"></span>
       <button class="btn" data-a="gen" data-d="${d}">${plan ? 'توليد خطة جديدة' : 'توليد خطة اليوم'}</button>
-      ${d === today() ? '<button class="btn primary" data-a="replan">إعادة تخطيط اليوم</button><button class="btn" data-a="incident">تأخير أو طارئ</button>' : ''}
-      <button class="btn" data-a="log" data-d="${d}">تسجيل نشاط</button>
+      ${d === today() ? '<button class="btn primary hb" data-a="replan">إعادة تخطيط اليوم<span class="bsub">توزيع باقي اليوم على الوقت الفاضي</span></button><button class="btn hb" data-a="incident">تأخير أو طارئ<span class="bsub">موعد اتأخر أو ظرف — يتسجّل</span></button>' : ''}
+      <button class="btn hb" data-a="log" data-d="${d}">تسجيل نشاط<span class="bsub">وقت بره الخطة</span></button>
     </div>
     <div class="grid g2">
       <div class="card"><h2>الجدول ${plan ? `<span class="tag">نسخة ${plan.version} · ${esc(plan.reason)}</span>` : ''}<span class="sp"></span>${plan ? `<span class="muted small">طاقة ${plan.energy}/5 · متاح ${D(plan.freeMinutes)}</span>` : ''}</h2>
@@ -6153,7 +6155,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150753';
+    const BUILD = '202612150807';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
