@@ -3864,6 +3864,24 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       st.quran.cFrom = ago(20); st.quran.rStart = ago(10); st.quran.rBase = 0;
       st.quran.hist = (st.quran.hist || []).concat([{ part: 'r', u: 0, date: ago(9), qs: [] }, { part: 'r', u: 1, date: ago(2), qs: [] }]);
     } catch (e) { }
+    // 15 Dec: the Quran card reads state.qplan, not state.quran — the demo had no plan, so the card (المراجعة / المتراكم / الأرباع) never rendered.
+    // The demo builds a real plan through the app's own seeding, then puts its dates a few days back from today.
+    try {
+      st.qplan = { start: ago(30), cycle: 10, aEnd: 215, ismailPos: 215, hizbPages: 10, ramadan: E.addDays(d, 62), log: {}, ismail: [] };
+      [E.seedQuranV5, E.seedQuranV6, E.seedQuranV7, E.seedQuranV8, E.seedQuranV9, E.seedQuranV10].forEach(fn => { try { fn(st); } catch (e) { } });
+      const q = st.qplan;
+      q.cycle = 10; q.rFrom = 53; q.start = ago(30);
+      q.rStart = ago(10); q.rBase = 0; q.prog = Object.assign({}, q.prog || {}, { r: 6, c: 3 });
+      q.redo = { r: [], c: [] }; q.skip = {}; q.qTicks = {}; q.rTicks = {};
+      q.cFrom = ago(6); q.cBase = 0; q.cDaily = 1; q.cUnits = 9; q.v = 12;
+      q.hist = [
+        { part: 'c', u: 0, date: ago(6), qs: [89, 90, 91, 92, 93, 94, 95, 96] },
+        { part: 'c', u: 1, date: ago(4), qs: [97, 98, 99, 100, 101, 102, 103, 104] },
+        { part: 'r', u: null, date: ago(9), qs: [53, 54, 55, 56, 57, 58, 59, 60], level: 'weak' },
+        { part: 'r', u: null, date: ago(5), qs: [61, 62, 63, 64, 65, 66, 67, 68], level: 'mid' },
+        { part: 'r', u: null, date: ago(2), qs: [69, 70, 71, 72, 73, 74, 75, 76], level: 'good' }
+      ];
+    } catch (e) { }
     st.projects = Object.assign({}, st.projects || {}, {
       'demo-p1': { id: 'demo-p1', name: 'مشروع قراءة الشهر', kind: 'active', track: 'قراءة', notes: '٢٠ صفحة كل يوم' },
       'demo-p2': { id: 'demo-p2', name: 'مشروع بحث صغير', kind: 'active', track: 'تعليم', notes: 'جمع المصادر ثم كتابة الملخص' }
@@ -6310,7 +6328,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150832';
+    const BUILD = '202612150905';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
