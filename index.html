@@ -693,6 +693,7 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .kbr-h .kn{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--accent);display:grid;place-items:center;font-size:10.5px;color:var(--accent);flex:0 0 auto}
 .kbr-h .kt{flex:1}
 .kbr-h .kv{font-size:11px;color:var(--muted)}
+.kbr-h .kor{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;white-space:nowrap}
 .kbr-b{margin-top:8px;display:grid;gap:4px}
 .krow{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--panel) 70%,var(--panel2));font-size:13px}
 .krow .kdot{flex:0 0 auto;width:11px;height:11px;border-radius:3px;margin-top:4px;background:var(--muted);box-shadow:0 0 0 1px color-mix(in srgb,var(--panel) 60%,#000) inset}
@@ -4439,6 +4440,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   /** 15 Dec (user): السماع والحفظ اتشالوا من الواجهة بس. العناصر بتفضل في البيانات ومش بتتحذف ولا بتتحرك. */
   const K_HIDDEN = ['listen'];
   const kVisible = it => !K_HIDDEN.includes(it.track);
+  /** 15 Dec (user): كل بند بيسجّل أصله، والقسم بيعرض عدد اللي أصلهم منه — مش اللي ساكنين فيه دلوقتي. */
+  const kOriginOf = it => it.origin || kColOf(it.track);
   const K_EXEC = [['study', 'المذاكرة'], ['read', 'القراءة']];
   const K_COL = { read: ['read'], study: ['study', 'take', 'usul', 'hifz'], listen: ['listen'], hifz: [], give: ['give'] };
   const kColOf = tr => (K_FIVE.find(([k]) => K_COL[k].includes(tr)) || ['read'])[0];
@@ -4497,7 +4500,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     <div class="kbrs">${K_MAP_ORDER.map((tr, i) => {
       const all = colItems(K_COL[tr]).filter(kVisible);
       const its = mode === 'goals' ? all.filter(x => x.status === 'active' || (tr === 'give' && x.status === 'done')) : all;
-      return `<details class="kbr" open><summary class="kbr-h"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${kColName(tr)}</span><span class="kv">${its.length ? E.ar(its.length) : ''}</span></summary>
+      const orig = ((S.knowledge || {}).items || []).filter(kVisible).filter(x => kOriginOf(x) === tr).length;
+      return `<details class="kbr" open><summary class="kbr-h"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${kColName(tr)}</span><span class="kv">${its.length ? E.ar(its.length) : ''}</span><span class="kor" title="عناصر أصلها من القسم ده">أصلها ${E.ar(orig)}</span></summary>
         <div class="kbr-b">${its.map((it, idx) => `<div class="krow"><span class="kdot ${stOf(it)}" title="${(K_STATES.find(([k]) => k === stOf(it)) || [, ''])[1]}"></span><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
           ${mode === 'map' ? `<select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>` : ''}</div>`).join('') || '<div class="kempty">مفيش بنود هنا</div>'}
           ${mode === 'map' ? `<form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd kadd1"><input type="text" name="title" placeholder="＋ ${kColName(tr)}" required><button class="btn sm" aria-label="إضافة">＋</button></form>` : ''}
@@ -5825,7 +5829,7 @@ ${onceCard}
       case 'exec-today': EXEC_DAY = 0; render(); break;
       case 'q-pull': { const K = (S.knowledge = S.knowledge || {}), q = (K.queue || []).find(x => x.id === t.dataset.id); if (!q) break;
         const tr = t.dataset.tr, col = K_COL[tr], list = colItems(col);
-        K.items.push({ id: E.uid('k'), track: col[0], title: q.title, status: 'active', when: '', prep: '', steps: [], note: '', ord: list.length });
+        K.items.push({ id: E.uid('k'), track: col[0], origin: tr, title: q.title, status: 'active', when: '', prep: '', steps: [], note: '', ord: list.length });
         K.queue = K.queue.filter(x => x.id !== q.id); save(); render(); toast('اتنقلت لـ ' + kColName(tr)); break; }
       case 'q-del': { S.knowledge.queue = (S.knowledge.queue || []).filter(x => x.id !== t.dataset.id); save(); render(); break; }
       case 'vird-tick': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) break;
@@ -5963,7 +5967,7 @@ ${onceCard}
       if (f.dataset.form === 'bz-add') E.addBizItem(S, f.dataset.part, v.title);
       if (f.dataset.form === 'dev-goal') { E.addDevGoal(S, v.title); save(); render(); const n = document.querySelector('form[data-form="dev-goal"] input'); if (n) n.focus(); return; }
       if (f.dataset.form === 'wird-add') { const w = { id: E.uid('w'), title: v.title.trim() }; if ((v.time || '').trim()) w.time = v.time.trim(); S.awrad.push(w); if (f.closest('#modal')) closeModal(); }
-      if (f.dataset.form === 'k-add') S.knowledge.items.push({ id: E.uid('k'), track: f.dataset.track, title: v.title, status: 'todo', when: '', prep: '', steps: [], note: '' });
+      if (f.dataset.form === 'k-add') S.knowledge.items.push({ id: E.uid('k'), track: f.dataset.track, origin: kColOf(f.dataset.track), title: v.title, status: 'todo', when: '', prep: '', steps: [], note: '' });
       if (f.dataset.form === 'k-step-add') S.knowledge.items.find(x => x.id === f.dataset.id).steps.push({ t: v.t, done: false });
       if (f.dataset.form === 'k-part-add') { const it = S.knowledge.items.find(x => x.id === f.dataset.id);
         if (it && it.plan) { const n = it.plan.parts.length + 1; it.plan.parts.push({ id: E.uid('kp'), n, label: (v.label || '').trim(), date: today(), done: false }); save(); render(); return; } }
@@ -6074,7 +6078,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150221';
+    const BUILD = '202612150223';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
