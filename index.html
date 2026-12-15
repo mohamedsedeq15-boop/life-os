@@ -696,6 +696,7 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .kbr-h .kv{font-size:11px;color:var(--muted)}
 .kbr-h .kor{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;white-space:nowrap}
 .kbr-b{margin-top:8px;display:grid;gap:4px}
+.krow,.vhead,.kbr-h{touch-action:manipulation}
 .krow{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--panel) 70%,var(--panel2));font-size:13px}
 .krow .kdot{flex:0 0 auto;width:11px;height:11px;border-radius:3px;margin-top:4px;background:var(--muted);box-shadow:0 0 0 1px color-mix(in srgb,var(--panel) 60%,#000) inset}
 .krow .kdot.active{background:var(--accent)}
@@ -4523,8 +4524,11 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <circle class="vr-fg" cx="20" cy="20" r="16" stroke-dasharray="${VR_C.toFixed(2)}" stroke-dashoffset="${(VR_C * (1 - Math.min(100, Math.max(0, pct)) / 100)).toFixed(2)}"></circle></svg>
       <b>${E.ar(pct)}٪</b><small>${E.ar(done)}/${E.ar(total)}</small></span>`;
   /** 15 Dec (user): الحساب كله من عندنا، بس هو اللي بيكتب الإجمالي وحجم الورد. الأيام مش متخزنة، بتتحسب من البداية. */
+  const VIRD_CACHE = new Map();
   const virdPlan = (it, ref) => {
     const D = ref || today();
+    const ck = it.id + '|' + D + '|' + JSON.stringify(it.vird || {});
+    const hit = VIRD_CACHE.get(ck); if (hit) return hit;
     const v = it.vird || {}, total = +v.total || 0, size = +v.size || 0;
     const n = total && size ? Math.ceil(total / size) : 0, start = v.start || '';
     const ticks = v.ticks || {}, off = v.off || {};
@@ -4535,7 +4539,10 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const rows = [];
     if (start && n) for (let i = 1; i <= n; i++) { const d = E.addDays(start, (i - 1) * step);
       rows.push({ i, d, on: on(i), late: !on(i) && i < tIdx, now: i === tIdx, lateDays: E.daysBetween(d, D) }); }
-    return { total, size, n, start, step, on, done, rows, tIdx, pct: n ? Math.round(done * 100 / n) : 0 };
+    const P = { total, size, n, start, step, on, done, rows, tIdx, pct: n ? Math.round(done * 100 / n) : 0 };
+    if (VIRD_CACHE.size > 300) VIRD_CACHE.clear();
+    VIRD_CACHE.set(ck, P);
+    return P;
   };
   const virdCard = (it, ref) => {
     const D = ref || today(), u = V_UNIT[kColOf(it.track)] || 'درس', P = virdPlan(it, D), id = it.id;
@@ -5733,13 +5740,16 @@ ${onceCard}
     modal(`<h2>${esc(it.title)}</h2>
       <form class="krename" data-form="k-rename" data-id="${it.id}"><input type="text" name="title" value="${esc(it.title)}" placeholder="اسم البند" required><button class="btn sm primary">حفظ</button></form>
       <div class="kmove-h">نقل إلى</div>
-      <div class="kmove-list">${K_MAP_ORDER.map(k => `<button class="btn${cur === k ? ' primary' : ''}" data-a="k-move-to" data-id="${it.id}" data-col="${k}">${kColName(k)}${cur === k ? ' ✓' : ''}</button>`).join('')}</div>
+      <div class="kmove-list">${[...K_MAP_ORDER, 'queue'].map(k => `<button class="btn${cur === k ? ' primary' : ''}" data-a="k-move-to" data-id="${it.id}" data-col="${k}">${k === 'queue' ? 'الانتظار' : kColName(k)}${cur === k ? ' ✓' : ''}</button>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn danger" data-a="k-del" data-id="${it.id}">حذف البند</button></div>`);
     setTimeout(() => { const inp = document.querySelector('.krename input'); if (inp) { inp.focus(); inp.select(); } }, 60); };
+  let _lpX = 0, _lpY = 0;
   document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.kacc-h, .krow, .vhead'); if (!h) return;
     const acc = h.closest('.kacc') || h, idEl = h.dataset.id ? h : acc.querySelector('[data-id]'); if (!idEl) return;
-    _lpFired = false; clearTimeout(_lpT); _lpT = setTimeout(() => { _lpFired = true; kItemMenu(idEl.dataset.id); }, 550); }, true);
-  ['pointerup', 'pointercancel', 'pointermove'].forEach(ev => document.addEventListener(ev, () => clearTimeout(_lpT), true));
+    _lpFired = false; _lpX = e.clientX || 0; _lpY = e.clientY || 0; clearTimeout(_lpT);
+    _lpT = setTimeout(() => { _lpFired = true; kItemMenu(idEl.dataset.id); }, 400); }, true);
+  document.addEventListener('pointermove', e => { if (_lpT && (Math.abs((e.clientX || 0) - _lpX) > 12 || Math.abs((e.clientY || 0) - _lpY) > 12)) clearTimeout(_lpT); }, true);
+  ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(_lpT), true));
   document.addEventListener('click', e => { if (_lpFired) { _lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-a]'); if (!t) return;
@@ -5826,7 +5836,12 @@ ${onceCard}
         const cur = kColOf(it.track);
         modal(`<h2>نقل «${esc(it.title)}»</h2><div class="kmove-list">${K_FIVE.map(([k, name]) => `<button class="btn${k === cur ? ' primary' : ''}" data-a="k-move-to" data-id="${it.id}" data-col="${k}">${name}${k === cur ? ' ✓' : ''}</button>`).join('')}</div>`); break; }
       case 'k-move-to': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) break;
-        const col = t.dataset.col; if (kColOf(it.track) !== col) {
+        const col = t.dataset.col;
+        if (col === 'queue') { const K = (S.knowledge = S.knowledge || {});
+          K.queue = K.queue || []; K.queue.push({ id: E.uid('q'), title: it.title, at: today() });
+          K.items = K.items.filter(x => x.id !== it.id);
+          save(); closeModal(); render(); toast('اتنقل للانتظار'); break; }
+        if (kColOf(it.track) !== col) {
           const rest = colItems(K_COL[col]);
           it.track = K_COL[col][0];
           it.ord = rest.length ? Math.max(...rest.map(x => x.ord ?? 0)) + 1 : 0;
@@ -6109,7 +6124,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150736';
+    const BUILD = '202612150737';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
