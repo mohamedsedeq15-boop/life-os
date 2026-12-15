@@ -2154,7 +2154,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   /** Each section is a queue of daily amounts. Ticking «تم» moves its pointer on; a day not ticked stays first (it rolls to the next day by itself, red);
    *  doing more than today's amount moves ahead. The plan is on track when every pointer has reached the days already passed.
    *  28 Nov (user): what was recited from section 3 (Yunus onwards, to Sheikh Ismail) is memorized, so it joins the 10-day review as its own queue «r». */
-  const Q_PARTS = [['c', 'الجديد', 'تسميع الأسبوع يوم الأحد'], ['n', 'تكرار القريب', 'دورة ٥ أيام — ٤ أرباع في اليوم'], ['r', 'القديم المتراكم', 'دورة ٢٠ يوم — ٣٫٤ في اليوم']];
+  const Q_PARTS = [['c', 'الجديد', 'تسميع الأسبوع يوم الأحد'], ['n', 'تكرار القريب', 'دورة ٥ أيام — ٤ أرباع في اليوم'], ['r', 'القديم المتراكم', 'دورة ٢٠ يوم']];
   const Q_TICK = 4; // 13 Dec (user): the smallest thing that can be ticked is four quarters
   const Q_REVIEW = ['r'];
   function seedQuranV5(state) {
@@ -2207,11 +2207,11 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     return C.slice(0, cB(q, C.length, q.prog.c || 0)).filter(i => !back.has(i));
   }
   /** The old material: quarters 1..oldQ plus what was recited since. */
-  const Q_NEAR_N = 20, Q_FAR_N = 68;   // 16 Dec (user): «تكرار القريب» آخر ٢٠ ربعًا، و«القديم المتراكم» الـ٦٨ اللي قبلهم
+  const Q_NEAR_N = 20;   // 16 Dec (user): «تكرار القريب» آخر ٢٠ ربعًا، و«القديم المتراكم» كل اللي قبلهم
   function qOld(state) { const q = state.qplan, n = q.oldQ || 88, out = []; for (let i = 1; i <= n; i++) out.push(i); return out.concat(qRecited(state)); }
   /** 14 Dec (user): the old material in review order — from where he actually is in it (الأنعام الربع ٢), round to the end, then from the top. */
   function qReviewPool(state) {
-    const all = qOld(state), far = all.slice(0, Math.max(0, all.length - Q_NEAR_N)).slice(-Q_FAR_N);
+    const all = qOld(state), far = all.slice(0, Math.max(0, all.length - Q_NEAR_N));   // 16 Dec (user): كل المحفوظ ما عدا آخر ٢٠ — مفيش ربع يخرج من الدوران
     const from = state.qplan.rFrom || 0, i = from ? far.indexOf(from) : 0;
     return i > 0 ? far.slice(i).concat(far.slice(0, i)) : far;
   }
@@ -2298,7 +2298,10 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       // Every amount still owed stays on its own day: the oldest is the one «تم» moves, the rest are listed so nothing goes missing.
       const owedDay = u => key === 'c' ? studyDate(cf, u - (q.cBase || 0)) : addDays(revStart(key), u - revBase(key));
       const owed = behind > 0 ? qQueue(state, key, Math.min(behind, 8)).map(u => { const qs = qUnitQuarters(state, key, u, day); return { u, day: owedDay(u), text: qs.length ? quartersText(qs) : '', span: key === 'c' ? ayahSpan(qs) : '' }; }) : [];
-      return { key, name, sub, review: key !== 'c', empty: false, done, behind, owed, ahead: Math.max(0, done - exp - 1), cur, forDay, doneToday, finished,
+      const pool = key === 'n' ? qNearPool(state) : key === 'r' ? qReviewPool(state) : null;
+      const rate = pool && len ? Math.round(pool.length / len * 100) / 100 : null;
+      const sub2 = rate != null ? `دورة ${key === 'n' ? ar(len) + ' أيام' : ar(len) + ' يوم'} — ${ar(rate)} في اليوم` : sub;
+      return { key, name, sub: sub2, review: key !== 'c', empty: false, done, behind, owed, ahead: Math.max(0, done - exp - 1), cur, forDay, doneToday, finished,
         todayDone: done > exp, newCycle: key !== 'c' && !!cur && cur.u > 0 && cur.u % len === 0, skipped: !!((q.skip || {})[day] || {})[key],
         cycleDay: key === 'c' || !cur ? null : (cur.u % len) + 1, cycleLen: len, total: key === 'r' ? qReviewPool(state).length : key === 'n' ? qNearPool(state).length : null,
         sessDay: key === 'c' ? isSess(day) : true, week: key === 'c' && q.cDaily ? weekOf(state, day) : null, left: key === 'c' ? (P ? Math.ceil(P.left / P.per) : Math.max(0, cTotal - done)) : null, per: P ? P.per : null,
@@ -2507,6 +2510,12 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
    *  rebased so the day in hand is today's. From tomorrow the late rows come back on their own if a day is missed. */
   /** 16 Dec (user): «تكرار القريب» — دائرة آخر ٢٠ ربعًا، دورة ٥ أيام. و«القديم المتراكم» دورة ٢٠ يوم.
    *  إضافة بس: مفيش أي حاجة متخزنة بتتغير (prog.c، prog.r، oldQ، ismailQ، hist زي ما هي). */
+  /** 16 Dec (user): الدايرة بقت كل المحفوظ ما عدا آخر ٢٠، فمخزن الدورة اللي اتبنى على ٦٨ بيتصفّر ويتبنى تاني. */
+  function seedQuranV14(state) {
+    const q = state.qplan; if (!q || (q.v || 0) >= 14) return false;
+    q.rPool = {}; q.nPool = {};
+    q.v = 14; return true;
+  }
   function seedQuranV13(state) {
     const q = state.qplan; if (!q || (q.v || 0) >= 13) return false;
     const t = dateStr(new Date());
@@ -3105,6 +3114,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     seedQuranV11(state);
     seedQuranV12(state);
     seedQuranV13(state);
+    seedQuranV14(state);
     seedBiz(state);
     seedTodos(state, dateStr(new Date()));
     return state;
@@ -5215,10 +5225,19 @@ ${onceCard}
     try {
       const q = S.qplan, c = x.parts.find(p => p.key === 'c');
       const cAmt = c ? (q.cDaily ? (c.per || (c.cur ? c.cur.quarters.length : 0)) : (c.cur ? c.cur.quarters.length : 0)) : 0;
-      const nAmt = Math.round(E.qNearPool(S).length / (q.cycleN || 5) * 10) / 10;
-      const rAmt = Math.round(E.qReviewPool(S).length / (q.cycle || 20) * 10) / 10;
-      const tot = Math.round((cAmt + nAmt + rAmt) * 10) / 10;
+      const nAmt = Math.round(E.qNearPool(S).length / (q.cycleN || 5) * 100) / 100;
+      const rAmt = Math.round(E.qReviewPool(S).length / (q.cycle || 20) * 100) / 100;
+      const tot = Math.round((cAmt + nAmt + rAmt) * 100) / 100;
       return `<div class="q-tot small" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"><span>مجموع النهارده <b style="font-size:15px">${E.ar(tot)}</b> ربع</span><span class="muted">· الجديد ${E.ar(cAmt)} + القريب ${E.ar(nAmt)} + المتراكم ${E.ar(rAmt)}</span></div>`;
+    } catch (e) { return ''; }
+  }
+  /** 16 Dec (user): أول ربع وآخر ربع في الدورة، ظاهرين في الكارت نفسه. */
+  function poolRange(kk) {
+    try {
+      const pool = kk === 'n' ? E.qNearPool(S) : E.qReviewPool(S);
+      if (!pool.length) return '';
+      const lo = Math.min.apply(null, pool), hi = Math.max.apply(null, pool);
+      return `من الربع ${E.ar(lo)} إلى الربع ${E.ar(hi)}`;
     } catch (e) { return ''; }
   }
   function quranElement(d) {
@@ -5339,7 +5358,7 @@ ${onceCard}
       return `<div class="qc qc-rev${p.behind ? ' st-late' : ''}">${head}
         <ul class="qd-list">${rows.join('')}</ul>
         <div class="qprog"><div class="bar"><i style="width:${pct}%"></i></div><span class="small muted">${E.ar(done)} من ${E.ar(cyc)} في الدورة</span></div>
-        ${p.total != null ? `<div class="small muted qc-foot">${E.ar(p.total)} ربعًا في الدورة</div>` : ''}
+        ${p.total != null ? `<div class="small muted qc-foot">${poolRange(kk)} · ${E.ar(p.total)} ربعًا في الدورة</div>` : ''}
       </div>`;
     };
     const col = p => {
@@ -6397,7 +6416,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612160055';
+    const BUILD = '202612160103';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
