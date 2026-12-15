@@ -3882,6 +3882,24 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         { part: 'r', u: null, date: ago(2), qs: [69, 70, 71, 72, 73, 74, 75, 76], level: 'good' }
       ];
     } catch (e) { }
+    // 15 Dec (parent): the demo's «الأوراد والعادات» card was empty and five of the six files read «٠ أهداف».
+    // One wird due every day, plus a couple of goals on other files, so nothing in the demo reads as empty.
+    try {
+      st.awrad = [
+        { id: 'demo-w1', title: 'أذكار الصباح', time: '07:00' },
+        { id: 'demo-w2', title: 'ورد المراجعة', note: 'بعد العصر' }
+      ];
+      st.awradLog = {};
+      st.awradLog[d] = { 'demo-w1': true };
+      st.awradLog[E.addDays(d, -1)] = { 'demo-w1': true, 'demo-w2': true };
+      st.awradLog[E.addDays(d, -2)] = { 'demo-w1': true };
+      st.bigGoals = (st.bigGoals || []).filter(g => !/^demo-g/.test(g.id)).concat([
+        { id: 'demo-g1', file: 'worship', title: 'ورد يومي ثابت', status: 'month', perWeek: 0, minutes: 20, days: null, energy: 'med', priority: 2, note: '' },
+        { id: 'demo-g2', file: 'knowledge', title: 'إتمام متن في النحو', status: 'month', perWeek: 0, minutes: 60, days: null, energy: 'med', priority: 2, note: '' },
+        { id: 'demo-g3', file: 'projects', title: 'جمع مصادر المشروع البحثي', status: 'month', perWeek: 0, minutes: 60, days: null, energy: 'med', priority: 2, note: '' },
+        { id: 'demo-g4', file: 'work', title: 'تنظيم ملف الأعمال', status: 'archive', perWeek: 0, minutes: 45, days: null, energy: 'med', priority: 2, note: '' }
+      ]);
+    } catch (e) { }
     st.projects = Object.assign({}, st.projects || {}, {
       'demo-p1': { id: 'demo-p1', name: 'مشروع قراءة الشهر', kind: 'active', track: 'قراءة', notes: '٢٠ صفحة كل يوم' },
       'demo-p2': { id: 'demo-p2', name: 'مشروع بحث صغير', kind: 'active', track: 'تعليم', notes: 'جمع المصادر ثم كتابة الملخص' }
@@ -6328,7 +6346,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150905';
+    const BUILD = '202612150911';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
