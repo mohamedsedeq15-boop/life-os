@@ -5715,7 +5715,7 @@ ${onceCard}
   /* 15 Dec (user): الضغط الطويل على بند بيفتح نقل/حذف، والضغطة العادية بتفتح البند — والطويلة ما بتفتحش البند. */
   let _lpT = null, _lpFired = false;
   const kItemMenu = id => { const it = ((S.knowledge || {}).items || []).find(x => x.id === id); if (!it) return;
-    modal(`<h2>${esc(it.title)}</h2><div class="kmove-list">${K_MAP_ORDER.map(([k, name]) => `<button class="btn${kColOf(it.track) === k ? ' primary' : ''}" data-a="k-move-to" data-id="${it.id}" data-col="${k}">${name}${kColOf(it.track) === k ? ' ✓' : ''}</button>`).join('')}</div>
+    modal(`<h2>${esc(it.title)}</h2><div class="kmove-list">${K_MAP_ORDER.map(k => `<button class="btn${kColOf(it.track) === k ? ' primary' : ''}" data-a="k-move-to" data-id="${it.id}" data-col="${k}">${kColName(k)}${kColOf(it.track) === k ? ' ✓' : ''}</button>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="close">إلغاء</button><button class="btn danger" data-a="k-del" data-id="${it.id}">حذف البند</button></div>`); };
   document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.kacc-h, .krow, .vhead'); if (!h) return;
     const acc = h.closest('.kacc') || h, idEl = acc.querySelector('[data-id]'); if (!idEl) return;
@@ -6086,7 +6086,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150225';
+    const BUILD = '202612150704';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
