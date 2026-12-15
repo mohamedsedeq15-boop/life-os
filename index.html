@@ -3749,7 +3749,17 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && L().state) setTimeout(() => sync(false), 3000); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 
-  root.Instinct = Object.assign({ html, sync, wanted }, pure);
+  /** 15 Dec (user): موعد جديد من الشاشة بيتكتب في تقويم «Life OS» اللي التطبيق عمله. */
+  async function addEvent(ev) {
+    if (!L().tokenNow || !L().tokenNow() || !hasScope()) return null;
+    const id = await calendarId();
+    return call('POST', 'calendars/' + encodeURIComponent(id) + '/events', {
+      summary: ev.title,
+      start: { dateTime: ev.start + ':00', timeZone: TZ },
+      end: { dateTime: ev.end + ':00', timeZone: TZ }
+    });
+  }
+  root.Instinct = Object.assign({ html, sync, wanted, addEvent }, pure);
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
@@ -3832,6 +3842,32 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       it('demo-11', 'study', 'أصول الشاشة', 'hold')
     ];
     const st = E.bootstrap(null, SNAP);
+    const ev = (id, title, day, a, b2, area) => { st.events[id] = { id, title, start: day + 'T' + a, end: day + 'T' + b2, kindDefault: 'fixed', areaDefault: area || 'learning' };
+      st.eventMeta[id] = { kind: 'fixed', area: area || 'learning' }; };
+    ev('demo-e1', 'درس التفسير', d, '08:00', '09:30');
+    ev('demo-e2', 'حلقة تحفيظ', d, '17:00', '18:00');
+    ev('demo-e3', 'مراجعة أسبوعية', E.addDays(d, 1), '19:00', '20:00');
+    ev('demo-e4', 'درس الفقه', E.addDays(d, 2), '08:00', '09:30');
+    ev('demo-e5', 'لقاء مجموعة', E.addDays(d, 3), '16:00', '17:00');
+    ev('demo-e6', 'قراءة حرة', E.addDays(d, 4), '21:00', '22:00');
+    try {
+      E.addTodayTask(st, d, d + 'T09:00', 'مراجعة درس أمس', 45, 'learning');
+      E.addTodayTask(st, d, d + 'T09:00', 'تحضير الدرس القادم', 30, 'learning');
+      E.addTodayTask(st, d, d + 'T09:00', 'قراءة ٢٠ صفحة', 40, 'learning');
+      E.logActivity(st, { date: d, start: '09:30', end: '10:15', area: 'learning', category: 'achievement', title: 'مذاكرة أصول التفسير', note: 'من المساعد' });
+      E.logActivity(st, { date: d, start: '13:00', end: '13:40', area: 'rest', category: 'wasted', title: 'تصفح بلا هدف', note: 'من المساعد' });
+      E.logActivity(st, { date: ago(1), start: '20:00', end: '20:45', area: 'learning', category: 'achievement', title: 'قراءة السيرة', note: 'عرض تجريبي' });
+      E.addIdea(st, 'فكرة: جدول مراجعة أسبوعي ثابت', 'work', d);
+      E.addIdea(st, 'فكرة: تلخيص كل متن في صفحة واحدة', 'work', ago(1));
+      st.quran = st.quran || {};
+      st.quran.prog = Object.assign({}, st.quran.prog || {}, { c: 6, r: 2 });
+      st.quran.cFrom = ago(20); st.quran.rStart = ago(10); st.quran.rBase = 0;
+      st.quran.hist = (st.quran.hist || []).concat([{ part: 'r', u: 0, date: ago(9), qs: [] }, { part: 'r', u: 1, date: ago(2), qs: [] }]);
+    } catch (e) { }
+    st.projects = Object.assign({}, st.projects || {}, {
+      'demo-p1': { id: 'demo-p1', name: 'مشروع قراءة الشهر', kind: 'active', track: 'قراءة', notes: '٢٠ صفحة كل يوم' },
+      'demo-p2': { id: 'demo-p2', name: 'مشروع بحث صغير', kind: 'active', track: 'تعليم', notes: 'جمع المصادر ثم كتابة الملخص' }
+    });
     st.knowledge = Object.assign({}, st.knowledge || {}, {
       items,
       queue: [
@@ -4051,9 +4087,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <div class="card"><h2>المهمة الحالية</h2>${cur ? `<div style="font-weight:600">${esc(cur.title)}</div><div class="muted small"><bdi dir="ltr">${cur.start}–${cur.end}</bdi></div>` : '<div class="muted">لا يوجد بند الآن — وقت متاح</div>'}${nextB ? `<div class="small" style="margin-top:6px">التالي ${nextB.start}: ${esc(nextB.title)}</div>` : ''}</div>
     </div>
     <div class="row" style="margin:16px 0">
-      <button class="btn primary lg hb" data-a="log">تسجيل نشاط<span class="bsub">وقت عملته بره الخطة — تسجّله من كام لكام</span></button>
+      <button class="btn primary lg hb" data-a="day-add" aria-label="أضف مهمة أو موعد">＋<span class="bsub">أضف مهمة أو موعد في اليوم</span></button>
       <button class="btn lg hb" data-a="replan">إعادة تخطيط اليوم<span class="bsub">باقي اليوم يتوزّع من دلوقتي على الوقت الفاضي</span></button>
-      <button class="btn ghost hb" data-a="incident">تأخير أو طارئ<span class="bsub">موعد اتأخر أو حصل ظرف — يتسجّل ويتزحزح اللي بعده</span></button>
       ${openCf ? `<a class="pill warn" href="#settings">${openCf} تعارضًا ينتظر مراجعتك</a>` : ''}
     </div>
     <div class="grid g2">
@@ -4077,8 +4112,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <button class="btn" data-a="go-day" data-d="${E.addDays(d, 1)}" aria-label="اليوم التالي">←</button>
       <strong>${fmtDate(d)}</strong><span class="sp" style="flex:1"></span>
       <button class="btn" data-a="gen" data-d="${d}">${plan ? 'توليد خطة جديدة' : 'توليد خطة اليوم'}</button>
-      ${d === today() ? '<button class="btn primary hb" data-a="replan">إعادة تخطيط اليوم<span class="bsub">توزيع باقي اليوم على الوقت الفاضي</span></button><button class="btn hb" data-a="incident">تأخير أو طارئ<span class="bsub">موعد اتأخر أو ظرف — يتسجّل</span></button>' : ''}
-      <button class="btn hb" data-a="log" data-d="${d}">تسجيل نشاط<span class="bsub">وقت بره الخطة</span></button>
+      ${d === today() ? '<button class="btn primary hb" data-a="replan">إعادة تخطيط اليوم<span class="bsub">توزيع باقي اليوم على الوقت الفاضي</span></button>' : ''}
+      <button class="btn hb" data-a="day-add" data-d="${d}" aria-label="أضف مهمة أو موعد">＋<span class="bsub">مهمة أو موعد</span></button>
     </div>
     <div class="grid g2">
       <div class="card"><h2>الجدول ${plan ? `<span class="tag">نسخة ${plan.version} · ${esc(plan.reason)}</span>` : ''}<span class="sp"></span>${plan ? `<span class="muted small">طاقة ${plan.energy}/5 · متاح ${D(plan.freeMinutes)}</span>` : ''}</h2>
@@ -4904,7 +4939,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     <div class="card" style="margin-top:14px"><h2>إنجاز اليوم</h2><div class="row achv"><div class="ring" style="--p:${comp.pct}"><span>${E.ar(comp.pct)}٪</span></div><div class="achv-s"><div class="achv-n"><bdi>${E.ar(comp.done)}</bdi> من <bdi>${E.ar(comp.total)}</bdi></div></div></div></div>
       ${addedCard(d)}
       <div class="card" data-s="worship" style="margin-top:14px"><h2>الأوراد والعادات<span class="sp"></span><button class="btn sm ghost" data-a="wird-new" aria-label="إضافة ورد">＋ ورد</button></h2><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>
-    <div class="card" style="margin-top:14px"><h2>مواعيد اليوم<span class="sp"></span><button class="btn sm ghost" data-a="log">تسجيل نشاط</button><button class="btn sm" data-a="incident">طارئ أو تأخير</button><button class="btn sm primary" data-a="replan">إعادة تخطيط اليوم</button></h2>
+    <div class="card" style="margin-top:14px"><h2>مواعيد اليوم<span class="sp"></span><button class="btn sm primary" data-a="day-add">＋ أضف مهمة أو موعد</button><button class="btn sm" data-a="replan">إعادة تخطيط اليوم</button></h2>
       <div class="tl">${[...items.map(b => [b.startMin, todayRow(b, d, n)]), ...E.extraDone(S, d).map(l => [E.toMin(l.start || '00:00'), extraRow(l)])].sort((x, y) => x[0] - y[0]).map(x => x[1]).join('')}</div>
       ${removedLine(d)}
       ${plan.postponed.length ? `<div class="small muted" style="margin-top:8px">لم يتسع له اليوم: ${plan.postponed.map(p => esc(p.title) + ' (' + esc(p.reason.split(' — ')[0]) + ')').join('، ')}</div>` : ''}
@@ -4928,8 +4963,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     };
     const gone = (S.tasks || []).filter(t => t.status === 'cancelled' && t.cancelledOn === d);
     return `<div class="card" style="margin-top:14px"><h2>مهام اليوم${open ? ` <span class="small muted">(${E.ar(open)})</span>` : ''}</h2>
-      ${L.length ? `<div class="todos">${L.map(row).join('')}</div>` : '<div class="empty small">مفيش مهام. اكتب واحدة تحت، أو قول للمساعد «مهمة …».</div>'}
-      <form data-form="todo-add" class="row" style="margin-top:10px"><input type="text" name="title" placeholder="مهمة جديدة (من غير ميعاد)" required style="flex:1"><button class="btn primary">ضيف</button></form>
+      ${L.length ? `<div class="todos">${L.map(row).join('')}</div>` : '<div class="empty small">مفيش مهام النهارده.</div>'}
       ${gone.length ? `<div class="small muted removed" style="margin-top:8px">${gone.map(t => `<span class="rm-it">${esc(t.title)} <span class="muted">(اتلغت)</span> <button class="btn sm ghost" data-a="todo-uncancel" data-id="${esc(t.id)}">↩ رجّعها</button></span>`).join(' ')}</div>` : ''}
       <div class="small muted" style="margin-top:6px">المهمة اللي ماتعملتش بتترحل لبكرة لوحدها لحد ما تخلّصها أو تلغيها. لو ليها ميعاد، دوس عليها وحطلها وقت فتبقى في المواعيد.</div>
     </div>`;
@@ -5591,6 +5625,38 @@ ${onceCard}
       });
     });
   }
+  /** 15 Dec (user): زرار واحد بس — «مهمة أو موعد في اليوم». الموعد بيتكتب كمان في تقويم «Life OS». */
+  function dayAddDialog(day) {
+    const d = day || today();
+    modal(`<h2>أضف مهمة أو موعد</h2><form id="day-add" class="form">
+      <label class="f" style="grid-column:1/-1">العنوان<input type="text" name="title" required placeholder="مثلاً: مراجعة الدرس"></label>
+      <label class="f">التاريخ<input type="date" name="date" value="${d}" required></label>
+      <label class="f">النوع<select name="kind"><option value="task">مهمة (من غير وقت)</option><option value="appt">موعد بوقت</option></select></label>
+      <label class="f" data-for="appt">من<input type="time" name="from" value="09:00"></label>
+      <label class="f" data-for="appt">إلى<input type="time" name="to" value="10:00"></label>
+      <div class="row" style="grid-column:1/-1"><button class="btn primary">أضف</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div>
+      <div class="small muted" style="grid-column:1/-1">الموعد بيتحفظ هنا وبيتكتب كمان في تقويم «Life OS» على جوجل لو مربوط.</div></form>`, m => {
+      const f = $('#day-add', m);
+      const sync = () => m.querySelectorAll('[data-for]').forEach(el => { el.style.display = el.dataset.for === f.kind.value ? '' : 'none'; });
+      f.kind.addEventListener('change', sync); sync();
+      f.addEventListener('submit', async e => {
+        e.preventDefault(); const v = Object.fromEntries(new FormData(f));
+        const title = (v.title || '').trim(); if (!title) return;
+        const day2 = v.date || today();
+        if (v.kind === 'task') { try { E.addTodo(S, day2, title); } catch (err) { toast(err.message); return; } closeModal(); save(); render(); toast('اتضافت مهمة'); return; }
+        const from = v.from || '09:00', to = v.to || '10:00';
+        if (to <= from) { toast('وقت النهاية لازم يكون بعد البداية'); return; }
+        const id = E.uid('ev');
+        S.events[id] = { id, title, start: day2 + 'T' + from, end: day2 + 'T' + to, kindDefault: 'fixed', areaDefault: 'learning' };
+        S.eventMeta[id] = { kind: 'fixed', area: 'learning' };
+        closeModal(); save(); render(); toast('اتضاف الموعد');
+        try {
+          const r = window.Instinct && window.Instinct.addEvent ? await window.Instinct.addEvent({ title, start: day2 + 'T' + from, end: day2 + 'T' + to }) : null;
+          toast(r ? 'اتكتب في تقويم Life OS كمان ✓' : 'اتحفظ هنا؛ اربط جوجل عشان يتكتب في تقويم Life OS');
+        } catch (err) { toast('اتحفظ هنا، والكتابة على جوجل فشلت'); }
+      });
+    });
+  }
   function doReplan() {
     const d = today(); const p = E.replanDay(S, d, nowStamp(), 'إعادة تخطيط اليوم'); save();
     const s = p.summary;
@@ -5708,43 +5774,50 @@ ${onceCard}
     if (x === 'done' || x === 'waste') return Object.assign({}, c, { kind: 'log', category: x === 'waste' ? 'unplanned' : 'achievement', minutes: m });
     return Object.assign({}, c, { kind: x, cat: c.cat || 'life', minutes: m, category: undefined });
   }
+  /** 15 Dec (user): المساعد عملي — كل سؤال جوابه من بياناته ووراه زرار يعمل حاجة. */
+  function assistantQA() {
+    const page = suggestPage();
+    const books = ((S.knowledge || {}).items || []).filter(kVisible)
+      .filter(i => i.status === 'active' && i.vird && +i.vird.total > 0).map(it => ({ it, P: virdPlan(it) }));
+    const late = b => b.P.rows.filter(r => r.late).length;
+    const q = S.quran || {}, prog = q.prog || {};
+    const rElapsed = q.rStart ? E.daysBetween(q.rStart, today()) + 1 : 0;
+    const rLate = Math.max(0, rElapsed - (prog.r || 0));
+    const weakQ = Object.values(q.quarters || {}).filter(x => x.level === 'weak').length;
+    const out = [];
+    const weakest = books.slice().sort((x, y) => x.P.pct - y.P.pct)[0];
+    const mostLate = books.slice().sort((x, y) => late(y) - late(x))[0];
+    const openBook = b => ({ l: 'افتحه', a: 'assist-go', id: b.it.id });
+    if (page === 'worship') {
+      out.push({ q: 'إيه المتراكم في المراجعة؟', a: rElapsed ? `فاتك ${E.ar(rLate)} يوم في المراجعة: خلّصت ${E.ar(prog.r || 0)} من ${E.ar(rElapsed)} يوم.` : 'مفيش بداية مسجّلة للمراجعة.', act: { l: 'افتح القرآن', a: 'goto', h: '#file?f=quran' } });
+      out.push({ q: 'أضعف الأرباع عندي؟', a: weakQ ? `${E.ar(weakQ)} ربع متسجل ضعيف.` : 'مفيش أرباع متسجلة ضعيفة.', act: { l: 'افتح القرآن', a: 'goto', h: '#file?f=quran' } });
+      if (books.length) out.push({ q: 'أنهي ورد أبدأ بيه؟', a: `«${weakest.it.title}»: ${E.ar(weakest.P.done)} من ${E.ar(weakest.P.n)} ورد (${E.ar(weakest.P.pct)}٪)${late(weakest) ? `، وفاتك ${E.ar(late(weakest))}` : ''}.`, act: openBook(weakest) });
+      return out;
+    }
+    if (books.length) {
+      out.push({ q: 'أضعف ورد عندي إيه؟', a: `«${weakest.it.title}» أضعف ورد: ${E.ar(weakest.P.done)} من ${E.ar(weakest.P.n)} (${E.ar(weakest.P.pct)}٪)${late(weakest) ? `، وفاتك ${E.ar(late(weakest))} ورد` : ''}.`, act: openBook(weakest) });
+      const totalLate = books.reduce((a2, b2) => a2 + late(b2), 0);
+      out.push({ q: 'إيه اللي فاتني؟', a: (totalLate || rLate) ? `${E.ar(totalLate)} ورد متأخر في ${E.ar(books.filter(b2 => late(b2)).length)} كتاب${rLate ? `، و${E.ar(rLate)} يوم متراكم في مراجعة القرآن` : ''}.` : 'مفيش حاجة متأخرة.', act: { l: 'افتح طلب العلم', a: 'goto', h: '#file?f=knowledge' } });
+      const nowM = nowMin();
+      const next = E.eventsOn(S, today()).filter(e => E.relMin(e.end, today()) > nowM)[0];
+      if (next) out.push({ q: 'أبدأ بإيه دلوقتي؟', a: `أقرب حاجة: «${next.title}» ${next.start.slice(11, 16)}–${next.end.slice(11, 16)}.`, act: { l: 'افتح اليوم', a: 'goto', h: '#today' } });
+      else if (mostLate) out.push({ q: 'أبدأ بإيه دلوقتي؟', a: `مفيش موعد جاي. ابدأ بـ«${mostLate.it.title}»: الورد ${E.ar(mostLate.P.rows.filter(r => !r.on && r.i <= mostLate.P.tIdx)[0] ? mostLate.P.rows.filter(r => !r.on && r.i <= mostLate.P.tIdx)[0].i : mostLate.P.tIdx)}، وفاتك ${E.ar(late(mostLate))}.`, act: openBook(mostLate) });
+      const rem = weakest.P.n - weakest.P.done;
+      out.push({ q: 'إمتى أخلص؟', a: `فاضل ${E.ar(rem)} ورد في «${weakest.it.title}»، بنظام ${weakest.P.step === 1 ? 'كل يوم' : weakest.P.step === 7 ? 'كل أسبوع' : 'كل ' + E.ar(weakest.P.step) + ' أيام'} → تخلص ${fmtDate(E.addDays(today(), rem * weakest.P.step))}.`, act: openBook(weakest) });
+      return out;
+    }
+    out.push({ q: 'إيه اللي فاتني؟', a: rLate ? `${E.ar(rLate)} يوم متراكم في مراجعة القرآن.` : 'مفيش حاجة متأخرة، ومفيش كتاب عليه ورد.', act: { l: 'افتح طلب العلم', a: 'goto', h: '#file?f=knowledge' } });
+    return out;
+  }
   function assistantDialog() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let mode = '';
-    const sug = E.suggest(S, suggestPage(), nowStamp());
+    const list = assistantQA();
+    const where = { report: 'التقارير', worship: 'القرآن والأوراد', work: 'العمل', goals: 'الأهداف', today: 'اليوم' }[suggestPage()] || 'اليوم';
     modal(`<h2>المساعد</h2>
-      <section class="ast"><h3>تسجيل</h3><div class="small muted">مهمة للنهارده، حاجة عملتها، وقت ضاع، أو فكرة. اختار، أو ابدأ كلامك بالكلمة.</div>
-      <div class="chips" id="modes" style="margin-top:6px"><button type="button" data-m="" class="on">تلقائي</button>${CMD_ORDER.map(x => `<button type="button" data-m="${x}">${CMD_LABEL[x]}</button>`).join('')}</div>
-      <form id="ask" class="row" style="margin-top:8px"><button type="button" class="btn mic" id="mic" aria-label="اتكلم">🎤</button><input type="text" name="q" style="flex:1" placeholder="مثلاً: مهمة اتصل بالعميل نص ساعة"><button class="btn primary">تمام</button></form>
-      <div id="cmd" style="margin-top:8px"></div></section>
-      ${sug.length ? `<section class="ast"><h3>اقتراحات</h3><div class="small muted">أسئلة على حسب الصفحة اللي انت فيها، وإجابتها من بياناتك.</div>
-      <div class="sugs">${sug.map((x, i) => `<button type="button" class="sug" data-sg="${i}">${esc(x.q)}</button><div class="sa" id="sa${i}" hidden>${esc(x.a)}</div>`).join('')}</div></section>` : ''}`, m => {
-      const box = $('#cmd', m), inp = m.querySelector('[name=q]');
-      m.querySelectorAll('[data-sg]').forEach(b => b.addEventListener('click', () => { const a = $('#sa' + b.dataset.sg, m); a.hidden = !a.hidden; b.classList.toggle('on', !a.hidden); }));
-      function preview(c) {
-        const k = CMD_ORDER.includes(kindOf(c)) ? kindOf(c) : '';
-        box.innerHTML = `<div class="cmdp"><div class="small muted">${k ? 'هيتحط في (دوس على غيرها لو غلط):' : 'ده إيه؟ اختار:'}</div><div class="chips">${CMD_ORDER.map(x => `<button type="button" data-k="${x}" class="${x === k ? 'on' : ''}">${CMD_LABEL[x]}</button>`).join('')}</div>
-          ${k === 'idea' ? `<div class="chips" style="margin-top:4px">${Object.entries(E.IDEA_CATS).map(([x, l]) => `<button type="button" data-c="${x}" class="${x === c.cat ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}
-          <div style="margin:6px 0"><b>${esc(c.text)}</b>${c.minutes && (k === 'task' || k === 'done' || k === 'waste') ? ` <span class="small muted">· ${D(c.minutes)}</span>` : ''}</div>
-          ${k ? '<button type="button" class="btn primary" id="cmd-ok">احفظ</button>' : ''}</div>`;
-        box.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => preview(asKind(c, b.dataset.k))));
-        box.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => preview(Object.assign({}, c, { cat: b.dataset.c }))));
-        const ok = $('#cmd-ok', box); if (ok) ok.addEventListener('click', () => { const msg = commandSave(c); save(); closeModal(); render(); toast(msg); });
-      }
-      const run = t => { t = t.trim(); if (!t) return; let c = E.parseCommand(t); if (c.kind === 'research') c = Object.assign(c, { kind: 'idea', cat: 'work' }); if (!CMD_ORDER.includes(kindOf(c))) c = { kind: 'unknown', text: t }; if (mode && kindOf(c) !== mode) c = asKind(c.kind === 'unknown' ? Object.assign(c, { minutes: E.spokenMinutes(t) || 30, text: ['task', 'done', 'waste'].includes(mode) ? E.noDur(c.text) : c.text }) : c, mode); preview(c); };
-      m.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; m.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); inp.placeholder = mode ? 'قول اللي عايز تسجّله من غير الكلمة' : 'مثلاً: مهمة اتصل بالعميل نص ساعة'; inp.focus(); }));
-      $('#ask', m).addEventListener('submit', e => { e.preventDefault(); run(inp.value); });
-      const mic = $('#mic', m);
-      const kbHint = why => { inp.focus(); box.innerHTML = `<div class="cmdp small">${why} استخدم مايك الكيبورد بدلها: دوس في الخانة، وبعدين علامة 🎤 اللي في الكيبورد نفسه، واتكلم، وبعدين «تمام».</div>`; };
-      if (mic) mic.addEventListener('click', () => {
-        if (!SR) return kbHint('المتصفح ده مفيهوش التعرف على الصوت.');
-        let r; try { r = new SR(); } catch (e) { return kbHint('المايك مش متاح هنا.'); }
-        r.lang = 'ar-EG'; r.interimResults = true; r.continuous = false; mic.classList.add('on'); r.onstart = () => toast('اتكلم دلوقتي…');
-        // the text only fills the box; nothing is saved until you see where it goes and press «احفظ»
-        r.onresult = ev => { inp.value = Array.from(ev.results).map(x => x[0].transcript).join(' '); if (ev.results[ev.results.length - 1].isFinal) run(inp.value); };
-        r.onerror = ev => { mic.classList.remove('on'); ev.error === 'no-speech' ? toast('مسمعتش حاجة، جرّب تاني') : kbHint(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'المايك مش مسموح له (من إعدادات المتصفح، أو التطبيق المتثبت على الشاشة مش بيسمح بيه).' : `المايك وقف (${ev.error}).`); };
-        r.onend = () => mic.classList.remove('on'); try { r.start(); } catch (e) { mic.classList.remove('on'); kbHint('المايك مش متاح هنا.'); }
-      });
+      <section class="ast"><h3>اسأل عن ${where}</h3>
+      <div class="small muted">كل جواب من بياناتك، وجنبه اللي تعمله على طول.</div>
+      <div class="sugs">${list.map((x, i) => `<div class="qa"><button type="button" class="sug${i === 0 ? ' on' : ''}" data-sg="${i}">${esc(x.q)}</button>
+        <div class="sa" id="sa${i}"${i === 0 ? '' : ' hidden'}><div>${esc(x.a)}</div>${x.act ? `<button class="btn sm primary" data-a="${x.act.a}"${x.act.id ? ` data-id="${x.act.id}"` : ''}${x.act.h ? ` data-h="${x.act.h}"` : ''}>${esc(x.act.l)}</button>` : ''}</div></div>`).join('')}</div></section>`, m => {
+      m.querySelectorAll('[data-sg]').forEach(b => b.addEventListener('click', () => { const a2 = $('#sa' + b.dataset.sg, m); a2.hidden = !a2.hidden; b.classList.toggle('on', !a2.hidden); }));
     });
   }
 
@@ -5808,6 +5881,9 @@ ${onceCard}
       case 'partial': logDialog({ date: t.dataset.d, instance: t.dataset.i, area: t.dataset.ar }); break;
       case 'replan': doReplan(); break;
       case 'incident': incidentDialog(); break;
+      case 'day-add': dayAddDialog(t.dataset.d); break;
+      case 'goto': { const h = t.dataset.h || '#today'; closeModal(); location.hash = h; break; }
+      case 'assist-go': { const id = t.dataset.id || ''; closeModal(); if (id) BK_OPEN = id; location.hash = '#file?f=knowledge'; break; }
       case 'energy': E.addEnergy(S, { date: today(), time: nowStamp().slice(11, 16), level: +t.dataset.v }); save(); render(); toast('سُجلت الطاقة ' + t.dataset.v + '/5'); break;
       case 'gen': { const d = t.dataset.d; const fromMin = d === today() ? Math.ceil(nowMin() / 30) * 30 : undefined; const old = E.currentPlan(S, d);
         const p = E.planDay(S, d, fromMin != null && old ? { fromMin, keepBlocks: old.blocks.filter(b => b.endMin <= nowMin()) } : { today: today() }); if (old) p.diff = E.diffPlans(old, p, d === today() ? nowMin() : 0);
@@ -6155,7 +6231,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150807';
+    const BUILD = '202612150815';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
