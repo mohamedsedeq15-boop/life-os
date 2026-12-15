@@ -5630,20 +5630,20 @@ ${onceCard}
     const d = day || today();
     modal(`<h2>أضف مهمة أو موعد</h2><form id="day-add" class="form">
       <label class="f" style="grid-column:1/-1">العنوان<input type="text" name="title" required placeholder="مثلاً: مراجعة الدرس"></label>
-      <label class="f">التاريخ<input type="date" name="date" value="${d}" required></label>
-      <label class="f">النوع<select name="kind"><option value="task">مهمة (من غير وقت)</option><option value="appt">موعد بوقت</option></select></label>
+      <label class="f">النوع<select name="kind"><option value="task">مهمة النهارده</option><option value="appt">موعد في التقويم</option></select></label>
+      <label class="f" data-for="appt">اليوم<input type="date" name="date" value="${d}"></label>
       <label class="f" data-for="appt">من<input type="time" name="from" value="09:00"></label>
       <label class="f" data-for="appt">إلى<input type="time" name="to" value="10:00"></label>
       <div class="row" style="grid-column:1/-1"><button class="btn primary">أضف</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div>
-      <div class="small muted" style="grid-column:1/-1">الموعد بيتحفظ هنا وبيتكتب كمان في تقويم «Life OS» على جوجل لو مربوط.</div></form>`, m => {
+      <div class="small muted" style="grid-column:1/-1">المهمة بتنزل في اليوم على طول. أي حاجة في يوم تاني بتتحفظ كموعد في تقويم «Life OS» على جوجل.</div></form>`, m => {
       const f = $('#day-add', m);
       const sync = () => m.querySelectorAll('[data-for]').forEach(el => { el.style.display = el.dataset.for === f.kind.value ? '' : 'none'; });
       f.kind.addEventListener('change', sync); sync();
       f.addEventListener('submit', async e => {
         e.preventDefault(); const v = Object.fromEntries(new FormData(f));
         const title = (v.title || '').trim(); if (!title) return;
+        if (v.kind === 'task') { try { E.addTodo(S, today(), title); } catch (err) { toast(err.message); return; } closeModal(); save(); render(); toast('اتضافت مهمة للنهارده'); return; }
         const day2 = v.date || today();
-        if (v.kind === 'task') { try { E.addTodo(S, day2, title); } catch (err) { toast(err.message); return; } closeModal(); save(); render(); toast('اتضافت مهمة'); return; }
         const from = v.from || '09:00', to = v.to || '10:00';
         if (to <= from) { toast('وقت النهاية لازم يكون بعد البداية'); return; }
         const id = E.uid('ev');
@@ -6231,7 +6231,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150815';
+    const BUILD = '202612150817';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
