@@ -722,6 +722,7 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .kmove-h{font-size:11.5px;color:var(--muted);margin:4px 0 6px}
 .kmove-list{display:flex;gap:6px;flex-wrap:wrap}
 .kmove-list .btn{flex:1 1 0}
+body.is-demo .top::after{content:'عرض تجريبي — بيانات توضيحية';font-size:11px;color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:99px;padding:2px 8px;margin-inline-start:auto;white-space:nowrap}
 .qlist{display:grid;gap:6px;margin-top:8px}
 .qrow{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,var(--panel) 60%,var(--panel2));font-size:13px}
 .qrow .qt{flex:1;min-width:0}
@@ -3809,7 +3810,35 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     },
   };
   let S = null;
-  const save = () => { Store.save(S); };
+  /** 15 Dec (user): وضع العرض — ?demo=1 بيحمّل بيانات تجريبية عامة، ومش بيكتب ولا بيمسح أي حاجة من بياناته. */
+  const DEMO = (() => { try { return new URLSearchParams(location.search).get('demo') === '1'; } catch (e) { return false; } })();
+  const save = () => { if (DEMO) return; Store.save(S); };
+  const demoDataset = () => {
+    const d = today(), ago = n => E.addDays(d, -n);
+    const it = (id, track, title, status, extra) => Object.assign({ id, track, origin: kColOf(track), title, status, when: '', prep: '', steps: [], note: '' }, extra || {});
+    const items = [
+      it('demo-1', 'study', 'مقدمة في أصول التفسير', 'active', { vird: { total: 60, size: 2, every: 1, start: ago(12), ticks: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true }, off: {} } }),
+      it('demo-2', 'study', 'الورقات في أصول الفقه', 'active', { vird: { total: 40, size: 2, every: 7, start: ago(21), ticks: { 1: true, 2: true }, off: {} } }),
+      it('demo-3', 'study', 'العقيدة الطحاوية', 'active'),
+      it('demo-4', 'study', 'قواعد التفسير', 'paused'),
+      it('demo-5', 'read', 'السيرة النبوية — قراءة', 'active', { vird: { total: 100, size: 4, every: 1, start: ago(5), ticks: { 1: true, 2: true, 3: true }, off: {} } }),
+      it('demo-6', 'read', 'مباحث في البلاغة', 'active'),
+      it('demo-7', 'study', 'مختصر في النحو', 'done', { doneAt: ago(1) + 'T20:00:00' }),
+      it('demo-8', 'read', 'مدخل إلى علوم القرآن', 'done', { doneAt: ago(3) + 'T19:00:00' }),
+      it('demo-9', 'give', 'درس أسبوعي — شرح متن', 'active'),
+      it('demo-10', 'give', 'حلقة مراجعة', 'done', { doneAt: ago(2) + 'T18:00:00' }),
+      it('demo-11', 'study', 'أصول الشاشة', 'hold')
+    ];
+    const st = E.bootstrap(null, SNAP);
+    st.knowledge = Object.assign({}, st.knowledge || {}, {
+      items,
+      queue: [
+        { id: 'demo-q1', title: 'مراجعة خطة القراءة الشهرية', at: d },
+        { id: 'demo-q2', title: 'بحث عن شرح مناسب لمتن النحو', at: d }
+      ]
+    });
+    return st;
+  };
 
   // ------------------------------------------------------------- sections
   const MAIN = [['today', 'اليوم'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['cal', 'التقويم'], ['files', 'الملفات'], ['settings', 'الإعدادات']];
@@ -6124,13 +6153,14 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150752';
+    const BUILD = '202612150753';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
       if (!already && seen !== BUILD) {
         localStorage.setItem('lifeos-build', BUILD);
-        location.replace(location.pathname + '?v=' + BUILD + location.hash);
+        const keep = new URLSearchParams(location.search).get('demo') === '1' ? '&demo=1' : '';
+        location.replace(location.pathname + '?v=' + BUILD + keep + location.hash);
         return;
       }
       localStorage.setItem('lifeos-build', BUILD);
@@ -6147,8 +6177,9 @@ ${onceCard}
       }, { passive: true });
     }
     await Store.open();
-    const gBack = takeGoogleReturn();
-    S = E.bootstrap(await Store.load(), SNAP);
+    const gBack = DEMO ? null : takeGoogleReturn();
+    S = E.bootstrap(DEMO ? demoDataset() : await Store.load(), SNAP);
+    if (DEMO) { try { document.body.classList.add('is-demo'); } catch (e) { } }
     fixYouthLessonTime();
     save(); render();
     if (gBack && lsGet('lifeos-after') === 'backup') { lsSet('lifeos-after', null); driveBackup(tokenNow()); }
