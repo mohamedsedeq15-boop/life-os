@@ -716,6 +716,11 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .kmap-row{align-items:flex-start}
 .kmap-row .ksel{flex:0 0 auto;width:auto;max-width:104px;margin:0;padding:3px 6px;font-size:11.5px}
+.krename{display:flex;gap:6px;align-items:center;margin:4px 0 10px}
+.krename input{flex:1;min-width:0;padding:9px 10px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+.kmove-h{font-size:11.5px;color:var(--muted);margin:4px 0 6px}
+.kmove-list{display:flex;gap:6px;flex-wrap:wrap}
+.kmove-list .btn{flex:1 1 0}
 .qlist{display:grid;gap:6px;margin-top:8px}
 .qrow{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,var(--panel) 60%,var(--panel2));font-size:13px}
 .qrow .qt{flex:1;min-width:0}
@@ -5715,8 +5720,13 @@ ${onceCard}
   /* 15 Dec (user): الضغط الطويل على بند بيفتح نقل/حذف، والضغطة العادية بتفتح البند — والطويلة ما بتفتحش البند. */
   let _lpT = null, _lpFired = false;
   const kItemMenu = id => { const it = ((S.knowledge || {}).items || []).find(x => x.id === id); if (!it) return;
-    modal(`<h2>${esc(it.title)}</h2><div class="kmove-list">${K_MAP_ORDER.map(k => `<button class="btn${kColOf(it.track) === k ? ' primary' : ''}" data-a="k-move-to" data-id="${it.id}" data-col="${k}">${kColName(k)}${kColOf(it.track) === k ? ' ✓' : ''}</button>`).join('')}</div>
-      <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="close">إلغاء</button><button class="btn danger" data-a="k-del" data-id="${it.id}">حذف البند</button></div>`); };
+    const cur = kColOf(it.track);
+    modal(`<h2>${esc(it.title)}</h2>
+      <form class="krename" data-form="k-rename" data-id="${it.id}"><input type="text" name="title" value="${esc(it.title)}" placeholder="اسم البند" required><button class="btn sm primary">حفظ</button></form>
+      <div class="kmove-h">نقل إلى</div>
+      <div class="kmove-list">${K_MAP_ORDER.map(k => `<button class="btn${cur === k ? ' primary' : ''}" data-a="k-move-to" data-id="${it.id}" data-col="${k}">${kColName(k)}${cur === k ? ' ✓' : ''}</button>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="btn danger" data-a="k-del" data-id="${it.id}">حذف البند</button></div>`);
+    setTimeout(() => { const inp = document.querySelector('.krename input'); if (inp) { inp.focus(); inp.select(); } }, 60); };
   document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.kacc-h, .krow, .vhead'); if (!h) return;
     const acc = h.closest('.kacc') || h, idEl = acc.querySelector('[data-id]'); if (!idEl) return;
     _lpFired = false; clearTimeout(_lpT); _lpT = setTimeout(() => { _lpFired = true; kItemMenu(idEl.dataset.id); }, 550); }, true);
@@ -5976,6 +5986,8 @@ ${onceCard}
       if (f.dataset.form === 'k-step-add') S.knowledge.items.find(x => x.id === f.dataset.id).steps.push({ t: v.t, done: false });
       if (f.dataset.form === 'k-part-add') { const it = S.knowledge.items.find(x => x.id === f.dataset.id);
         if (it && it.plan) { const n = it.plan.parts.length + 1; it.plan.parts.push({ id: E.uid('kp'), n, label: (v.label || '').trim(), date: today(), done: false }); save(); render(); return; } }
+      if (f.dataset.form === 'k-rename') { const it = S.knowledge.items.find(x => x.id === f.dataset.id);
+        if (it) { const T = (v.title || '').trim(); if (T) it.title = T; closeModal(); save(); render(); toast('اتحفظ الاسم'); } return; }
       if (f.dataset.form === 'c-edit') { const q = (S.qplan = S.qplan || {}); q.prog = q.prog || {};
         q.prog.c = Math.max(0, +v.prog || 0); if ((v.from || '').trim()) q.cFrom = v.from.trim();
         closeModal(); save(); render(); toast('اتعدل الجديد'); return; }
@@ -6086,7 +6098,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150704';
+    const BUILD = '202612150706';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
