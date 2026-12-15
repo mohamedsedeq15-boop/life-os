@@ -671,6 +671,21 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .vset label{display:grid;gap:3px}
 .vset input{padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
 .vset button{grid-column:1/-1}
+.kbrs{display:grid;gap:8px}
+.kbr{border:1px solid var(--line);border-radius:11px;padding:8px 10px;background:color-mix(in srgb,var(--panel) 55%,var(--panel2))}
+.kbr-h{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-weight:600;font-size:13.5px}
+.kbr-h::-webkit-details-marker{display:none}
+.kbr-h .kn{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--accent);display:grid;place-items:center;font-size:10.5px;color:var(--accent);flex:0 0 auto}
+.kbr-h .kt{flex:1}
+.kbr-h .kv{font-size:11px;color:var(--muted)}
+.kbr-b{margin-top:8px;display:grid;gap:4px}
+.krow{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--panel) 70%,var(--panel2));font-size:13px}
+.krow .knum{font-size:10.5px;color:var(--muted);min-width:16px;padding-top:2px}
+.krow .kmap-t{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.krow .ksel{flex:0 0 auto;width:auto;max-width:104px;margin:0;padding:3px 6px;font-size:11.5px}
+.bkrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.bk{flex:0 0 auto;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);cursor:pointer;font-family:inherit}
+.bk.on{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
 .kmap-grp{margin-bottom:10px}
 .kmap-gh{font-size:11.5px;color:var(--muted);margin:6px 0 4px}
 .kmap-row{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:9px;background:color-mix(in srgb,var(--panel) 60%,var(--panel2));margin-bottom:4px}
@@ -4457,12 +4472,18 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const K_MAP_ORDER = ['study', 'read', 'give'];
 
   /** TOP — five numbered slots, filled from الخريطة whenever an item there is «شغال». */
-  const knwGoals = () => `<div class="card" data-s="knowledge"><h2>الأهداف</h2>
-    <ol class="kslots">${K_MAP_ORDER.map((tr, i) => {
-      const act = colItems(K_COL[tr]).filter(kVisible).filter(x => x.status === 'active' || (tr === 'give' && x.status === 'done'));
-      return `<li class="kslot kbranch"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${kColName(tr)}</span><span class="kv"></span>
-        <div class="kitems">${act.length ? act.map(it => `<div class="kgoal">${esc(it.title)}</div>`).join('') : '<div class="kempty">لا شيء شغال</div>'}</div></li>`;
-    }).join('')}</ol></div>`;
+  /** 15 Dec (user): الأهداف والخريطة نفس الكومبوننت — فروع مرقّمة وقابلة للفتح والقفل.
+   *  الأهداف بتمرر الشغال بس (والتدريس المنجز)، والخريطة بتمرر كل البنود ومعاها الحالة. */
+  const kBranchList = (title, mode) => `<div class="card" data-s="knowledge"><h2>${title}</h2>
+    <div class="kbrs">${K_MAP_ORDER.map((tr, i) => {
+      const all = colItems(K_COL[tr]).filter(kVisible);
+      const its = mode === 'goals' ? all.filter(x => x.status === 'active' || (tr === 'give' && x.status === 'done')) : all;
+      return `<details class="kbr" open><summary class="kbr-h"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${kColName(tr)}</span><span class="kv">${its.length ? E.ar(its.length) : ''}</span></summary>
+        <div class="kbr-b">${its.map((it, idx) => `<div class="krow"><span class="knum">${E.ar(idx + 1)}</span><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
+          ${mode === 'map' ? `<select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>` : ''}</div>`).join('') || '<div class="kempty">مفيش بنود هنا</div>'}
+          ${mode === 'map' ? `<form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd kadd1"><input type="text" name="title" placeholder="＋ ${kColName(tr)}" required><button class="btn sm" aria-label="إضافة">＋</button></form>` : ''}
+        </div></details>`;
+    }).join('')}</div></div>`;
 
   /** MIDDLE — آلية التنفيذ والتقويم: the largest area, five columns side by side, the «شغال» items with their daily ورد. */
   const V_UNIT = { study: 'درس', read: 'صفحة' };
@@ -4505,25 +4526,19 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <details class="vfold"><summary>كل الأوراد (${E.ar(P.n)})</summary><div class="vdays">${P.rows.map(r => `<div class="vday${r.late ? ' is-late' : ''}${r.on ? ' is-done' : ''}"><span>الورد ${E.ar(r.i)}</span><span class="vd">${fmtDate(r.d)}</span><button class="vdot${r.on ? ' on' : ''}" data-a="vird-tick" data-id="${id}" data-i="${r.i}" data-on="${r.on ? 1 : 0}" aria-label="الورد ${E.ar(r.i)}"></button></div>`).join('')}</div></details>
       ${form}</div>`;
   };
-  const knwExec = () => `<div class="card" data-s="knowledge"><h2>آلية التنفيذ والتقويم</h2>
-    <div class="ktbl"><table><thead><tr>${K_EXEC.map(([tr, name]) => `<th>${name}</th>`).join('')}</tr></thead><tbody><tr>
-    ${K_EXEC.map(([tr, name]) => {
-      const its = colItems(K_COL[tr]).filter(kVisible).filter(i => i.status === 'active');
-      return `<td data-h="${name}"><div class="kcolh">${name}</div>${its.map(it => virdCard(it)).join('') || '<div class="kempty">لا شيء شغال هنا</div>'}</td>`;
-    }).join('')}</tr></tbody></table></div></div>`;
+  let BK_OPEN = '';
+  /** 15 Dec (user): الآلية والتقييم — أسماء الكتب الشغالة في سطر، وتختار كتاب فتشوف دايرته وأوراده لوحده. */
+  const knwExec = () => {
+    const books = [...colItems(K_COL['study']), ...colItems(K_COL['read'])].filter(kVisible).filter(i => i.status === 'active');
+    if (!books.length) return `<div class="card" data-s="knowledge"><h2>الآلية والتقييم</h2><div class="kempty">مفيش كتاب شغال</div></div>`;
+    const cur = books.find(b => b.id === BK_OPEN) || books[0];
+    return `<div class="card" data-s="knowledge"><h2>الآلية والتقييم</h2>
+      <div class="bkrow">${books.map(b => `<button class="bk${b.id === cur.id ? ' on' : ''}" data-a="bk-open" data-id="${b.id}">${esc(b.title)}</button>`).join('')}</div>
+      <div class="bkbody">${virdCard(cur)}</div></div>`;
+  };
 
   /** 14 Dec (user): الخريطة renders exactly like الأهداف — numbered branches, and inside each branch one row per item:
    *  the name field and the four-state dropdown. No wird, no progress, no extra details on this surface. */
-  /** 15 Dec (user): الخريطة = سطح التسجيل — اسم وحالة بس، من غير دواير ولا أوراد. */
-  const knwMapPlain = () => `<div class="card" data-s="knowledge"><h2>الخريطة</h2>
-    ${K_MAP_ORDER.map(tr => {
-      const its = colItems(K_COL[tr]).filter(kVisible);
-      return `<div class="kmap-grp"><div class="kmap-gh">${kColName(tr)}</div>
-        ${its.map(it => `<div class="kmap-row"><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
-          <select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`).join('') || '<div class="kempty">مفيش بنود هنا</div>'}
-        <form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd kadd1"><input type="text" name="title" placeholder="＋ ${kColName(tr)}" required><button class="btn sm" aria-label="إضافة">＋</button></form></div>`;
-    }).join('')}</div>`;
-
   /** 15 Dec (user): قائمة انتظار — أي حاجة عايز ياجلها ويكتبها هنا، ويسحبها لقسم لما يبقى جاهز. */
   const knwQueue = () => {
     const Q = ((S.knowledge || {}).queue) || [];
@@ -4532,60 +4547,11 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <div class="qlist">${Q.map(q => `<div class="qrow"><span class="qt">${esc(q.title)}</span><span class="qacts">${K_MAP_ORDER.map(tr => `<button class="btn sm ghost" data-a="q-pull" data-id="${q.id}" data-tr="${tr}">${kColName(tr)}</button>`).join('')}<button class="btn sm ghost kdel" data-a="q-del" data-id="${q.id}" aria-label="حذف">✕</button></span></div>`).join('') || '<div class="kempty">فاضية</div>'}</div></div>`;
   };
   /** 15 Dec (user): طلب العلم = الأهداف، وبعدها قسم المذاكرة وقسم القراءة (كل واحد بدايرته وأوراده وتاريخه)، وبعدهم التدريس كقائمة. */
-  const knwSection = tr => {
-    const its = colItems(K_COL[tr]).filter(kVisible);
-    const agg = its.map(it => virdPlan(it)).reduce((a, P) => ({ done: a.done + P.done, n: a.n + P.n }), { done: 0, n: 0 });
-    const pct = agg.n ? Math.round(agg.done * 100 / agg.n) : 0;
-    const ring = `<span class="sp"></span>${vRing(pct, agg.done, agg.n, true)}`;
-    return `<div class="card" data-s="knowledge"><h2>${kColName(tr)}${tr === 'give' ? '' : ring}</h2>
-      <div class="kitems">${its.map((it, idx) => `<details class="kacc">
-            <summary class="kacc-h"><span class="knum">${E.ar(idx + 1)}</span><span class="kacc-t">${esc(it.title) || 'بدون اسم'}</span><span class="kacc-s">${(K_STATES.find(([k]) => k === stOf(it)) || [, ''])[1]}</span></summary>
-            <div class="kacc-b">
-              <input type="text" class="kin" value="${esc(it.title)}" data-a="k-edit" data-id="${it.id}" data-f="title">
-              <select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-              <div class="kacts2"><button class="btn sm ghost" data-a="k-up" data-id="${it.id}" aria-label="فوق">↑</button><button class="btn sm ghost" data-a="k-down" data-id="${it.id}" aria-label="تحت">↓</button><button class="btn sm ghost" data-a="k-move" data-id="${it.id}" aria-label="نقل">↔</button><button class="btn sm ghost kdel" data-a="k-del" data-id="${it.id}" aria-label="حذف">✕</button></div>
-              ${tr === 'give' ? '' : virdCard(it)}
-            </div></details>`).join('') || '<div class="kempty">مفيش بنود هنا</div>'}
-        <form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd kadd1"><input type="text" name="title" placeholder="اسم البند" required><button class="btn sm" aria-label="إضافة">＋</button></form>
-      </div></div>`;
-  };
-
-  /** BOTTOM — الخريطة: five columns side by side, an add button in each, and the ورد setup for the item. */
-  const knwMap = () => {
-    const setup = it => { const tr = kColOf(it.track), w = k => itWirds(it).find(x => x.kind === k) || {};
-      const srcF = () => `<div class="ksrc"><label><span>اسم اللي بتسمعه</span><input type="text" value="${esc(kNameOf(it))}" data-a="k-listen-name" data-id="${it.id}" placeholder="اسم اللي بتسمعه"></label><label><span>اللينك</span><input type="url" dir="ltr" inputmode="url" value="${esc(kSrcOf(it, 'listen'))}" data-a="k-src" data-id="${it.id}" placeholder="https://"></label></div>`;
-      const srcStudy = () => `<label class="ksrc"><span>لينك المذاكرة</span><input type="url" dir="ltr" inputmode="url" value="${esc(kSrcOf(it, 'study'))}" data-a="k-study-src" data-id="${it.id}" placeholder="https://"></label>`;
-      const f = (kind, label) => `<form class="kform" data-form="k-wird" data-id="${it.id}" data-kind="${kind}"><span>${label}</span>
-          <input type="number" name="total" min="0" inputmode="numeric" value="${w(kind).total || ''}" placeholder="العدد"><input type="number" name="perDay" min="1" inputmode="numeric" value="${w(kind).perDay || ''}" placeholder="في اليوم"><button class="btn sm ghost ksave" aria-label="حفظ">✓</button></form>`;
-      if (tr === 'read') return f('pages', 'صفحات');
-      if (tr === 'hifz') return f('bayt', 'أبيات');
-      if (tr === 'listen') return srcF() + f('lessons', 'حلقات');
-      if (tr === 'study') return srcStudy() + f('pages', 'ورق') + f('lessons', 'شرح');
-      return '';
-    };
-    const act = ((S.knowledge || {}).items || []).filter(i => i.status === 'active').length;
-    return `<div class="card" data-s="knowledge"><h2>الخريطة<span class="sp"></span>${act ? `<button class="btn sm ghost" data-a="k-freeze-all">جمّد الكل</button>` : ''}</h2>
-      <div class="ktbl"><table><thead><tr>${K_FIVE.map(([tr, name]) => `<th>${name}</th>`).join('')}</tr></thead><tbody><tr>
-      ${K_FIVE.map(([tr, name]) => {
-        const its = colItems(K_COL[tr]);
-        return `<td data-h="${name}">${its.map(it => `<div class="kmap-item ${it.status}">
-            <input type="text" value="${esc(it.title)}" data-a="k-edit" data-id="${it.id}" data-f="title" class="kin">
-            <select data-a="k-edit" data-id="${it.id}" data-f="status" class="ksel">${Object.entries(E.K_STATUS).map(([k, v]) => `<option value="${k}" ${it.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-            ${(it.when || it.prep) ? `<div class="kmeta"><label class="small muted">الموعد<input type="text" value="${esc(it.when || '')}" data-a="k-edit" data-id="${it.id}" data-f="when"></label><label class="small muted">التحضير<input type="text" value="${esc(it.prep || '')}" data-a="k-edit" data-id="${it.id}" data-f="prep"></label></div>` : ''}
-            ${kColOf(it.track) === 'study' ? `<textarea rows="1" data-a="k-edit" data-id="${it.id}" data-f="kmap" placeholder="خريطة المذاكرة" class="kta">${esc(it.kmap || '')}</textarea>` : ''}
-            ${setup(it)}
-            <div class="kacts"><button class="btn sm kfull" data-a="k-add-day" data-id="${it.id}">＋ اليوم</button><button class="btn sm ghost danger kdel" data-a="k-del" data-id="${it.id}" aria-label="حذف">✕</button></div>
-            <div class="kmv"><button class="btn sm ghost" data-a="k-move" data-id="${it.id}" aria-label="نقل">↔</button><button class="btn sm ghost" data-a="k-up" data-id="${it.id}" aria-label="فوق">↑</button><button class="btn sm ghost" data-a="k-down" data-id="${it.id}" aria-label="تحت">↓</button></div>
-          </div>`).join('') || '<div class="kempty">لا شيء هنا</div>'}
-          <form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd"><input type="text" name="title" placeholder="＋ ${name}" required><button class="btn sm">إضافة</button></form></td>`;
-      }).join('')}</tr></tbody></table></div></div>`;
-  };
-
   V.knowledge = () => {
     const K = S.knowledge; if (!K) return V.books();
-    return `${knwGoals()}
-      <div style="margin-top:14px"></div>${knwMapPlain()}
-      <div style="margin-top:14px"></div>${K_MAP_ORDER.map(tr => knwSection(tr)).join('<div style="margin-top:14px"></div>')}
+    return `${kBranchList('الأهداف', 'goals')}
+      <div style="margin-top:14px"></div>${knwExec()}
+      <div style="margin-top:14px"></div>${kBranchList('الخريطة', 'map')}
       <div style="margin-top:14px"></div>${knwQueue()}
       `;
   };
@@ -5712,8 +5678,8 @@ ${onceCard}
   const kItemMenu = id => { const it = ((S.knowledge || {}).items || []).find(x => x.id === id); if (!it) return;
     modal(`<h2>${esc(it.title)}</h2><div class="kmove-list">${K_MAP_ORDER.map(([k, name]) => `<button class="btn${kColOf(it.track) === k ? ' primary' : ''}" data-a="k-move-to" data-id="${it.id}" data-col="${k}">${name}${kColOf(it.track) === k ? ' ✓' : ''}</button>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="close">إلغاء</button><button class="btn danger" data-a="k-del" data-id="${it.id}">حذف البند</button></div>`); };
-  document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.kacc-h'); if (!h) return;
-    const acc = h.closest('.kacc'), idEl = acc && acc.querySelector('[data-id]'); if (!idEl) return;
+  document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.kacc-h, .krow'); if (!h) return;
+    const acc = h.closest('.kacc') || h, idEl = acc.querySelector('[data-id]'); if (!idEl) return;
     _lpFired = false; clearTimeout(_lpT); _lpT = setTimeout(() => { _lpFired = true; kItemMenu(idEl.dataset.id); }, 550); }, true);
   ['pointerup', 'pointercancel', 'pointermove'].forEach(ev => document.addEventListener(ev, () => clearTimeout(_lpT), true));
   document.addEventListener('click', e => { if (_lpFired) { _lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);
@@ -5819,6 +5785,7 @@ ${onceCard}
       case 'k-wird': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) break;
         const r = tickWird(it, t.dataset.w, +t.dataset.n); save(); render();
         if (r === 'done') toast('خلص الكتاب ✓ اتحول لمنجز'); else if (r === 'tick') toast('✓ ورد النهارده'); break; }
+      case 'bk-open': BK_OPEN = t.dataset.id; render(); break;
       case 'q-pull': { const K = (S.knowledge = S.knowledge || {}), q = (K.queue || []).find(x => x.id === t.dataset.id); if (!q) break;
         const tr = t.dataset.tr, col = K_COL[tr], list = colItems(col);
         K.items.push({ id: E.uid('k'), track: col[0], title: q.title, status: 'active', when: '', prep: '', steps: [], note: '', ord: list.length });
@@ -6062,7 +6029,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150121';
+    const BUILD = '202612150205';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
