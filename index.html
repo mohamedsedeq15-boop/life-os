@@ -674,7 +674,8 @@ input[type=checkbox]:checked::after{content:"✓";color:var(--accent-ink);font-s
 .vset label{display:grid;gap:3px}
 .vset label span{font-size:11px;color:var(--muted)}
 .vset .vwide{grid-column:1/-1}
-.vset input{padding:8px 9px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;font-size:13px}
+.vset input,.vset .vsel{padding:8px 9px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;width:100%}
+.vset .vsel{font-size:12.5px}
 .vset .btn{grid-column:1/-1;background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600;padding:9px 10px;border-radius:9px}
 .dnav{display:flex;align-items:center;gap:6px;margin:0 0 8px}
 .dnav .btn{flex:0 0 auto;font-size:11.5px;padding:4px 8px}
@@ -4519,20 +4520,27 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const ticks = v.ticks || {}, off = v.off || {};
     const on = i => !off[i] && !!ticks[i];
     let done = 0; for (let i = 1; i <= n; i++) if (on(i)) done++;
-    const tIdx = start && n ? E.daysBetween(start, D) + 1 : 0;
+    const step = Math.max(1, +v.every || 1);
+    const tIdx = start && n ? Math.floor(E.daysBetween(start, D) / step) + 1 : 0;
     const rows = [];
-    if (start && n) for (let i = 1; i <= n; i++) { const d = E.addDays(start, i - 1);
+    if (start && n) for (let i = 1; i <= n; i++) { const d = E.addDays(start, (i - 1) * step);
       rows.push({ i, d, on: on(i), late: !on(i) && i < tIdx, now: i === tIdx, lateDays: E.daysBetween(d, D) }); }
-    return { total, size, n, start, on, done, rows, tIdx, pct: n ? Math.round(done * 100 / n) : 0 };
+    return { total, size, n, start, step, on, done, rows, tIdx, pct: n ? Math.round(done * 100 / n) : 0 };
   };
   const virdCard = (it, ref) => {
     const D = ref || today(), u = V_UNIT[kColOf(it.track)] || 'درس', P = virdPlan(it, D), id = it.id;
     const ring = vRing(P.pct, P.done, P.n);
-    const sum = P.n ? `إجمالي ${E.ar(P.total)} ${u} · الورد ${E.ar(P.size)} ${u}${P.start ? ' · من ' + fmtDate(P.start) : ''}` : 'لسه مفيش إعداد للورد';
+    const rhythmTxt = P.step === 1 ? 'كل يوم' : P.step === 7 ? 'كل أسبوع' : `كل ${E.ar(P.step)} أيام`;
+    const sum = P.n ? `إجمالي ${E.ar(P.total)} ${u} · الورد ${E.ar(P.size)} ${u} · ${rhythmTxt}${P.start ? ' · من ' + fmtDate(P.start) : ''}` : 'لسه مفيش إعداد للورد';
     const form = `<details class="vbox"${P.n ? '' : ' open'}><summary class="vbox-s"><span class="vbox-t">${sum}</span><span class="vbox-e">${P.n ? 'تعديل' : 'اضبط'}</span></summary>
         <form class="vset" data-form="vird-set" data-id="${id}">
           <label><span>إجمالي ${u === 'درس' ? 'الدروس' : 'الصفحات'}</span><input type="number" min="1" inputmode="numeric" name="total" value="${P.total || ''}" placeholder="مثال ٦٠"></label>
           <label><span>حجم الورد (${u})</span><input type="number" min="1" inputmode="numeric" name="size" value="${P.size || ''}" placeholder="مثال ٢"></label>
+          <label class="vwide"><span>النظام</span><select class="ksel vsel" name="rhythm">
+            <option value="daily" ${P.step === 1 ? 'selected' : ''}>يومي — ورد كل يوم</option>
+            <option value="weekly" ${P.step === 7 ? 'selected' : ''}>أسبوعي — ورد كل أسبوع</option>
+            <option value="custom" ${P.step !== 1 && P.step !== 7 ? 'selected' : ''}>مخصص — كل عدد أيام</option></select></label>
+          <label class="vwide vcustom"><span>كل كم يوم؟ (للمخصص)</span><input type="number" min="1" inputmode="numeric" name="everyN" value="${P.step !== 1 && P.step !== 7 ? P.step : ''}" placeholder="مثال ٣"></label>
           <label class="vwide"><span>تاريخ البداية</span><input type="date" name="start" lang="ar-EG" dir="ltr" value="${P.start || ''}"><span class="vdfmt">${P.start ? fmtDate(P.start) : 'يوم/شهر/سنة'}</span></label>
           <button class="btn sm">احفظ الإعداد</button></form></details>`;
     const head = `<div class="vhead" data-id="${id}"><strong>${esc(it.title)}</strong>${P.n ? ring : ''}</div>`;
@@ -5964,6 +5972,8 @@ ${onceCard}
         const n = document.querySelector('form[data-form="q-add"] input'); if (n) n.focus(); return; }
       if (f.dataset.form === 'vird-set') { const it = S.knowledge.items.find(x => x.id === f.dataset.id);
         if (it) { const vd = (it.vird = it.vird || {}), T = +v.total || 0, Z = +v.size || 0, D = (v.start || '').trim();
+          const R = v.rhythm === 'weekly' ? 7 : v.rhythm === 'custom' ? Math.max(1, +v.everyN || 1) : 1;
+          vd.every = R;
           if (T) vd.total = T; if (Z) vd.size = Z; if (D) vd.start = D;
           vd.ticks = vd.ticks || {}; vd.off = vd.off || {};
           save(); render(); toast('اتظبط الورد'); return; } }
@@ -6064,7 +6074,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150219';
+    const BUILD = '202612150221';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
