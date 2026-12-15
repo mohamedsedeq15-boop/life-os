@@ -4505,7 +4505,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const kBranchList = (title, mode) => `<div class="card" data-s="knowledge"><h2>${title}</h2>
     <div class="kbrs">${K_MAP_ORDER.map((tr, i) => {
       const all = colItems(K_COL[tr]).filter(kVisible);
-      const its = mode === 'goals' ? all.filter(x => x.status === 'active' || (tr === 'give' && x.status === 'done')) : all;
+      const its = all.filter(x => x.status !== 'done').filter(x => mode === 'goals' ? x.status === 'active' : true);
       const orig = ((S.knowledge || {}).items || []).filter(kVisible).filter(x => kOriginOf(x) === tr).length;
       return `<details class="kbr" open><summary class="kbr-h"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${kColName(tr)}</span><span class="kv">${its.length ? E.ar(its.length) : ''}</span><span class="kor" title="عناصر أصلها من القسم ده">أصلها ${E.ar(orig)}</span></summary>
         <div class="kbr-b">${its.map((it, idx) => `<div class="krow" data-id="${it.id}"><span class="kdot ${stOf(it)}" title="${(K_STATES.find(([k]) => k === stOf(it)) || [, ''])[1]}"></span><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
@@ -4583,6 +4583,14 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
 
   /** 14 Dec (user): الخريطة renders exactly like الأهداف — numbered branches, and inside each branch one row per item:
    *  the name field and the four-state dropdown. No wird, no progress, no extra details on this surface. */
+  /** 15 Dec (user): المنجز — قائمة أوتوماتيك، البند المنجز بيسيب الأهداف والخريطة وينزل هنا لوحده، الأحدث الأول. */
+  const knwDone = () => {
+    const D = ((S.knowledge || {}).items || []).filter(kVisible).filter(x => x.status === 'done')
+      .slice().sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || '') || ((b.ord ?? 0) - (a.ord ?? 0)));
+    return `<div class="card" data-s="knowledge"><h2>منجز<span class="sp"></span><span class="small muted">${D.length ? E.ar(D.length) : ''}</span></h2>
+      <div class="kitems">${D.map(it => `<div class="krow" data-id="${it.id}"><span class="kdot done"></span><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
+        <select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`).join('') || '<div class="kempty">لسه مفيش حاجة خلصت</div>'}</div></div>`;
+  };
   /** 15 Dec (user): قائمة انتظار — أي حاجة عايز ياجلها ويكتبها هنا، ويسحبها لقسم لما يبقى جاهز. */
   const knwQueue = () => {
     const Q = ((S.knowledge || {}).queue) || [];
@@ -4596,6 +4604,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return `${kBranchList('الأهداف', 'goals')}
       <div style="margin-top:14px"></div>${knwExec()}
       <div style="margin-top:14px"></div>${kBranchList('الخريطة', 'map')}
+      <div style="margin-top:14px"></div>${knwDone()}
       <div style="margin-top:14px"></div>${knwQueue()}
       `;
   };
@@ -5930,7 +5939,9 @@ ${onceCard}
     if (a === 'idea-cat') { S.ideas.find(x => x.id === t.dataset.id).cat = t.value; save(); render(); return; }
     if (a === 'ev-prep') { const k = t.dataset.k; S.taskStatus[k] = Object.assign(S.taskStatus[k] || {}, { prep: t.checked }); save(); render(); return; }
     if (a === 'k-edit') { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) return;
-      it[t.dataset.f] = t.value; save();
+      it[t.dataset.f] = t.value;
+      if (t.dataset.f === 'status') { if (t.value === 'done') it.doneAt = nowStamp(); else delete it.doneAt; }
+      save();
       if (t.dataset.f === 'status') { render();
         if (t.value === 'paused') modal(`<h2>«${esc(it.title)}» اتجمّد</h2><p class="muted">تحب تشيله خالص ولا يفضل في الخريطة متجمد؟</p>
           <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="close">سيبه متجمّد</button><button class="btn danger" data-a="k-del" data-id="${it.id}">شيله خالص</button></div>`);
@@ -6098,7 +6109,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612150707';
+    const BUILD = '202612150736';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
