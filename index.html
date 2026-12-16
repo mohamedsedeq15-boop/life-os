@@ -2537,11 +2537,14 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   /** 16 Dec (user): «تكرار القريب» رجع، ودايرة القديم المتراكم ٢٠ يوم. إضافة بس — prog.c/prog.r/oldQ/ismailQ/hist مابيتلمسوش. */
   /** 16 Dec (user): حد القسم الحالي = آخر ربع في سورة النحل (١١٢)، والإسراء تبدأ اللي بعده (١١٣). */
   function qSecEnd() { let last = 0; for (let q = 1; q <= 240; q++) if (qSurah(q) === 'النحل') last = q; return last || 112; }
+  /** 16 Dec (user): آخر ربع في السورة اللي فيها الربع ده. */
+  function qSurahEnd(q) { let e = q; while (e < 240 && qSno(e + 1) === qSno(q)) e++; return e; }
+  /** 16 Dec (user): نهاية القسم المعروض — القسم الحالي لحد آخر النحل، وبعده سورة سورة. */
+  function qDispEnd(pos) { const end = qSecEnd(); return pos <= end ? end : qSurahEnd(pos); }
   /** 16 Dec (user): جدول ثابت بالتاريخ — بيتبني مرة واحدة من الأرباع وبيتخزن في qplan.sched، ومالبيتغيرش لما يعلّم. */
   function buildSched(state, from) {
     const q = state.qplan, C = qSections(state).C, doneQ = new Set(qRecitedDone(state));
-    const secEnd = qSecEnd();
-    const remain = C.filter(n => !doneQ.has(n) && n <= secEnd), near = qNearPool(state), far = qReviewPool(state), end = q.ramadan;
+    const remain = C.filter(n => !doneQ.has(n)), near = qNearPool(state), far = qReviewPool(state), end = q.ramadan;
     const study = []; for (let x = from; x < end; x = addDays(x, 1)) if (!isSess(x)) study.push(x);
     const base = study.length ? Math.floor(remain.length / study.length) : 0, extra = study.length ? remain.length % study.length : 0;
     const rows = []; let ci = 0, si = 0, day = 0;
@@ -2553,11 +2556,11 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       row.r = far.slice(Math.floor(ri * far.length / 20), Math.floor((ri + 1) * far.length / 20));
       rows.push(row); day++;
     }
-    return { v: 2, from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: near.length, far: far.length, newLeft: remain.length, secEnd };
+    return { v: 3, from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: near.length, far: far.length, newLeft: remain.length, secEnd: qSecEnd() };
   }
   function seedQuranV17(state) {
     const q = state.qplan; if (!q) return false;
-    if (q.sched && q.sched.v === 2) return false;            // موجود بالفعل؟ مانكتبهوش تاني
+    if (q.sched && q.sched.v === 3) return false;            // موجود بالفعل؟ مانكتبهوش تاني
     q.sched = buildSched(state, dateStr(new Date())); q.schedDone = q.schedDone || {};   // تعليماته بتفضل زي ما هي
     return true;
   }
@@ -3305,7 +3308,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   }
 
   const API = { Q_QUARTERS, qSections, AREAS, CATS, AREA_TO_CAT, DAY_NAMES, SLOT, hm, toMin, dateStr, parseDate, addDays, weekday, localStamp, relMin, daysBetween, weekStart, range, uid, clone, ar, fmtDur, hash,
-    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, qIndexInSurah, qHead, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, seedQuranV6, seedQuranV7, seedQuranV8, seedQuranV9, seedQuranV10, ayahSpan, weekOf, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranTickQuarter, qOld, qRecitedDone, qSecEnd, qReviewPool, qNearPool, qSegments, qChunks, qWeekWird, quranTickSpan, quranUntickSpan, quranTickRQuarter, quranUntickRQuarter, quranUndo, quranUndoEntry, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addDevGoal, setGoalDone, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
+    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, qIndexInSurah, qHead, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, seedQuranV6, seedQuranV7, seedQuranV8, seedQuranV9, seedQuranV10, ayahSpan, weekOf, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranTickQuarter, qOld, qRecitedDone, qSecEnd, qSurahEnd, qDispEnd, qReviewPool, qNearPool, qSegments, qChunks, qWeekWird, quranTickSpan, quranUntickSpan, quranTickRQuarter, quranUntickRQuarter, quranUndo, quranUndoEntry, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addDevGoal, setGoalDone, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
     eventsOn, eventView, planDay, savePlan, currentPlan, replanDay, diffPlans, capacity, taskInstances, logActivity, addIncident, addEnergy, instanceDone,
     periodRange, analyze, reportText, weekStats, weekReview, suggest, REVIEW_AREAS, assistant, assistantContext, pearson };
   g.LifeOS = API;
@@ -5291,6 +5294,9 @@ ${onceCard}
   const schedTo = () => { const sc = S.qplan.sched; const r = (sc && sc.rows || []).filter(x => x.c && x.c.length).slice(-1)[0]; return r ? r.d : null; };
   /** 16 Dec (user): التعليم بقى بالربع — schedDone[date][block] خريطة أرباع متعلّمة (وtrue القديمة = الصف كله). */
   const schedQs = (d, k) => { const r = schedRow(d); return r ? (r[k] || []) : []; };
+  /** 16 Dec (user): العرض بيقف عند آخر القسم اللي هو فيه (دلوقتي آخر النحل) والجدول بيكمّل ٤ في اليوم لحد رمضان. */
+  const qSecNow = () => { const C = E.qSections(S).C, rec = new Set(E.qRecitedDone(S)), pos = (C.filter(n => !rec.has(n))[0] || C[C.length - 1]); return E.qDispEnd(pos); };
+  const qSecLeft = () => { const C = E.qSections(S).C, rec = new Set(E.qRecitedDone(S)), end = qSecNow(); return C.filter(n => !rec.has(n) && n <= end).length; };
   const schedMarks = (d, k) => { const m = ((S.qplan.schedDone || {})[d] || {})[k], qs = schedQs(d, k);
     if (m === true) { const o = {}; for (const n of qs) o[n] = true; return o; }
     return m && typeof m === 'object' ? m : {}; };
@@ -5301,7 +5307,7 @@ ${onceCard}
     const sc = S.qplan.sched; if (!sc || !sc.rows) return '';
     const done = S.qplan.schedDone || {}, rows = sc.rows;
     const todayRow = rows.find(r => r.d === d), late = rows.filter(r => r.d < d);
-    const PARTS = [['c', 'الجديد', `${E.ar(sc.newLeft)} ربعًا لحد آخر القسم`], ['n', 'تكرار القريب', `الدورة ٥ أيام · ${E.ar(sc.near)} ربعًا`], ['r', 'القديم المتراكم', `الدورة ٢٠ يوم · ${E.ar(sc.far)} ربعًا`]];
+    const PARTS = [['c', 'الجديد', `${E.ar(qSecLeft())} ربعًا لحد آخر القسم`], ['n', 'تكرار القريب', `الدورة ٥ أيام · ${E.ar(sc.near)} ربعًا`], ['r', 'القديم المتراكم', `الدورة ٢٠ يوم · ${E.ar(sc.far)} ربعًا`]];
     return PARTS.map(function (pp) {
       const k = pp[0], name = pp[1], sub = pp[2];
       const lateOpen = late.filter(r => (r[k] || []).length && !((done[r.d] || {})[k]));
@@ -5402,7 +5408,7 @@ ${onceCard}
       const inWeek = new Set(src.quarters.map(n => E.qSegments([n])[0].name));
       // 16 Dec (user): الشرط النهائي — كل سورة في القسم الجديد لسه فيها ربع مش متسمّع. مفيش تاريخ، مفيش أسبوع، مفيش وقوف عند أول سورة.
       const doneQ = new Set(E.qRecitedDone(S));
-      const secEnd = E.qSecEnd();                                     // 16 Dec (user): القسم لحد آخر ربع في النحل
+      const secEnd = qSecNow();                                        // 16 Dec (user): القسم اللي هو فيه — دلوقتي لحد آخر النحل
       const allRem = E.qSegments(E.qSections(S).C).filter(g => !g.quarters.every(n => doneQ.has(n)) && Math.min.apply(null, g.quarters) <= secEnd);
       const whole = allRem;   // 16 Dec (user): السورة اللي خلصت ماتفضلش في «الجديد»
       // 14 Dec (user): this card seeds revTicks from the plan once, then reads ONLY revTicks for its colour —
@@ -6533,7 +6539,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612160350';
+    const BUILD = '202612160405';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
