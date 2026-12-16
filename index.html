@@ -2224,9 +2224,11 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   }
   function qOld(state) { const q = state.qplan, n = q.oldQ || 88, out = []; for (let i = 1; i <= n; i++) out.push(i); return out.concat(qRecitedDone(state)); }
   /** 14 Dec (user): the old material in review order — from where he actually is in it (الأنعام الربع ٢), round to the end, then from the top. */
+  /** 16 Dec (user): دورة «القديم المتراكم» تبدأ من تاني ربع في الأنفال وتلفّ لآخرها وترجع لأولها. */
+  function qFarStart() { for (let q = 1; q <= 240; q++) if (qSurah(q) === 'الأنفال') return q + 1; return 0; }
   function qReviewPool(state) {
     const all = qOld(state), near = new Set(qNearPool(state)), far = all.filter(n => !near.has(n));
-    const from = state.qplan.rFrom || 0, i = from ? far.indexOf(from) : 0;
+    const from = qFarStart() || state.qplan.rFrom || 0, i = from ? far.indexOf(from) : -1;
     return i > 0 ? far.slice(i).concat(far.slice(0, i)) : far;
   }
   /** 16 Dec (user): two review circles that never overlap.
@@ -2522,7 +2524,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     const q = state.qplan; if (!q || (q.v || 0) >= 11 || (q.v || 0) < 10) return false;
     const d = new Date(), p2 = n => String(n).padStart(2, '0');
     q.cycle = 10;
-    q.rFrom = 53;                                    // الأنعام الربع ٢: where his memorized material starts
+    q.rFrom = 72;                                    // 16 Dec (user): دورة المتراكم تبدأ من تاني ربع في الأنفال
     q.rStart = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
     q.prog.r = 0; q.redo.r = []; q.rPool = {}; q.rBase = 0;
     q.v = 11; return true;
@@ -2538,7 +2540,8 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   /** 16 Dec (user): جدول ثابت بالتاريخ — بيتبني مرة واحدة من الأرباع وبيتخزن في qplan.sched، ومالبيتغيرش لما يعلّم. */
   function buildSched(state, from) {
     const q = state.qplan, C = qSections(state).C, doneQ = new Set(qRecitedDone(state));
-    const remain = C.filter(n => !doneQ.has(n)), near = qNearPool(state), far = qReviewPool(state), end = q.ramadan;
+    const secEnd = qSecEnd();
+    const remain = C.filter(n => !doneQ.has(n) && n <= secEnd), near = qNearPool(state), far = qReviewPool(state), end = q.ramadan;
     const study = []; for (let x = from; x < end; x = addDays(x, 1)) if (!isSess(x)) study.push(x);
     const base = study.length ? Math.floor(remain.length / study.length) : 0, extra = study.length ? remain.length % study.length : 0;
     const rows = []; let ci = 0, si = 0, day = 0;
@@ -2550,12 +2553,12 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       row.r = far.slice(Math.floor(ri * far.length / 20), Math.floor((ri + 1) * far.length / 20));
       rows.push(row); day++;
     }
-    return { v: 1, from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: near.length, far: far.length, newLeft: remain.length, secEnd: qSecEnd() };
+    return { v: 2, from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: near.length, far: far.length, newLeft: remain.length, secEnd };
   }
   function seedQuranV17(state) {
     const q = state.qplan; if (!q) return false;
-    if (q.sched && q.sched.v === 1) return false;            // موجود بالفعل؟ مانكتبهوش تاني
-    q.sched = buildSched(state, dateStr(new Date())); q.schedDone = {};
+    if (q.sched && q.sched.v === 2) return false;            // موجود بالفعل؟ مانكتبهوش تاني
+    q.sched = buildSched(state, dateStr(new Date())); q.schedDone = q.schedDone || {};   // تعليماته بتفضل زي ما هي
     return true;
   }
   function seedQuranV16(state) {
@@ -5283,9 +5286,16 @@ ${onceCard}
   const sqIsOpen = (key, n) => SQ_STATE.has(key) ? SQ_STATE.get(key) : n <= 3;
   const lateLabel = n => n === 1 ? 'متأخر يوم' : n === 2 ? 'متأخر يومين' : `متأخر ${E.ar(n)} أيام`;
   const schedRow = d => { const sc = S.qplan.sched; return sc && sc.rows ? sc.rows.find(r => r.d === d) : null; };
-  const schedLate = () => { const sc = S.qplan.sched; if (!sc || !sc.rows) return []; const dn = S.qplan.schedDone || {}, d = today();
-    return sc.rows.filter(r => r.d < d && ['c', 'n', 'r'].some(k => (r[k] || []).length && !((dn[r.d] || {})[k]))); };
+  const schedLate = () => { const sc = S.qplan.sched; if (!sc || !sc.rows) return []; const d = today();
+    return sc.rows.filter(r => r.d < d && ['c', 'n', 'r'].some(k => (r[k] || []).length && !schedRowDone(r.d, k))); };
   const schedTo = () => { const sc = S.qplan.sched; const r = (sc && sc.rows || []).filter(x => x.c && x.c.length).slice(-1)[0]; return r ? r.d : null; };
+  /** 16 Dec (user): التعليم بقى بالربع — schedDone[date][block] خريطة أرباع متعلّمة (وtrue القديمة = الصف كله). */
+  const schedQs = (d, k) => { const r = schedRow(d); return r ? (r[k] || []) : []; };
+  const schedMarks = (d, k) => { const m = ((S.qplan.schedDone || {})[d] || {})[k], qs = schedQs(d, k);
+    if (m === true) { const o = {}; for (const n of qs) o[n] = true; return o; }
+    return m && typeof m === 'object' ? m : {}; };
+  const schedCnt = (d, k) => { const m = schedMarks(d, k); return schedQs(d, k).filter(n => m[n]).length; };
+  const schedRowDone = (d, k) => { const qs = schedQs(d, k); return qs.length > 0 && qs.every(n => schedMarks(d, k)[n]); };
   /** 16 Dec (user): كل بلوك بيقرا صف تاريخه من الجدول الثابت — مفيش حساب من التقدم. */
   function schedCols(d, newCards) {
     const sc = S.qplan.sched; if (!sc || !sc.rows) return '';
@@ -5298,9 +5308,9 @@ ${onceCard}
       const rowHtml = (r, kind) => {
         const qs = r[k], key = 's:' + k + ':' + r.d, open = sqIsOpen(key, qs.length), grp = [];
         for (const n of qs) { const h = Math.floor((n - 1) / 4) + 1, last = grp[grp.length - 1]; if (last && last.h === h) last.items.push(n); else grp.push({ h: h, items: [n] }); }
-        const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq on" disabled><span class="sq-n">${E.ar(E.qIndexInSurah(n))}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
-        const isDone = !!((done[r.d] || {})[k]);
-        const tag = isDone ? '<span class="qc-tag ok">✓ تم</span>' : kind === 'late' ? `<span class="qd-late">${lateLabel(E.daysBetween(r.d, d))}</span>` : '';
+        const marks = schedMarks(r.d, k), cnt = qs.filter(n => marks[n]).length, isDone = qs.length > 0 && cnt === qs.length;
+        const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq ${marks[n] ? 'on' : 'off'}" data-a="sched-q" data-k="${k}" data-d="${esc(r.d)}" data-q="${n}"><span class="sq-n">${E.ar(E.qIndexInSurah(n))}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
+        const tag = isDone ? '<span class="qc-tag ok">✓ تم</span>' : cnt > 0 ? `<span class="qc-tag ok">${E.ar(cnt)} من ${E.ar(qs.length)}</span>` : kind === 'late' ? `<span class="qd-late">${lateLabel(E.daysBetween(r.d, d))}</span>` : '';
         return `<li class="qd qd-fold ${isDone ? 'is-done' : kind === 'late' ? 'is-late' : 'is-now'}">
           <button class="qd-head" data-a="sq-open" data-t="${esc(key)}" aria-expanded="${open ? 'true' : 'false'}">
             <span class="qd-mark">${isDone ? '✓' : kind === 'late' ? '!' : ''}</span>
@@ -6310,8 +6320,13 @@ ${onceCard}
           save(); render(); toast(anyOn ? '↩ اتشال التعليم' : '✓ اتعلّم'); break;
         }
         save(); render(); if (r) toast((on ? '↩ ' : '✓ ') + r.text); break; }
-      case 'sched-done': { const d0 = t.dataset.d, k = t.dataset.k; S.qplan.schedDone = S.qplan.schedDone || {}; const m = (S.qplan.schedDone[d0] = S.qplan.schedDone[d0] || {}); m[k] = true; save(); render(); toast('اتعلّم ✓'); break; }
+      case 'sched-done': { const d0 = t.dataset.d, k = t.dataset.k, qs = schedQs(d0, k); S.qplan.schedDone = S.qplan.schedDone || {}; const m = (S.qplan.schedDone[d0] = S.qplan.schedDone[d0] || {}); const o = {}; for (const n of qs) o[n] = true; m[k] = o; save(); render(); toast('اتعلّم ✓'); break; }
       case 'sched-undo': { const d0 = t.dataset.d, k = t.dataset.k; if (S.qplan.schedDone && S.qplan.schedDone[d0]) delete S.qplan.schedDone[d0][k]; save(); render(); break; }
+      case 'sched-q': { const d0 = t.dataset.d, k = t.dataset.k, n = +t.dataset.q, qs = schedQs(d0, k); if (!qs.includes(n)) break;
+        S.qplan.schedDone = S.qplan.schedDone || {}; const dm = (S.qplan.schedDone[d0] = S.qplan.schedDone[d0] || {});
+        const cur = schedMarks(d0, k), o = {}; for (const qq of qs) if (cur[qq]) o[qq] = true;
+        const on = !o[n]; if (on) o[n] = true; else delete o[n];
+        dm[k] = o; save(); render(); toast(on ? '✓ ' + E.quartersText([n]) : '↩ اتشال التعليم'); break; }
       case 'sq-open': { const key = t.dataset.t, el = document.getElementById(key); const wasOpen = el ? !el.classList.contains('is-closed') : false; SQ_STATE.set(key, !wasOpen); if (el) el.classList.toggle('is-closed', wasOpen); const c = t.querySelector('.sq-caret'); if (c) c.classList.toggle('is-up', !wasOpen); t.setAttribute('aria-expanded', String(!wasOpen)); break; }
       case 'q-seg-undo': { const qs = String(t.dataset.qs || '').split(',').map(Number).filter(Boolean); const r = E.quranUntickSpan(S, today(), qs); save(); render(); if (r) toast('↩ رجع للورد: ' + r.text); break; }
       case 'q-tick': { const u = E.quranTick(S, today(), t.dataset.k); save(); render(); if (u) toast('✓ ' + E.quartersText(u.quarters)); break; }
@@ -6518,7 +6533,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612160335';
+    const BUILD = '202612160350';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
