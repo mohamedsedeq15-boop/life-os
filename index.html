@@ -569,6 +569,9 @@ body{
   .qd-head .sq-caret{margin-inline-start:2px}
   .qd .sq-body{padding-top:11px}
   .qd-late{font-size:10.5px;font-weight:800;color:var(--bad);margin-inline-start:7px}
+.kday{margin-top:10px} .kday-h{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.kday-late{border-inline-start-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 10%,var(--panel2))!important}
+.kday-late .tick{border-color:var(--bad)!important}
   /* 14 Dec (user): اليوم's text in the personal-work orange, on the dark surface */
   #view.tp{color:var(--c-work)}
   #view.tp h2,#view.tp strong,#view.tp b,#view.tp .qc-h strong{color:var(--c-work)}
@@ -4811,6 +4814,27 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <details class="vfold"><summary>كل الأوراد (${E.ar(P.n)})</summary><div class="vdays">${P.rows.map(r => `<div class="vday${r.late ? ' is-late' : ''}${r.on ? ' is-done' : ''}"><span>الورد ${E.ar(r.i)}</span><span class="vd">${fmtDate(r.d)}</span><button class="vdot${r.on ? ' on' : ''}" data-a="vird-tick" data-id="${id}" data-i="${r.i}" data-on="${r.on ? 1 : 0}" aria-label="الورد ${E.ar(r.i)}"></button></div>`).join('')}</div></details>
       ${form}</div>`;
   };
+  /** 19 Dec (user): ورد طلب العلم في شاشة اليوم — ورد اليوم بس (والمتأخر بالأحمر)، والتعليم فيه هو نفسه اللي في ملف الطلب. */
+  const kDayCard = d => {
+    const D = d || today(), out = [];
+    const its = ((S.knowledge || {}).items || []).filter(it => stOf(it) !== 'done');
+    for (const it of its) {
+      const rows = [];
+      if (it.vird && +it.vird.total && +it.vird.size) {
+        const P = virdPlan(it, D), u = V_UNIT[kColOf(it.track)] || 'درس';
+        for (const r of P.rows) if (r.late || r.now) rows.push({ late: r.late, lateDays: r.lateDays, done: r.on,
+          txt: `الورد ${E.ar(r.i)} · ${E.ar(P.size)} ${u}`, at: `data-a="vird-tick" data-id="${esc(it.id)}" data-i="${r.i}" data-on="${r.on ? 1 : 0}"` });
+      }
+      for (const w of (it.wirds || [])) for (const r of wirdRows(w))
+        if ((r.date === D || r.date < D) && !r.done) rows.push({ late: r.date < D, lateDays: E.daysBetween(r.date, D), done: false,
+          txt: wirdText(w, r), at: `data-a="k-wird" data-id="${esc(it.id)}" data-w="${esc(w.id)}" data-n="${r.n}"` });
+      if (!rows.length) continue;
+      const pr = wirdProgress(it);
+      out.push(`<div class="kday"><div class="kday-h"><b>${esc(it.title)}</b><span class="sp"></span><span class="small muted">${pr.total ? E.ar(pr.done) + '/' + E.ar(pr.total) : ''}</span></div>
+        ${rows.sort((a, b) => (a.late === b.late ? 0 : a.late ? -1 : 1)).map(r => `<div class="todo${r.late ? ' kday-late' : ''}"><button class="tick${r.done ? ' on' : ''}" ${r.at} aria-label="تم"></button><span class="t">${r.txt}${r.late ? `<span class="qd-late">متأخر ${r.lateDays === 1 ? 'يوم' : E.ar(r.lateDays) + ' أيام'}</span>` : ''}</span></div>`).join('')}</div>`);
+    }
+    return out.length ? out.join('') : '<div class="muted small">مفيش ورد مستحق النهارده في طلب العلم</div>';
+  };
   let BK_OPEN = '', EXEC_DAY = 0;
   /** 15 Dec (user): الآلية والتقييم — أسماء الكتب الشغالة في سطر، وتختار كتاب فتشوف دايرته وأوراده لوحده. */
   const knwExec = () => {
@@ -5112,13 +5136,15 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     <div class="card" style="margin-top:14px"><h2>إنجاز اليوم</h2><div class="row achv"><div class="ring" style="--p:${comp.pct}"><span>${E.ar(comp.pct)}٪</span></div><div class="achv-s"><div class="achv-n"><bdi>${E.ar(comp.done)}</bdi> من <bdi>${E.ar(comp.total)}</bdi></div></div></div></div>
       ${addedCard(d)}
       <div class="card" data-s="worship" style="margin-top:14px"><h2>الأوراد والعادات<span class="sp"></span><button class="btn sm ghost" data-a="wird-new" aria-label="إضافة ورد">＋ ورد</button></h2><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>
-    <div class="card" style="margin-top:14px"><h2>مواعيد اليوم<span class="sp"></span><button class="btn sm primary" data-a="day-add">＋ أضف مهمة أو موعد</button><button class="btn sm" data-a="replan">إعادة تخطيط اليوم</button></h2>
+    <div class="card" style="margin-top:14px"><h2>المواعيد<span class="sp"></span><button class="btn sm primary" data-a="day-add">＋ أضف مهمة أو موعد</button><button class="btn sm" data-a="replan">إعادة تخطيط اليوم</button></h2>
       <div class="tl">${[...items.map(b => [b.startMin, todayRow(b, d, n)]), ...E.extraDone(S, d).map(l => [E.toMin(l.start || '00:00'), extraRow(l)])].sort((x, y) => x[0] - y[0]).map(x => x[1]).join('')}</div>
-      ${todoInline(d)}
-      ${removedLine(d)}
       ${plan.postponed.length ? `<div class="small muted" style="margin-top:8px">لم يتسع له اليوم: ${plan.postponed.map(p => esc(p.title) + ' (' + esc(p.reason.split(' — ')[0]) + ')').join('، ')}</div>` : ''}
       <div class="small muted" style="margin-top:6px">الصلوات والقيلولة محجوزة ولا تظهر هنا، وحصص القرآن في عنصر «القرآن» تحت. <a href="#day">الجدول الكامل</a></div>
     </div>
+
+    <div class="card" style="margin-top:14px"><h2>المهام</h2>${todoInline(d)}${removedLine(d)}</div>
+
+    <div class="card" style="margin-top:14px"><h2>طلب العلم</h2>${kDayCard(d)}</div>
 
     <div style="margin-top:14px"></div>${quranElement(d)}
     <div style="margin-top:14px"></div>${sleepCard(d)}`;
@@ -6571,7 +6597,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612190930';
+    const BUILD = '202612191610';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
