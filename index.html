@@ -569,6 +569,23 @@ body{
   .qd-head .sq-caret{margin-inline-start:2px}
   .qd .sq-body{padding-top:11px}
   .qd-late{font-size:10.5px;font-weight:800;color:var(--bad);margin-inline-start:7px}
+.acc-prices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acc-p{display:flex;flex-direction:column;gap:3px}
+.acc-p span{font-size:12px;color:var(--ink2)}
+.acc-p input,.acc-n,.acc-name input,.acc-name textarea{padding:7px 8px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;width:100%}
+.acc-at{margin-top:8px;max-width:220px}
+.acc-v{white-space:nowrap;font-weight:700}
+.acc-kind{min-width:0;width:100%}
+.acc-tbl{table-layout:fixed}
+.acc-tbl input,.acc-tbl select{width:100%;min-width:0}
+.acc-n{min-width:104px}
+.acc-name{min-width:140px}
+.acc-x{border:0;background:transparent;color:var(--muted);font-size:15px;padding:0 4px;margin-inline-start:6px;cursor:pointer}
+.acc-name{display:flex;align-items:center;gap:6px}
+.acc-dir{flex:none;border:1px solid var(--line2);background:var(--panel);color:var(--ink2);border-radius:8px;font:inherit;font-size:11.5px;padding:4px 7px;cursor:pointer}
+.acc-dir.on{border-color:var(--bad);color:var(--bad)}
+.acc-paid{white-space:nowrap}
+.acc-net{margin-top:10px;font-size:13px}
 .kday{margin-top:10px} .kday-h{display:flex;align-items:center;gap:8px;margin-bottom:2px}
 .kday-late{border-inline-start-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 10%,var(--panel2))!important}
 .kday-late .tick{border-color:var(--bad)!important}
@@ -979,7 +996,7 @@ a.qm-hz{text-decoration:none;color:inherit}
 a.qm-tag{text-decoration:none}
 
 
-@media (max-width:760px){ #nav{grid-template-columns:repeat(7,minmax(0,1fr))!important} #nav .navas{flex-direction:column!important;gap:3px!important;padding:6px 2px!important;font-size:10.5px!important} }
+@media (max-width:760px){ #nav{grid-template-columns:repeat(8,minmax(0,1fr))!important} #nav a,#nav .navas{flex-direction:column!important;gap:3px!important;padding:6px 1px!important;font-size:9.5px!important} #nav .n{font-size:14px!important} }
 
 @media (max-width:760px){ .ktbl td[data-h]::before{content:attr(data-h)!important;display:block!important;font-weight:700!important;font-size:12.5px!important;color:var(--muted)!important;margin:0 0 6px!important;padding:0 0 5px!important;border-bottom:1px solid var(--line2)!important} }
 
@@ -2567,6 +2584,18 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       newLeft: rows.reduce((a, r) => a + r.c.length, 0), secEnd: qSecEnd() };
   }
   /** 16 Dec (user): تاريخ رمضان ١٤٤٨ واحد بس — أي قيمة قديمة في الحالة بترجع للثابت ده. */
+  /** 22 Dec (user): قسم «الحسابات» — أرصدة بأسعار، التزامات، مشتريات. إضافة بحتة، بتتحفظ على جهازه. */
+  function seedAccounts(state) {
+    if (state.accounts) return false;
+    const t = dateStr(new Date());
+    state.accounts = {
+      prices: { g21: 5780, g24: 6606, usd: 54.57, sar: 14.4848, at: t },
+      balances: [{ id: 'ab1', kind: 'g24', qty: 20 }, { id: 'ab2', kind: 'usd', qty: 300 }, { id: 'ab3', kind: 'sar', qty: 1700 }, { id: 'ab4', kind: 'cash', qty: 0 }],
+      debts: [{ id: 'ad1', name: 'أحمد خلف', amount: 159765, dir: 'me', paid: false }],
+      buys: [],
+    };
+    return true;
+  }
   function seedQuranV18(state) {
     const q = state.qplan; if (!q) return false;
     const canon = '2027-02-08';
@@ -3198,6 +3227,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     seedQuranV16(state);
     seedQuranV17(state);
     seedQuranV18(state);
+    seedAccounts(state);
     seedBiz(state);
     seedTodos(state, dateStr(new Date()));
     return state;
@@ -4045,9 +4075,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   };
 
   // ------------------------------------------------------------- sections
-  const MAIN = [['today', 'اليوم'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['cal', 'التقويم'], ['files', 'الملفات'], ['settings', 'الإعدادات']];
+  const MAIN = [['today', 'اليوم'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['cal', 'التقويم'], ['files', 'الملفات'], ['accounts', 'الحسابات'], ['settings', 'الإعدادات']];
   const SECTIONS = [
-    ['today', 'اليوم'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['goals2', 'الأهداف: الأرشيف والشهر'], ['files', 'الملفات'], ['file', 'الملف'], ['appts', 'المواعيد الثابتة'], ['report', 'التقرير'],
+    ['today', 'اليوم'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['accounts', 'الحسابات'], ['goals2', 'الأهداف: الأرشيف والشهر'], ['files', 'الملفات'], ['file', 'الملف'], ['appts', 'المواعيد الثابتة'], ['report', 'التقرير'],
     ['home', 'لوحة التحكم'], ['day', 'التخطيط اليومي'], ['week', 'التخطيط الأسبوعي'], ['goals', 'الأهداف طويلة المدى'],
     ['projects', 'المشروعات'], ['phd', 'المشروع العلمي والبحث العلمي'], ['quran', 'حفظ القرآن ومراجعته'], ['qmap', 'خريطة السور'], ['qmapall', 'خريطة القرآن'], ['qhizb', 'خريطة الحزب'], ['qlearn', 'ربع ربع'], ['qdrill', 'اختبر نفسك'], ['books', 'الكتب والمتون والدروس'],
     ['work', 'العمل والعملاء والدخل'], ['family', 'الأسرة والحياة الشخصية'], ['health', 'الصحة والنوم والطاقة'], ['time', 'إدارة الوقت وتحليله'],
@@ -5095,7 +5125,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   };
 
   // ============================================================= v2 (simple) views
-  const NAV_ICON = { today: '◉', week2: '▦', month: '◫', cal: '▣', goals2: '◎', files: '▤', report: '▥', settings: '⚙' };
+  const NAV_ICON = { today: '◉', week2: '▦', month: '◫', cal: '▣', goals2: '◎', files: '▤', accounts: '₪', report: '▥', settings: '⚙' };
   const fileColor = id => (E.FILES.find(f => f.id === id) || {}).color || '#999';
   /** 14 Dec (user): ملف العبادات keeps الأهداف and adds an evaluation of the daily awrad marked in اليوم. */
   function wardEval() {
@@ -5290,6 +5320,53 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <form class="row" data-form="g-add" data-file="${f.id}" style="margin-top:6px"><input type="text" name="title" placeholder="هدف جديد في ${f.name}" required style="flex:1"><button class="btn sm">إضافة</button></form></div>`; }).join('')}</div>`;
   };
 
+  /** 22 Dec (user): «الحسابات» — ٤ أسعار فوق، وجدول أرصدة بالقيمة محسوبة، والتزامات والمشتريات. تنظيم مش محاسبة. */
+  const ACC_KINDS = [['g24', 'ذهب ٢٤'], ['g21', 'ذهب ٢١'], ['usd', 'دولار'], ['sar', 'ريال'], ['cash', 'نقد']];
+  const accMoney = n => E.ar(Math.round((+n || 0)).toLocaleString('en-US').replace(/,/g, '٬'));
+  const accPriceOf = (k, P) => k === 'g21' ? +P.g21 || 0 : k === 'g24' ? +P.g24 || 0 : k === 'usd' ? +P.usd || 0 : k === 'sar' ? +P.sar || 0 : 1;
+  const accVal = (b, P) => (+b.qty || 0) * accPriceOf(b.kind, P);
+  V.accounts = () => {
+    const A = S.accounts || {}, P = A.prices || {}, bal = A.balances || [], debts = A.debts || [], buys = A.buys || [];
+    const total = bal.reduce((x, b) => x + accVal(b, P), 0);
+    const mine = debts.filter(d => d.dir !== 'on' && !d.paid).reduce((x, d) => x + (+d.amount || 0), 0);
+    const onMe = debts.filter(d => d.dir === 'on' && !d.paid).reduce((x, d) => x + (+d.amount || 0), 0);
+    const pr = (k, label) => `<label class="acc-p"><span>${label}</span><input type="number" inputmode="decimal" step="any" data-a="acc-price" data-k="${k}" value="${P[k] == null ? '' : P[k]}"></label>`;
+    const xBtn = (t, id) => `<button class="acc-x" data-a="acc-del" data-t="${t}" data-id="${esc(id)}" aria-label="مسح">×</button>`;
+    return `<div class="card"><h2>الأرصدة</h2>
+      <div class="acc-prices">${pr('g21', 'جرام ذهب ٢١')}${pr('g24', 'جرام ذهب ٢٤')}${pr('usd', 'الدولار')}${pr('sar', 'الريال')}</div>
+      <label class="acc-p acc-at"><span>آخر تحديث للأسعار</span><input type="date" data-a="acc-at" value="${P.at || ''}" lang="ar-EG" dir="ltr"></label>
+      <div class="tblwrap" style="margin-top:10px"><table class="acc-tbl"><colgroup><col style="width:34%"><col style="width:26%"><col style="width:40%"></colgroup>
+        <thead><tr><th>الحاجة</th><th>الكمية</th><th>القيمة</th></tr></thead>
+        <tbody>${bal.map(b => `<tr>
+          <td><select class="ksel acc-kind" data-a="acc-kind" data-id="${esc(b.id)}">${ACC_KINDS.map(([k, n]) => `<option value="${k}" ${b.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+          <td><input type="number" inputmode="decimal" step="any" class="acc-n" data-a="acc-qty" data-id="${esc(b.id)}" value="${b.qty == null ? '' : b.qty}"></td>
+          <td class="acc-v">${accMoney(accVal(b, P))}${xBtn('bal', b.id)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted small">مفيش أسطر</td></tr>'}</tbody>
+        <tfoot><tr><th>الإجمالي</th><th></th><th class="acc-v">${accMoney(total)}</th></tr></tfoot>
+      </table></div>
+      <button class="btn sm" data-a="acc-add" data-t="bal">＋ سطر</button>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>الالتزامات</h2>
+      <div class="tblwrap"><table class="acc-tbl"><colgroup><col style="width:50%"><col style="width:30%"><col style="width:20%"></colgroup>
+        <thead><tr><th>الاسم</th><th>المبلغ</th><th>اتدفع؟</th></tr></thead>
+        <tbody>${debts.map(d => `<tr>
+          <td><div class="acc-name"><button class="acc-dir${d.dir === 'on' ? ' on' : ''}" data-a="acc-dir" data-id="${esc(d.id)}">${d.dir === 'on' ? 'عليّا' : 'ليّا'}</button><input type="text" data-a="acc-dname" data-id="${esc(d.id)}" value="${esc(d.name || '')}" placeholder="الاسم"></div></td>
+          <td><input type="number" inputmode="decimal" step="any" class="acc-n" data-a="acc-amt" data-id="${esc(d.id)}" value="${d.amount == null ? '' : d.amount}"></td>
+          <td class="acc-paid"><input type="checkbox" data-a="acc-paid" data-id="${esc(d.id)}" ${d.paid ? 'checked' : ''}>${xBtn('debt', d.id)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted small">مفيش التزامات</td></tr>'}</tbody>
+      </table></div>
+      <div class="acc-net">ليّا <b>${accMoney(mine)}</b> · عليّا <b>${accMoney(onMe)}</b> · الصافي <b>${accMoney(mine - onMe)}</b></div>
+      <button class="btn sm" data-a="acc-add" data-t="debt">＋ سطر</button>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>المشتريات</h2>
+      <div class="tblwrap"><table class="acc-tbl"><colgroup><col style="width:50%"><col style="width:30%"><col style="width:20%"></colgroup>
+        <thead><tr><th>الصنف</th><th>بكام</th><th>جبته؟</th></tr></thead>
+        <tbody>${buys.map(b => `<tr>
+          <td><input type="text" data-a="acc-bitem" data-id="${esc(b.id)}" value="${esc(b.item || '')}" placeholder="الصنف"></td>
+          <td><input type="number" inputmode="decimal" step="any" class="acc-n" data-a="acc-bprice" data-id="${esc(b.id)}" value="${b.price == null ? '' : b.price}"></td>
+          <td class="acc-paid"><input type="checkbox" data-a="acc-bgot" data-id="${esc(b.id)}" ${b.got ? 'checked' : ''}>${xBtn('buy', b.id)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted small">مفيش مشتريات</td></tr>'}</tbody>
+      </table></div>
+      <button class="btn sm" data-a="acc-add" data-t="buy">＋ سطر</button>
+    </div>`;
+  };
   V.files = () => {
     return `<div class="card" style="margin-bottom:10px"><div class="small">التعليم على المهام من صفحة <a href="#today">اليوم</a>. الحسابات والفلوس في الشيتات، والمهام والمشتريات في مهام جوجل؛ هنا التطوير بس.</div></div><div class="row noprint" style="margin-bottom:10px"><a class="btn" href="#goals2">أرشيف الأهداف</a><a class="btn" href="#report">تقرير الأسبوع</a></div><div class="grid g3">${E.FILES.filter(f => f.id !== 'charity').map(f => { if (f.id === 'work') return bizTile(); const gs = (S.bigGoals || []).filter(g => g.file === f.id), m = gs.filter(g => g.status === 'month').length;
       const [ws, we] = E.periodRange('week', today()); const mins = S.logs.filter(l => f.areas.includes(l.area) && l.date >= ws && l.date <= we).reduce((a, l) => a + l.minutes, 0);
@@ -6345,6 +6422,14 @@ ${onceCard}
         K.items.push({ id: E.uid('k'), track: col[0], origin: tr, title: q.title, status: 'active', when: '', prep: '', steps: [], note: '', ord: list.length });
         K.queue = K.queue.filter(x => x.id !== q.id); save(); render(); toast('اتنقلت لـ ' + kColName(tr)); break; }
       case 'q-del': { S.knowledge.queue = (S.knowledge.queue || []).filter(x => x.id !== t.dataset.id); save(); render(); break; }
+      case 'acc-add': { const A = (S.accounts = S.accounts || {}), id = 'a' + Math.random().toString(36).slice(2, 9), k = t.dataset.t;
+        if (k === 'bal') (A.balances = A.balances || []).push({ id, kind: 'cash', qty: 0 });
+        else if (k === 'debt') (A.debts = A.debts || []).push({ id, name: '', amount: 0, dir: 'me', paid: false });
+        else (A.buys = A.buys || []).push({ id, item: '', price: 0, got: false });
+        save(); render(); break; }
+      case 'acc-del': { const A = S.accounts || {}, k = t.dataset.t, key = k === 'bal' ? 'balances' : k === 'debt' ? 'debts' : 'buys';
+        A[key] = (A[key] || []).filter(x => x.id !== t.dataset.id); save(); render(); break; }
+      case 'acc-dir': { const d = ((S.accounts || {}).debts || []).find(x => x.id === t.dataset.id); if (d) { d.dir = d.dir === 'on' ? 'me' : 'on'; save(); render(); } break; }
       case 'vday-pick': { const f = t.closest('form'), inp = f && f.querySelector('input[name=daysList]'); if (!inp) break;
         const set = new Set(String(inp.value || '').split(',').filter(x => x !== '').map(Number)); const i = +t.dataset.i;
         if (set.has(i)) set.delete(i); else set.add(i);
@@ -6425,6 +6510,23 @@ ${onceCard}
       case 'idea-del': if (confirm('حذف الفكرة؟')) { S.ideas = S.ideas.filter(x => x.id !== t.dataset.id); save(); render(); } break;
       case 'cal-sync': syncCalendarLive(); break;
     }
+  });
+  // 22 Dec (user): حقول «الحسابات» — بتتحفظ على جهازه زي باقي التطبيق
+  document.addEventListener('change', e => {
+    const t = e.target.closest('[data-a^="acc-"]'); if (!t) return;
+    const A = (S.accounts = S.accounts || {}), P = (A.prices = A.prices || {});
+    const a = t.dataset.a, id = t.dataset.id, row = arr => (arr || []).find(x => x.id === id);
+    if (a === 'acc-price') P[t.dataset.k] = +t.value || 0;
+    else if (a === 'acc-at') P.at = t.value;
+    else if (a === 'acc-kind') { const b = row(A.balances); if (b) b.kind = t.value; }
+    else if (a === 'acc-qty') { const b = row(A.balances); if (b) b.qty = +t.value || 0; }
+    else if (a === 'acc-dname') { const d = row(A.debts); if (d) d.name = t.value; }
+    else if (a === 'acc-amt') { const d = row(A.debts); if (d) d.amount = +t.value || 0; }
+    else if (a === 'acc-paid') { const d = row(A.debts); if (d) d.paid = t.checked; }
+    else if (a === 'acc-bitem') { const b = row(A.buys); if (b) b.item = t.value; }
+    else if (a === 'acc-bprice') { const b = row(A.buys); if (b) b.price = +t.value || 0; }
+    else if (a === 'acc-bgot') { const b = row(A.buys); if (b) b.got = t.checked; }
+    save(); if (!/dname|bitem|at$/.test(a)) render();
   });
   document.addEventListener('change', e => {
     const t = e.target, a = t.dataset.a; if (!a) return;
@@ -6611,7 +6713,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612221020';
+    const BUILD = '202612221430';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
