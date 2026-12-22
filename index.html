@@ -591,15 +591,22 @@ body{
 .acc-sec .acc-h{color:var(--sc2);margin:0 0 6px;font-size:14px;font-weight:700}
 .acc-sec .acc-sum{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding-top:6px;font-size:13px;font-weight:700;color:var(--sc2);border-top:1px dashed color-mix(in srgb,var(--sc2) 40%,transparent)}
 .acc-sec .acc-sum span{font-weight:600;opacity:.9}
-.acc-net{margin-top:22px;font-size:13px;padding:13px 14px;border-radius:13px;border:1px solid color-mix(in srgb,var(--info) 45%,var(--line2));background:color-mix(in srgb,var(--info) 7%,var(--panel2));box-shadow:0 2px 8px rgba(0,0,0,.22);display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;line-height:1.9}
-.acc-net b{font-weight:700;font-variant-numeric:tabular-nums}
+.acc-net{margin-top:22px;font-size:12.5px;padding:12px;border-radius:13px;border:1px solid color-mix(in srgb,var(--info) 45%,var(--line2));background:color-mix(in srgb,var(--info) 7%,var(--panel2));box-shadow:0 2px 8px rgba(0,0,0,.22);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acc-net span{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:5px 9px;border-radius:9px;background:color-mix(in srgb,var(--panel) 55%,transparent);font-weight:600}
+.acc-net b{font-weight:700;font-variant-numeric:tabular-nums;font-size:13.5px}
 .acc-net .n-mine b{color:var(--info)}
 .acc-net .n-owed b{color:var(--ok)}
 .acc-net .n-owe b{color:var(--bad)}
-.acc-net .n-net{margin-inline-start:auto;padding-inline-start:10px;border-inline-start:1px solid color-mix(in srgb,var(--info) 30%,var(--line2))}
+.acc-net .n-net{background:color-mix(in srgb,var(--accent) 15%,var(--panel2))}
 .acc-net .n-net b{color:var(--accent);font-size:14.5px}
 .acc-h{margin:14px 0 4px;font-size:13.5px;color:var(--ink2)}
 .acc-addb{margin-top:6px}
+.acc-tbl-4 input,.acc-tbl-4 select{font-size:11.5px;padding:5px 4px}
+.acc-tbl-4 select{padding:5px 0 5px 2px;font-size:11px}
+.acc-tbl-4 th{font-size:11.5px}
+.acc-tbl-4 .acc-n{min-width:0}
+.acc-tbl-4 .acc-v{font-size:11.5px}
+.acc-tbl-4 .acc-x{padding:0 1px;font-size:13px;margin-inline-start:2px}
 .acc-tbl .bc-paid{display:flex;align-items:center;gap:4px}
 .acc-tbl .bc-paid select{flex:1 1 auto;width:auto;min-width:0}
 .acc-tbl .bc-paid .acc-x{flex:none;margin-inline-start:0}
@@ -2610,9 +2617,16 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       v: 2,
       prices: { g21: 5780, g24: 6606, usd: 54.57, sar: 14.4848, at: t },
       mine: [{ id: 'ab1', kind: 'g24', qty: 20 }, { id: 'ab2', kind: 'usd', qty: 300 }, { id: 'ab3', kind: 'sar', qty: 1700 }, { id: 'ab4', kind: 'cash', qty: 0 }],
-      owed: [{ id: 'ad1', name: 'أحمد خلف', amount: 159765 }],
+      owed: [{ id: 'ad1', name: 'أحمد خلف', kind: 'cash', qty: 40000 }, { id: 'ad2', name: 'أحمد خلف', kind: 'g21', qty: 16 }, { id: 'ad3', name: 'أحمد خلف', kind: 'usd', qty: 500 }],
       owe: [], fixed: [], buys: [],
     };
+    return true;
+  }
+  /** 22 Dec (user): «ليّا» و«عليّا» بقوا الجهة | الحاجة | الكمية | القيمة — أي سطر قديم بيتحول سطر نقد بنفس المبلغ. */
+  function seedAccountsV3(state) {
+    const A = state.accounts; if (!A || A.v === 3) return false;
+    const conv = rows => (rows || []).map(d => d.kind ? d : { id: d.id, name: d.name || '', kind: 'cash', qty: +d.amount || 0 });
+    A.owed = conv(A.owed); A.owe = conv(A.owe); A.v = 3;
     return true;
   }
   /** 22 Dec (user): التقسيم الجديد — عندي / ليّا / عليّا، والالتزامات للشهري الثابت بس. */
@@ -3262,6 +3276,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     seedQuranV18(state);
     seedAccounts(state);
     seedAccountsV2(state);
+    seedAccountsV3(state);
     seedBiz(state);
     seedTodos(state, dateStr(new Date()));
     return state;
@@ -5363,8 +5378,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const A = S.accounts || {}, P = A.prices || {};
     const mine = A.mine || [], owed = A.owed || [], owe = A.owe || [], fixed = A.fixed || [], buys = A.buys || [];
     const sumMine = mine.reduce((x, b) => x + accVal(b, P), 0);
-    const sumOwed = owed.reduce((x, b) => x + (+b.amount || 0), 0);
-    const sumOwe = owe.reduce((x, b) => x + (+b.amount || 0), 0);
+    const sumOwed = owed.reduce((x, b) => x + accVal(b, P), 0);
+    const sumOwe = owe.reduce((x, b) => x + accVal(b, P), 0);
     const pr = (k, label) => `<label class="acc-p"><span>${label}</span><input type="number" inputmode="decimal" step="any" data-a="acc-price" data-k="${k}" value="${P[k] == null ? '' : P[k]}"></label>`;
     const xBtn = (t, id) => `<button class="acc-x" data-a="acc-del" data-t="${t}" data-id="${esc(id)}" aria-label="مسح">×</button>`;
     const addBtn = (t, label) => `<button class="btn sm acc-addb" data-a="acc-add" data-t="${t}">＋ ${label}</button>`;
@@ -5376,19 +5391,20 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <td><input type="number" inputmode="decimal" step="any" class="acc-n" data-a="acc-mqty" data-id="${esc(b.id)}" value="${b.qty == null ? '' : b.qty}"></td>
         <td class="acc-v">${accMoney(accVal(b, P))}${xBtn('mine', b.id)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted small">مفيش أسطر</td></tr>'}</tbody>
       </table></div><div class="acc-sum"><span>إجمالي عندي</span><b>${accMoney(sumMine)}</b></div>${addBtn('mine', 'سطر')}`;
-    const peopleTbl = (key, rows, sum, ph) => `<div class="tblwrap"><table class="acc-tbl"><colgroup><col style="width:50%"><col style="width:30%"><col style="width:20%"></colgroup>
-      ${head('الحاجة', 'الكمية', 'القيمة')}
+    const peopleTbl = (key, rows, sum, ph) => `<div class="tblwrap"><table class="acc-tbl acc-tbl-4"><colgroup><col style="width:25%"><col style="width:32%"><col style="width:16%"><col style="width:27%"></colgroup>
+      ${`<thead><tr><th>الجهة</th><th>الحاجة</th><th>الكمية</th><th>القيمة</th></tr></thead>`}
       <tbody>${rows.map(d => `<tr>
         <td><input type="text" data-a="acc-${key}name" data-id="${esc(d.id)}" value="${esc(d.name || '')}" placeholder="${ph}"></td>
-        <td><input type="number" inputmode="decimal" step="any" class="acc-n" data-a="acc-${key}amt" data-id="${esc(d.id)}" value="${d.amount == null ? '' : d.amount}"></td>
-        <td class="acc-v">${accMoney(d.amount)}${xBtn(key, d.id)}</td></tr>`).join('') || `<tr><td colspan="3" class="muted small">مفيش أسطر</td></tr>`}</tbody>
+        <td><select class="ksel acc-kind" data-a="acc-${key}kind" data-id="${esc(d.id)}">${ACC_KINDS.map(([k, n]) => `<option value="${k}" ${d.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+        <td><input type="number" inputmode="decimal" step="any" class="acc-n" data-a="acc-${key}qty" data-id="${esc(d.id)}" value="${d.qty == null ? '' : d.qty}"></td>
+        <td class="acc-v">${accMoney(accVal(d, P))}${xBtn(key, d.id)}</td></tr>`).join('') || `<tr><td colspan="4" class="muted small">مفيش أسطر</td></tr>`}</tbody>
       </table></div><div class="acc-sum"><span>إجمالي ${key === 'owed' ? 'ليّا' : 'عليّا'}</span><b>${accMoney(sum)}</b></div>${addBtn(key, 'سطر')}`;
     return `<div class="card"><h2>الأرصدة</h2>
       <div class="acc-prices">${pr('g21', 'جرام ذهب ٢١')}${pr('g24', 'جرام ذهب ٢٤')}${pr('usd', 'الدولار')}${pr('sar', 'الريال')}</div>
       <label class="acc-p acc-at"><span>آخر تحديث للأسعار</span><input type="date" data-a="acc-at" value="${P.at || ''}" lang="ar-EG" dir="ltr"></label>
       <div class="acc-sec acc-sec-mine"><h3 class="acc-h">عندي</h3>${mineTbl}</div>
-      <div class="acc-sec acc-sec-owed"><h3 class="acc-h">ليّا</h3>${peopleTbl('owed', owed, sumOwed, 'الاسم')}</div>
-      <div class="acc-sec acc-sec-owe"><h3 class="acc-h">عليّا</h3>${peopleTbl('owe', owe, sumOwe, 'الاسم')}</div>
+      <div class="acc-sec acc-sec-owed"><h3 class="acc-h">ليّا</h3>${peopleTbl('owed', owed, sumOwed, 'الجهة')}</div>
+      <div class="acc-sec acc-sec-owe"><h3 class="acc-h">عليّا</h3>${peopleTbl('owe', owe, sumOwe, 'الجهة')}</div>
       <div class="acc-net"><span class="n-mine">عندي <b>${accMoney(sumMine)}</b></span><span class="n-owed">ليّا <b>${accMoney(sumOwed)}</b></span><span class="n-owe">عليّا <b>${accMoney(sumOwe)}</b></span><span class="n-net">الصافي <b>${accMoney(sumMine + sumOwed - sumOwe)}</b></span></div>
     </div>
     <div class="card" style="margin-top:14px"><h2>الالتزامات</h2>
@@ -6486,8 +6502,8 @@ ${onceCard}
       case 'q-del': { S.knowledge.queue = (S.knowledge.queue || []).filter(x => x.id !== t.dataset.id); save(); render(); break; }
       case 'acc-add': { const A = (S.accounts = S.accounts || {}), id = 'a' + Math.random().toString(36).slice(2, 9), k = t.dataset.t;
         if (k === 'mine') (A.mine = A.mine || []).push({ id, kind: 'cash', qty: 0 });
-        else if (k === 'owed') (A.owed = A.owed || []).push({ id, name: '', amount: 0 });
-        else if (k === 'owe') (A.owe = A.owe || []).push({ id, name: '', amount: 0 });
+        else if (k === 'owed') (A.owed = A.owed || []).push({ id, name: '', kind: 'cash', qty: 0 });
+        else if (k === 'owe') (A.owe = A.owe || []).push({ id, name: '', kind: 'cash', qty: 0 });
         else if (k === 'fixed') (A.fixed = A.fixed || []).push({ id, name: '', amount: 0, paid: false });
         else (A.buys = A.buys || []).push({ id, item: '', price: 0, got: false });
         save(); render(); break; }
@@ -6598,9 +6614,11 @@ ${onceCard}
     else if (a === 'acc-mkind') { const b = row(A.mine); if (b) b.kind = t.value; }
     else if (a === 'acc-mqty') { const b = row(A.mine); if (b) b.qty = +t.value || 0; }
     else if (a === 'acc-owedname') { const d = row(A.owed); if (d) d.name = t.value; }
-    else if (a === 'acc-owedamt') { const d = row(A.owed); if (d) d.amount = +t.value || 0; }
-    else if (a === 'acc-owname') { const d = row(A.owe); if (d) d.name = t.value; }
-    else if (a === 'acc-oamt') { const d = row(A.owe); if (d) d.amount = +t.value || 0; }
+    else if (a === 'acc-owedkind') { const d = row(A.owed); if (d) d.kind = t.value; }
+    else if (a === 'acc-owedqty') { const d = row(A.owed); if (d) d.qty = +t.value || 0; }
+    else if (a === 'acc-owename' || a === 'acc-owname') { const d = row(A.owe); if (d) d.name = t.value; }
+    else if (a === 'acc-owekind') { const d = row(A.owe); if (d) d.kind = t.value; }
+    else if (a === 'acc-oweqty') { const d = row(A.owe); if (d) d.qty = +t.value || 0; }
     else if (a === 'acc-fname') { const d = row(A.fixed); if (d) d.name = t.value; }
     else if (a === 'acc-famt') { const d = row(A.fixed); if (d) d.amount = +t.value || 0; }
     else if (a === 'acc-fpaid') { const d = row(A.fixed); if (d) d.paid = t.checked; }
@@ -6794,7 +6812,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612221510';
+    const BUILD = '202612221535';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
