@@ -542,7 +542,9 @@ body{
   .sq-grp-h{font-size:10.5px;font-weight:700;color:var(--muted);margin:0 2px 7px;text-align:start}
   .sq{min-height:62px;border-radius:11px;border:1.5px solid var(--line2);background:var(--panel);color:#9a9484;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:6px 4px;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
   .sq-n{font-size:11px;font-weight:800;line-height:1;opacity:.9}
-  .sq-w{font-size:9.5px;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .sq-ord{font-size:8.5px;line-height:1;opacity:.75;color:var(--muted)}
+.sq.on .sq-ord{color:#fff;opacity:.9}
+.sq-w{font-size:9.5px;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
   .sq.on{background:var(--ok);border-color:var(--ok);color:#fff}
   .sq.off{background:var(--panel);border-color:var(--line2);color:var(--muted)}
   .sq-bar{height:6px;border-radius:999px;background:#eee9df;overflow:hidden;margin-top:9px}
@@ -2138,6 +2140,10 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   const qSno = q => q === 1 ? 2 : Q_QUARTERS[q - 1][0]; // the first quarter (الفاتحة + البقرة ١–٢٥) counts as البقرة's first
   const qPage = q => Q_QUARTERS[q - 1][2], qSurah = q => Q_SURAH[qSno(q) - 1][1];
   const qSurahCount = q => { let n = 0; for (let i = 1; i <= 240; i++) if (qSno(i) === qSno(q)) n++; return n; };
+  /** 24 Dec (user): اللافتة تعرض الآية بدل رقم الربع — «البقرة ٢٥٣ · ربع ١٧» (بيانات تنزيل زي ما هي). */
+  const qAyah = q => Q_QUARTERS[q - 1][1];
+  const qLabel = q => `${Q_SURAH[Q_QUARTERS[q - 1][0] - 1][1]} ${ar(qAyah(q))}`;
+  const qOrdText = q => `ربع ${ar(qIndexInSurah(q))}`;
   const qIndexInSurah = q => { let n = 1; for (let i = q - 1; i >= 1 && qSno(i) === qSno(q); i--) n++; return n; };
   const quartersText = qs => { // [3,4,5] → «البقرة: الربع ٣–٥» ; quarters are labelled by the surah they start in
     const runs = []; for (const q of qs) { const r = runs[runs.length - 1], s = qSurah(q), i = qIndexInSurah(q); if (r && r.last === q - 1 && r.s === s) { r.b = i; r.last = q; } else runs.push({ s, a: i, b: i, last: q }); }
@@ -3463,7 +3469,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   }
 
   const API = { Q_QUARTERS, qSections, AREAS, CATS, AREA_TO_CAT, DAY_NAMES, SLOT, hm, toMin, dateStr, parseDate, addDays, weekday, localStamp, relMin, daysBetween, weekStart, range, uid, clone, ar, fmtDur, hash,
-    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, qIndexInSurah, qHead, qSurah, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, seedQuranV6, seedQuranV7, seedQuranV8, seedQuranV9, seedQuranV10, ayahSpan, weekOf, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranTickQuarter, qOld, qRecitedDone, qSecEnd, qSurahEnd, qDispEnd, Q_JUZQ, qReviewPool, qNearPool, qSegments, qChunks, qWeekWird, quranTickSpan, quranUntickSpan, quranTickRQuarter, quranUntickRQuarter, quranUndo, quranUndoEntry, quranUndoQuarter, qTickedToday, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addDevGoal, setGoalDone, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
+    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, qIndexInSurah, qAyah, qLabel, qOrdText, qHead, qSurah, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, seedQuranV6, seedQuranV7, seedQuranV8, seedQuranV9, seedQuranV10, ayahSpan, weekOf, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranTickQuarter, qOld, qRecitedDone, qSecEnd, qSurahEnd, qDispEnd, Q_JUZQ, qReviewPool, qNearPool, qSegments, qChunks, qWeekWird, quranTickSpan, quranUntickSpan, quranTickRQuarter, quranUntickRQuarter, quranUndo, quranUndoEntry, quranUndoQuarter, qTickedToday, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addDevGoal, setGoalDone, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
     eventsOn, eventView, planDay, savePlan, currentPlan, replanDay, diffPlans, capacity, taskInstances, logActivity, addIncident, addEnergy, instanceDone,
     periodRange, analyze, reportText, weekStats, weekReview, suggest, REVIEW_AREAS, assistant, assistantContext, pearson };
   g.LifeOS = API;
@@ -5595,7 +5601,7 @@ ${onceCard}
         const qs = r[k], key = 's:' + k + ':' + r.d, open = sqIsOpen(key, qs.length), grp = [];
         for (const n of qs) { const h = Math.floor((n - 1) / 4) + 1, last = grp[grp.length - 1]; if (last && last.h === h) last.items.push(n); else grp.push({ h: h, items: [n] }); }
         const marks = schedMarks(r.d, k), cnt = qs.filter(n => marks[n]).length, isDone = qs.length > 0 && cnt === qs.length;
-        const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq ${marks[n] ? 'on' : 'off'}" data-a="sched-q" data-k="${k}" data-d="${esc(r.d)}" data-q="${n}"><span class="sq-n sq-name">${esc(E.qSurah(n))} ${E.ar(E.qIndexInSurah(n))}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
+        const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq ${marks[n] ? 'on' : 'off'}" data-a="sched-q" data-k="${k}" data-d="${esc(r.d)}" data-q="${n}"><span class="sq-n sq-name">${esc(E.qLabel(n))}</span><span class="sq-ord">${E.qOrdText(n)}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
         const tag = isDone ? '<span class="qc-tag ok">✓ تم</span>' : cnt > 0 ? `<span class="qc-tag ok">${E.ar(cnt)} من ${E.ar(qs.length)}</span>` : kind === 'late' ? `<span class="qd-late">${lateLabel(E.daysBetween(r.d, d))}</span>` : '';
         return `<li class="qd qd-fold ${isDone ? 'is-done' : kind === 'late' ? 'is-late' : 'is-now'}">
           <button class="qd-head" data-a="sq-open" data-t="${esc(key)}" aria-expanded="${open ? 'true' : 'false'}">
@@ -5678,7 +5684,7 @@ ${onceCard}
       const grp = [];                                            // 14 Dec (user): the chips sit under their hizb heading
       for (const q of squares) { const h = Math.floor((q.n - 1) / 4) + 1, last = grp[grp.length - 1];
         if (last && last.h === h) last.items.push(q); else grp.push({ h, items: [q] }); }
-      const body = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(q => `<button class="sq ${q.st}" data-a="sq-tap" data-k="${q.k}" data-qs="${q.n}"><span class="sq-n">${E.ar(q.num)}</span><span class="sq-w">${esc(E.qHead(q.n))}</span></button>`).join('')}</div></div>`).join('');
+      const body = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(q => `<button class="sq ${q.st}" data-a="sq-tap" data-k="${q.k}" data-qs="${q.n}"><span class="sq-n">${esc(E.qLabel(q.n))}</span><span class="sq-ord">${E.qOrdText(q.n)}</span><span class="sq-w">${esc(E.qHead(q.n))}</span></button>`).join('')}</div></div>`).join('');
       return `<div class="sq-card">
         <button class="sq-head" data-a="sq-open" data-t="${esc(key)}" aria-expanded="${open ? 'true' : 'false'}"><strong>${esc(name)}</strong><span class="sq-pct">${E.ar(on)} من ${E.ar(total)} ${unit} · ${E.ar(pct)}٪</span><span class="sq-caret${open ? ' is-up' : ''}">▾</span></button>
         <div class="sq-body${open ? '' : ' is-closed'}" id="${esc(key)}">${body}</div>
@@ -5752,7 +5758,7 @@ ${onceCard}
         const key = 'r:' + u, open = sqIsOpen(key, qs.length), grp = [];
         for (const n of qs) { const h = Math.floor((n - 1) / 4) + 1, last = grp[grp.length - 1];
           if (last && last.h === h) last.items.push(n); else grp.push({ h, items: [n] }); }
-        const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq ${on(n) ? 'on' : 'off'}" data-a="sq-tap" data-k="${kk}" data-qs="${n}" data-d="${day}"${live ? '' : ' disabled'}><span class="sq-n">${E.ar(E.qIndexInSurah(n))}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
+        const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq ${on(n) ? 'on' : 'off'}" data-a="sq-tap" data-k="${kk}" data-qs="${n}" data-d="${day}"${live ? '' : ' disabled'}><span class="sq-n">${esc(E.qLabel(n))}</span><span class="sq-ord">${E.qOrdText(n)}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
         return `<li class="qd qd-fold ${st}">
           <button class="qd-head" data-a="sq-open" data-t="${esc(key)}" aria-expanded="${open ? 'true' : 'false'}">
             <span class="qd-mark">${mark}</span>
@@ -6912,7 +6918,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612241520';
+    const BUILD = '202612241530';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
