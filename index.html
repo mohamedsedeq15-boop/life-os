@@ -2640,10 +2640,16 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       const k = daysBetweenD(Q2.start, x), row = { d: x, c: [], n: [], r: [] };
       const nj = Q2.newFrom + k; if (nj <= Q2.newTo) row.c = juzQs(nj);
       const per = x >= Q2.three ? 3 : 2;
-      for (let i = 0; i < per; i++) { row.r = row.r.concat(juzQs(cum)); cum = cum % Q2.cumTo + 1; }
+      // 24 Dec (user): المراجعة التراكمية ما تعديش الجديد — لو الجديد في الجزء الخامس، المراجعة تقف عند آخر الخامس،
+      // والسادس ما يظهرش غير لما الجديد يوصله. الدورة بترجع من أولها بدل ما تتعدّى الحد.
+      const frontier = Math.min(Q2.newTo, Q2.newFrom + k);
+      for (let i = 0, guard = 0; i < per && guard < 64; guard++) {
+        if (cum > frontier) { cum = Q2.cumFrom; continue; }
+        row.r = row.r.concat(juzQs(cum)); cum = cum % Q2.cumTo + 1; i++;
+      }
       if (x >= from) rows.push(row);
     }
-    return { v: 4, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo,
+    return { v: 5, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo,
       newLeft: rows.reduce((a, r) => a + r.c.length, 0), secEnd: qSecEnd() };
   }
   /** 16 Dec (user): تاريخ رمضان ١٤٤٨ واحد بس — أي قيمة قديمة في الحالة بترجع للثابت ده. */
@@ -2687,9 +2693,17 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     if (q.ramadan === canon) return false;
     q.ramadan = canon; return true;
   }
+  /** 24 Dec (user): المراجعة التراكمية كانت بتسبق الجديد بجزء — الجدول اتعاد بناؤه بحد «الجديد»، وتعليماته زي ما هي. */
+  function seedQuranV19(state) {
+    const q = state.qplan; if (!q) return false;
+    if (q.sched && q.sched.v >= 5) return false;
+    const from = (q.sched && q.sched.from) || dateStr(new Date());   // من أول يوم في الجدول القديم — الأيام اللي فاتت تفضل موجودة
+    q.sched = buildSched(state, from); q.schedDone = q.schedDone || {};
+    return true;
+  }
   function seedQuranV17(state) {
     const q = state.qplan; if (!q) return false;
-    if (q.sched && q.sched.v === 4) return false;            // موجود بالفعل؟ مانكتبهوش تاني
+    if (q.sched && q.sched.v >= 4) return false;             // موجود بالفعل؟ مانكتبهوش تاني
     q.sched = buildSched(state, dateStr(new Date())); q.schedDone = q.schedDone || {};   // تعليماته بتفضل زي ما هي
     q.plan2 = true;                                          // 22 Dec (user): وردين بس — الجديد والمراجعة التراكمية
     return true;
@@ -3311,6 +3325,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     seedQuranV14(state);
     seedQuranV16(state);
     seedQuranV17(state);
+    seedQuranV19(state);
     seedQuranV18(state);
     seedAccounts(state);
     seedAccountsV2(state);
@@ -6869,7 +6884,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612230255';
+    const BUILD = '202612241450';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
