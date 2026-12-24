@@ -2641,16 +2641,21 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       const k = daysBetweenD(Q2.start, x), row = { d: x, c: [], n: [], r: [] };
       const nj = Q2.newFrom + k; if (nj <= Q2.newTo) row.c = juzQs(nj);
       const per = Q2.capJuz || 2;                               // 24 Dec (user): سقف المراجعة ٢ أجزاء في اليوم، ثابت — مش ٣ من ٣ يناير
-      // 24 Dec (user): المراجعة التراكمية ما تعديش الجديد — لو الجديد في الجزء الخامس، المراجعة تقف عند آخر الخامس،
-      // والسادس ما يظهرش غير لما الجديد يوصله. الدورة بترجع من أولها بدل ما تتعدّى الحد.
-      const frontier = Math.min(Q2.newTo, Q2.newFrom + k);
-      for (let i = 0, guard = 0; i < per && guard < 64; guard++) {
-        if (cum > frontier) { cum = Q2.cumFrom; continue; }
-        row.r = row.r.concat(juzQs(cum)); cum = cum % Q2.cumTo + 1; i++;
+      // 24 Dec (user): المراجعة التراكمية من اللي قبل الجديد بس — ما تشاركش الجديد في جزئه النهاردة،
+      // وما تعديش عليه. النهاردة (جديد ٥) المراجعة ٣ و٤، وأول يوم (جديد ٣) المراجعة ١ و٢.
+      if (nj <= Q2.newTo) {
+        const hi = Math.max(1, Math.min(Q2.cumTo, nj - 1)), js = [];
+        for (let i = per - 1; i >= 0; i--) { const j = hi - i; if (j >= 1) js.push(j); }
+        row.r = js.reduce((a, j) => a.concat(juzQs(j)), []);
+        cum = hi + 1 > Q2.cumTo ? 1 : hi + 1;                 // المؤشر بيكمّل من بعد نافذة النهاردة
+      } else {
+        for (let i = 0, guard = 0; i < per && guard < 64; guard++) {   // الجديد خلص: الدورة بتكمّل من مكانها
+          row.r = row.r.concat(juzQs(cum)); cum = cum % Q2.cumTo + 1; i++;
+        }
       }
       if (x >= from) rows.push(row);
     }
-    return { v: 6, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo,
+    return { v: 7, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo,
       newLeft: rows.reduce((a, r) => a + r.c.length, 0), secEnd: qSecEnd() };
   }
   /** 16 Dec (user): تاريخ رمضان ١٤٤٨ واحد بس — أي قيمة قديمة في الحالة بترجع للثابت ده. */
@@ -2697,7 +2702,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   /** 24 Dec (user): المراجعة التراكمية كانت بتسبق الجديد بجزء — الجدول اتعاد بناؤه بحد «الجديد»، وتعليماته زي ما هي. */
   function seedQuranV19(state) {
     const q = state.qplan; if (!q) return false;
-    if (q.sched && q.sched.v >= 6) return false;
+    if (q.sched && q.sched.v >= 7) return false;
     const from = (q.sched && q.sched.from) || dateStr(new Date());   // من أول يوم في الجدول القديم — الأيام اللي فاتت تفضل موجودة
     q.sched = buildSched(state, from); q.schedDone = q.schedDone || {};
     return true;
@@ -5543,6 +5548,23 @@ ${onceCard}
   const schedRow = d => { const sc = S.qplan.sched; return sc && sc.rows ? sc.rows.find(r => r.d === d) : null; };
   const schedLate = () => { const sc = S.qplan.sched; if (!sc || !sc.rows) return []; const d = today();
     return sc.rows.filter(r => r.d < d && ['c', 'n', 'r'].some(k => (r[k] || []).length && !schedRowDone(r.d, k))); };
+  /** 24 Dec (user): «ماشي على الخطة» = الجزء اللي الجديد وصله فعلًا مقابل الجزء اللي المفروض يكون وصله النهاردة من تاريخ البداية. */
+  function qNewGap() {
+    const sc = S.qplan && S.qplan.sched; if (!sc || !sc.rows) return 0;
+    const start = sc.from || (sc.rows[0] || {}).d, row0 = sc.rows[0] || {}, firstJuz = row0.c && row0.c.length ? Math.ceil(row0.c[0] / 8) : 3;
+    const expected = firstJuz + Math.max(0, E.daysBetween(start, today()));
+    const done = S.qplan.schedDone || {};
+    let at = firstJuz;
+    for (const r of sc.rows) {
+      const qs = r.c || []; if (!qs.length) continue;
+      const m = (done[r.d] || {}).c;
+      if (m === true || qs.every(n => m && m[n])) at = Math.ceil(qs[qs.length - 1] / 8) + 1; else break;
+    }
+    const lastC = sc.rows.filter(r => r.c && r.c.length).slice(-1)[0];
+    const lastJuz = lastC ? Math.ceil(lastC.c[lastC.c.length - 1] / 8) : 14;
+    at = Math.min(at, lastJuz);
+    return Math.max(0, Math.min(expected, lastJuz) - at);
+  }
   const schedTo = () => { const sc = S.qplan.sched; const r = (sc && sc.rows || []).filter(x => x.c && x.c.length).slice(-1)[0]; return r ? r.d : null; };
   /** 16 Dec (user): التعليم بقى بالربع — schedDone[date][block] خريطة أرباع متعلّمة (وtrue القديمة = الصف كله). */
   const schedQs = (d, k) => { const r = schedRow(d); return r ? (r[k] || []) : []; };
@@ -5626,6 +5648,7 @@ ${onceCard}
   }
   function quranElement(d) {
     const x = E.quranToday(S, d); if (!x) return '';
+    const gap = qNewGap();
     const _late = schedLate(), lateN = _late.length, onTrack = S.qplan.sched ? !lateN : x.onTrack;
     const late = x.late.map(p => `${p.name} (${daysTxt(p.behind)})`).join('، ');
     const plan = E.currentPlan(S, d), blk = f => plan && plan.blocks.find(f);
@@ -5772,9 +5795,9 @@ ${onceCard}
       return `<div class="qc st-${st}">${head}${meta}${p.behind > 1 && p.owed && p.owed.length ? `<div class="small muted">بعده: ${p.owed.slice(1).map(x => fmtDate(x.day)).join(' · ')}</div>` : ''}${showCurrent ? `${dayPill(p, shownDay)}<div class="qc-amt">${esc(shown.text)}</div>${shown.span ? `<div class="small muted">${E.ar(shown.n)} ${shown.n > 2 ? 'أرباع' : shown.n === 2 ? 'ربعين' : 'ربع'} · ${esc(shown.span)}</div>` : ''}` : ''}${p.key === 'c' && p.todayDone ? `<div class="qc-tag ok">✓ مقدار اليوم اكتمل</div>` : ''}${p.week && p.key === 'c' ? `<div class="small muted">نصاب الأسبوع: ${E.ar(p.week.n)} ربعًا · ${esc(p.week.span)}</div>` : wk}${did}${btns}${p.qLeft != null ? `<div class="small muted qc-foot">باقي ${E.ar(p.qLeft)} ربعًا لحد الناس</div>` : p.left != null ? `<div class="small muted qc-foot">باقي ${E.ar(p.left)} مقدار يومي لحد الناس</div>` : ''}</div>`;
     };
     return `<div class="card quran" data-s="worship" style="margin-bottom:14px">
-      <div class="q-top"><div class="q-ring ${onTrack ? 'ok' : 'bad'}"><strong>${E.ar(x.daysLeft)}</strong><span>يوم</span></div>
-      <div style="margin-top:2px;font-size:13.5px;color:var(--ink2)">${new Date(E.parseDate(d)).toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})} · رمضان بعد ${E.ar(x.daysLeft)} يوم</div>
-        <div><h2 style="margin:0">القرآن</h2><div class="small">${onTrack ? `ماشي على الجدول. الختم ${schedTo() ? fmtDate(schedTo()) : '—'}، وباقي على رمضان ${E.ar(x.daysLeft)} يوم.` : `متأخر ${E.ar(lateN)} يوم على الجدول — صفوفهم لسه ظاهرة بتاريخها.`}</div></div></div>
+      <div class="q-top"><div class="q-ring ${gap ? 'bad' : 'ok'}"><strong>${E.ar(x.daysLeft)}</strong><span>يوم</span></div>
+      <div style="margin-top:2px;font-size:13.5px;color:var(--ink2)">${new Date(E.parseDate(d)).toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})} · رمضان بعد ${E.ar(x.daysLeft)} يوم<div class="small" style="color:${gap ? 'var(--bad)' : 'var(--ok)'};font-weight:600">${gap ? `متأخر ${E.ar(gap)} جزء` : 'ماشي على الخطة'}</div></div>
+        <div><h2 style="margin:0">القرآن</h2><div class="small">${gap ? `متأخر ${E.ar(gap)} جزء على خطة الجديد — صفوفه لسه ظاهرة بتاريخها.` : `ماشي على خطة الجديد. الختم ${schedTo() ? fmtDate(schedTo()) : '—'}، وباقي على رمضان ${E.ar(x.daysLeft)} يوم.`}</div></div></div>
       <div class="q-cols">${schedCols(d, S.qplan.plan2 ? '' : (x.parts.find(p => p.key === 'c') ? newCol(x.parts.find(p => p.key === 'c')) : ''))}</div>
       ${qDayTotal(x)}</div>`;
   }
@@ -6889,7 +6912,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612241500';
+    const BUILD = '202612241520';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
