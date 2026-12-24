@@ -601,6 +601,7 @@ body{
 .acc-net .n-net b{color:var(--accent);font-size:14.5px}
 .acc-h{margin:14px 0 4px;font-size:13.5px;color:var(--ink2)}
 .acc-addb{margin-top:6px}
+.q-sab{margin:4px 0 8px;padding:5px 9px;border-radius:9px;background:color-mix(in srgb,var(--warn) 10%,var(--panel2));color:var(--ink2)}
 .q-undo-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px;padding:7px 10px;border-radius:10px;border:1px dashed var(--line2);background:color-mix(in srgb,var(--ok) 7%,var(--panel2));font-size:12.5px;color:var(--ink2)}
 .q-undo-line b{color:var(--ok)}
 .q-undo-line .btn{margin-inline-start:auto}
@@ -2633,13 +2634,13 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
    *  و«المراجعة التراكمية» جزءين في اليوم بترتيب دوري على الـ١٤ جزءًا (ومن ٣ يناير ٣ أجزاء). الجزء = ٨ أرباع، والجدول بالتاريخ. */
   const Q_JUZQ = 8;
   const juzQs = j => { const out = []; for (let i = 1; i <= Q_JUZQ; i++) out.push((j - 1) * Q_JUZQ + i); return out; };
-  const Q2 = { start: '2026-12-22', newFrom: 3, newTo: 14, cumFrom: 1, cumTo: 14, three: '2027-01-03', end: '2027-01-09' };
+  const Q2 = { start: '2026-12-22', newFrom: 3, newTo: 14, cumFrom: 1, cumTo: 14, capJuz: 2, three: '2027-01-03', end: '2027-01-09' };
   function buildSched(state, from) {
     const rows = []; let cum = Q2.cumFrom, end = Q2.end || '2027-01-09';   // خطة رجب لحد ٨ يناير، وشعبان ليها خطة جديدة
     for (let x = Q2.start; x < end; x = addDays(x, 1)) {
       const k = daysBetweenD(Q2.start, x), row = { d: x, c: [], n: [], r: [] };
       const nj = Q2.newFrom + k; if (nj <= Q2.newTo) row.c = juzQs(nj);
-      const per = x >= Q2.three ? 3 : 2;
+      const per = Q2.capJuz || 2;                               // 24 Dec (user): سقف المراجعة ٢ أجزاء في اليوم، ثابت — مش ٣ من ٣ يناير
       // 24 Dec (user): المراجعة التراكمية ما تعديش الجديد — لو الجديد في الجزء الخامس، المراجعة تقف عند آخر الخامس،
       // والسادس ما يظهرش غير لما الجديد يوصله. الدورة بترجع من أولها بدل ما تتعدّى الحد.
       const frontier = Math.min(Q2.newTo, Q2.newFrom + k);
@@ -2649,7 +2650,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       }
       if (x >= from) rows.push(row);
     }
-    return { v: 5, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo,
+    return { v: 6, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo,
       newLeft: rows.reduce((a, r) => a + r.c.length, 0), secEnd: qSecEnd() };
   }
   /** 16 Dec (user): تاريخ رمضان ١٤٤٨ واحد بس — أي قيمة قديمة في الحالة بترجع للثابت ده. */
@@ -2696,7 +2697,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   /** 24 Dec (user): المراجعة التراكمية كانت بتسبق الجديد بجزء — الجدول اتعاد بناؤه بحد «الجديد»، وتعليماته زي ما هي. */
   function seedQuranV19(state) {
     const q = state.qplan; if (!q) return false;
-    if (q.sched && q.sched.v >= 5) return false;
+    if (q.sched && q.sched.v >= 6) return false;
     const from = (q.sched && q.sched.from) || dateStr(new Date());   // من أول يوم في الجدول القديم — الأيام اللي فاتت تفضل موجودة
     q.sched = buildSched(state, from); q.schedDone = q.schedDone || {};
     return true;
@@ -5591,8 +5592,12 @@ ${onceCard}
       const undoLine = tOn ? `<div class="q-undo-line"><span>✓ علّمت النهارده <b>${E.ar(tOn)}</b> من ${E.ar(tQs.length)}</span><button class="btn ghost sm" data-a="sched-undo" data-k="${k}" data-d="${esc(d)}">↩ تراجع</button></div>` : '';
       const lateHtml = lateOpen.map(r => rowHtml(r, 'late')).join('');
       // 16 Dec (user): صف النهارده الأول، وبعده كروت السور — زي القريب والمتراكم
+      // 24 Dec (user): تذكير بمراجعة الخطة في ١ شعبان — السقف ٢ لحد ساعتها
+      const sab = '2027-01-09';
+      const sabLine = k === 'r' ? `<div class="small muted q-sab">${d >= sab ? 'النهارده ١ شعبان — راجع خطة المراجعة (السقف كان ٢ جزء في اليوم)' : `مراجعة الخطة ١ شعبان (${fmtDate(sab)}) — السقف ٢ جزء في اليوم لحد ساعتها`}</div>` : '';
       return `<div class="qc ${lateOpen.length ? 'st-late' : ''}${k === 'c' ? ' qc-new' : ''}">
         <div class="qc-h"><strong>${name}</strong><span class="small muted">${sub}</span></div>
+        ${sabLine}
         <ul class="qd-list">${tHtml}</ul>
         ${undoLine}
         ${k === 'c' ? `<div class="sq-cards">${newCards || ''}</div>` : ''}
@@ -6884,7 +6889,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612241450';
+    const BUILD = '202612241500';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
