@@ -5680,7 +5680,7 @@ ${onceCard}
     const todayRow0 = rows.find(r => r.d === d);
     const perJuz = todayRow0 && todayRow0.r.length ? Math.round(todayRow0.r.length / (E.Q_JUZQ || 8)) : 2;
     const PARTS = S.qplan.plan2
-      ? [['c', 'الجديد', `جزء كل يوم · باقي ${E.ar(newLeftNow())} ربعًا`], ['r', 'المراجعة التراكمية', `${E.ar(perJuz)} أجزاء في اليوم · الدورة ${E.ar(sc.pool || sc.far - 1)} جزءًا من الجزء ٢`]]
+      ? [['c', 'الجديد', `جزء كل يوم · باقي ${E.ar(newLeftNow())} ربعًا`], ['r', 'المراجعة التراكمية', `${(() => { const n = (revAdjusted()[d] || []).length; return n === 0 ? 'مفيش مراجعة النهارده' : n === 1 ? 'جزء واحد في اليوم' : `${E.ar(n)} أجزاء في اليوم`; })()} · الدورة ${E.ar(sc.pool || sc.far - 1)} جزءًا من الجزء ٢`]]
       : [['c', 'الجديد', `${E.ar(qSecLeft())} ربعًا لحد آخر القسم`], ['n', 'تكرار القريب', `الدورة ٥ أيام · ${E.ar(sc.near)} ربعًا`], ['r', 'القديم المتراكم', `الدورة ٢٠ يوم · ${E.ar(sc.far)} ربعًا`]];
     // 25 Dec (user): «الورد الفائت» لازم يبان فوق في الجديد، مش في التراكمي تحت بس.
     const missAll = schedLate();
@@ -7016,7 +7016,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612251330';
+    const BUILD = '202612251340';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
