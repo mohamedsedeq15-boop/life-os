@@ -556,7 +556,7 @@ body{
   .qd{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--panel)}
   .qd-mark{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex:none}
   .qd-body{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .qd-d{font-size:12px;font-weight:700}
+  .qd-d{font-size:12px;font-weight:700;white-space:nowrap}
   .qd-t{font-size:11.5px;color:var(--muted);line-height:1.35}
   .qd.is-done{border-color:color-mix(in srgb, var(--ok) 35%, var(--line));background:color-mix(in srgb, var(--ok) 9%, var(--panel))}
   .qd.is-done .qd-mark{background:var(--ok);border-color:var(--ok)}
@@ -566,11 +566,14 @@ body{
   .qd.is-now{border-color:var(--ok);border-style:dashed;cursor:pointer}
   .qd.is-now .qd-mark{border-color:var(--ok)}
   .qd.qd-fold{display:block}
-  .qd-head{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start}
+  .qd-head{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start}
   .qd-head .qd-body{flex:1}
+  .qd-undo-row{display:flex;margin-top:6px}
   .qd-head .sq-caret{margin-inline-start:2px}
   .qd .sq-body{padding-top:11px}
-  .qd-late{font-size:10.5px;font-weight:800;color:var(--bad);margin-inline-start:7px}
+  .qd-late{font-size:10.5px;font-weight:800;color:var(--bad);margin-inline-start:7px;white-space:nowrap}
+  /* 25 Dec (user): «تراجع» علامة ثابتة على الصف نفسه، مش جوه الجزء المطوي */
+  .qd-undo{flex:none;display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid var(--line2);border-radius:99px;font-size:10.5px;font-weight:800;color:var(--ink2);background:color-mix(in srgb, var(--panel) 60%, #000);cursor:pointer;white-space:nowrap}
 .acc-prices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acc-p{display:flex;flex-direction:column;gap:3px}
 .acc-p span{font-size:12px;color:var(--ink2)}
@@ -5594,34 +5597,21 @@ ${onceCard}
   let REV_FIX = null;
   function revAdjusted() {
     const sc = S.qplan && S.qplan.sched; if (!sc || !sc.rows) return (REV_FIX = {});
-    const nj = qNewNowJuz(), U = E.Q_JUZQ || 8, far = sc.far || 14, poolN = far - 1;
-    const juzOf = q => Math.ceil(q / U), out = {};
-    let prev = new Set();
-    for (let ri = 0; ri < sc.rows.length; ri++) {
-      const r = sc.rows[ri];
-      const qs0 = r.r || [], used = new Set(qs0.map(juzOf));
-      // 25 Dec (user): البديل ما يبقاش في يوم قبله ولا في يوم بعده
-      const nextSet = ri + 1 < sc.rows.length ? new Set((sc.rows[ri + 1].r || []).map(juzOf)) : new Set();
-      // لو الجزء المتصادم نفسه فيه تعليم، بنسيبه — تعليمه ما يختفيش
-      const marks = schedMarks(r.d, 'r');
-      const njTicked = nj ? qs0.some(q => juzOf(q) === nj && marks[q]) : false;
-      let pick = Array.from(used);
-      if (nj && used.has(nj) && !njTicked) {
-        const fixed = [];
-        for (const j of pick) {
-          if (j !== nj) { fixed.push(j); continue; }
-          let rep = 0;
-          for (let step = 1; step <= poolN; step++) {
-            const c = ((j - 2 + step) % poolN) + 2;                // الدورة ٢..١٤ وبترجع تلف
-            if (c === nj || used.has(c) || fixed.indexOf(c) >= 0 || prev.has(c) || nextSet.has(c)) continue;
-            rep = c; break;
-          }
-          fixed.push(rep || j);
-        }
-        pick = fixed;
+    const nj = qNewNowJuz(), U = E.Q_JUZQ || 8, juzOf = q => Math.ceil(q / U), out = {};
+    // 25 Dec (user): المراجعة دايماً ورا الجديد — مفيش جزء مراجعة يساوي أو يعدّي جزء الجديد النهارده.
+    const pool = []; for (let j = 2; j < (nj || 2); j++) pool.push(j);
+    if (!pool.length) { for (const r of sc.rows) out[r.d] = Array.from(new Set((r.r || []).map(juzOf))); return (REV_FIX = out); }
+    const per = Math.min(2, pool.length);
+    let cur = 0;
+    for (const r of sc.rows) {
+      if ((r.r || []).length && schedRowDone(r.d, 'r')) {                 // صف خلص خلاص ما يتغيّرش
+        out[r.d] = Array.from(new Set((r.r || []).map(juzOf))); continue;
       }
+      const pick = [];
+      for (let i2 = 0; i2 < per; i2++) { const j = pool[(cur + i2) % pool.length]; if (pick.indexOf(j) < 0) pick.push(j); }
+      cur = (cur + per) % pool.length;
       pick.sort((a, b) => a - b);
-      out[r.d] = pick; prev = new Set(pick);
+      out[r.d] = pick;
     }
     return (REV_FIX = out);
   }
@@ -5664,9 +5654,8 @@ ${onceCard}
   /** 25 Dec (user): «باقي» في الجديد = الأرباع اللي لسه ما اتعلّمتش من النهاردة ورايح (مش إجمالي الخطة). */
   function newLeftNow() {
     const sc = S.qplan && S.qplan.sched; if (!sc || !sc.rows) return 0;
-    const d = today(), done = S.qplan.schedDone || {}; let n = 0;
+    const done = S.qplan.schedDone || {}; let n = 0;
     for (const r of sc.rows) {
-      if (r.d < d) continue;
       const m = (done[r.d] || {}).c;
       for (const q of (r.c || [])) if (!(m === true || (m && m[q]))) n++;
     }
@@ -5707,6 +5696,7 @@ ${onceCard}
             <span class="small muted">${cnt > 0 && !isDone ? `${E.ar(cnt)} من ${E.ar(qs.length)}` : `${E.ar(qs.length)} ${qCount(qs.length)}`}</span>
             <span class="sq-caret${open ? ' is-up' : ''}">▾</span>
           </button>
+          ${cnt > 0 && !isDone ? `<div class="qd-undo-row"><span class="qd-undo" role="button" data-a="sched-undo" data-k="${k}" data-d="${esc(r.d)}">↩ تراجع</span></div>` : ''}
           <div class="sq-body${open ? '' : ' is-closed'}" id="${esc(key)}">${chips}
             <div class="qc-btns">${isDone ? `<button class="btn ghost sm" data-a="sched-undo" data-k="${k}" data-d="${esc(r.d)}">↩ تراجع</button>` : `<button class="btn primary sm" data-a="sched-done" data-k="${k}" data-d="${esc(r.d)}">تم ✓</button>${cnt > 0 ? `<button class="btn ghost sm" data-a="sched-undo" data-k="${k}" data-d="${esc(r.d)}">↩ تراجع</button>` : ''}`}</div>
           </div></li>`;
@@ -5734,7 +5724,7 @@ ${onceCard}
   function qDayTotal(x) {
     try {
       const row = schedRow(x.day); if (!row) return '';
-      const cAmt = (row.c || []).length, nAmt = (row.n || []).length, rAmt = (row.r || []).length, tot = cAmt + nAmt + rAmt;
+      const cAmt = (row.c || []).length, nAmt = (row.n || []).length, rAmt = revQuarters({ d: x.day, r: row.r }).length, tot = cAmt + nAmt + rAmt;
       const two = S.qplan.plan2;
       if (two && !schedRow(x.day) && x.day > (S.qplan.sched.to || '')) return `<div class="q-tot small" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">خطة رجب خلصت يوم ${fmtDate(S.qplan.sched.to)}. خطة شعبان تتعمل بعد كده.</div>`;
       return `<div class="q-tot small" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"><span>مجموع النهارده <b style="font-size:15px">${E.ar(tot)}</b> ${qCount(tot)}</span><span class="muted">${two ? `· الجديد ${E.ar(cAmt)} + التراكمي ${E.ar(rAmt)}` : `· الجديد ${E.ar(cAmt)} + القريب ${E.ar(nAmt)} + المتراكم ${E.ar(rAmt)}`}</span></div>`;
@@ -7017,7 +7007,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612250815';
+    const BUILD = '202612251250';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
