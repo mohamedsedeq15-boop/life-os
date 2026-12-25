@@ -2647,26 +2647,22 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     for (let x = Q2.start; x < end; x = addDays(x, 1)) {
       const k = daysBetweenD(Q2.start, x), row = { d: x, c: [], n: [], r: [] };
       const nj = Q2.newFrom + k; if (nj <= Q2.newTo) row.c = juzQs(nj);
-      const per = Q2.capJuz || 2;                               // 24 Dec (user): سقف المراجعة ٢ أجزاء في اليوم، ثابت — مش ٣ من ٣ يناير
-      // 24 Dec (user): المراجعة التراكمية من اللي قبل الجديد بس — ما تشاركش الجديد في جزئه النهاردة،
-      // وما تعديش عليه. النهاردة (جديد ٥) المراجعة ٣ و٤، وأول يوم (جديد ٣) المراجعة ١ و٢.
-      if (nj <= Q2.newTo) {
-        const hi = Math.max(1, Math.min(Q2.cumTo, nj - 1)), js = [];
-        // 25 Dec (user، خيار ب): المراجعة جزئين متباعدين — اللي قبل الجديد بجزئين واللي قبله بأربعة —
-        // عشان مفيش ربع يقع في يومين ورا بعض، وبرضه ما تشاركش جزء الجديد النهاردة.
-        for (let i = per - 1; i >= 0; i--) { const j = hi - 1 - i * 2; if (j >= 1) js.push(j); }
-        row.r = js.reduce((a, j) => a.concat(juzQs(j)), []);
-        js.forEach(j => { rc[j]++; }); lastPick = js.slice();
-        cum = hi + 1 > Q2.cumTo ? 1 : hi + 1;                 // المؤشر بيكمّل من بعد نافذة النهاردة
-      } else {
-        // 25 Dec (user): بعد ما الجديد يخلص، المراجعة بتاخد الأجزاء اللي دخلت أقل مرة (ومش جزئين امبارح)،
-        // عشان كل الأجزاء تعدّي وما يتكررش جزئين في يومين ورا بعض.
-        const pick = [];
-        for (let guard = 0; guard < 64 && pick.length < per; guard++) {
+      const per = Q2.capJuz || 2;                               // 24 Dec (user): سقف المراجعة ٢ أجزاء في اليوم، ثابت
+      // 25 Dec (user): الجزء الأول استثناء — «أنا الأول مراجعته كويس»: مش بيدخل المراجعة التراكمية خالص،
+      // ولو دخل يوم يبقى زيادة فوق الجزئين، فبنسيبه بره. الباقي (ب): جزئين متباعدين — اللي قبل الجديد
+      // بجزئين واللي قبله بأربعة — من غير ما ربع يقع في يومين ورا بعض، ومن غير ما يشارك جزء الجديد النهاردة.
+      {
+        const pool = []; for (let j = 2; j <= Q2.cumTo; j++) pool.push(j);
+        const hasNew = nj <= Q2.newTo, pick = [];
+        for (const w of (hasNew ? [nj - 2, nj - 4] : []))
+          if (pool.indexOf(w) >= 0 && pick.indexOf(w) < 0 && lastPick.indexOf(w) < 0) pick.push(w);
+        while (pick.length < per) {
           let best = 0;
-          for (let j = 1; j <= Q2.cumTo; j++) {
-            if (pick.indexOf(j) >= 0 || lastPick.indexOf(j) >= 0) continue;
-            if (!best || rc[j] < rc[best]) best = j;
+          for (const j of pool) {
+            if ((hasNew && j === nj) || pick.indexOf(j) >= 0 || lastPick.indexOf(j) >= 0) continue;
+            if (!best) { best = j; continue; }
+            const bB = best < nj ? 0 : 1, bJ = j < nj ? 0 : 1;   // الأفضل اللي ورا الجديد
+            if (bJ < bB || (bJ === bB && (rc[j] < rc[best] || (rc[j] === rc[best] && j < best)))) best = j;
           }
           if (!best) break;
           pick.push(best);
@@ -2674,10 +2670,11 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
         pick.sort((a, b) => a - b);
         row.r = pick.reduce((a, j) => a.concat(juzQs(j)), []);
         pick.forEach(j => { rc[j]++; }); lastPick = pick.slice();
+        cum = 1;
       }
       if (x >= from) rows.push(row);
     }
-    return { v: 8, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo,
+    return { v: 9, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo,
       newLeft: rows.reduce((a, r) => a + r.c.length, 0), secEnd: qSecEnd() };
   }
   /** 16 Dec (user): تاريخ رمضان ١٤٤٨ واحد بس — أي قيمة قديمة في الحالة بترجع للثابت ده. */
@@ -2715,10 +2712,10 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     };
     return true;
   }
-  /** 25 Dec (user): خيار ب — التراكمي جزئين متباعدين، فمفيش ربع بيتكرر في يومين ورا بعض. التعليمات زي ما هي. */
+  /** 25 Dec (user): خيار ب + استثناء الجزء الأول — التراكمي جزئين متباعدين، الجزء ١ بره المراجعة. التعليمات زي ما هي. */
   function seedQuranV20(state) {
     const q = state.qplan; if (!q) return false;
-    if (q.sched && q.sched.v >= 8) return false;
+    if (q.sched && q.sched.v >= 9) return false;
     const from = (q.sched && q.sched.from) || dateStr(new Date());
     q.sched = buildSched(state, from); q.schedDone = q.schedDone || {};
     return true;
@@ -6964,7 +6961,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612250705';
+    const BUILD = '202612250720';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
