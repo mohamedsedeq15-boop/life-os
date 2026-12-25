@@ -2651,7 +2651,9 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       // وما تعديش عليه. النهاردة (جديد ٥) المراجعة ٣ و٤، وأول يوم (جديد ٣) المراجعة ١ و٢.
       if (nj <= Q2.newTo) {
         const hi = Math.max(1, Math.min(Q2.cumTo, nj - 1)), js = [];
-        for (let i = per - 1; i >= 0; i--) { const j = hi - i; if (j >= 1) js.push(j); }
+        // 25 Dec (user، خيار ب): المراجعة جزئين متباعدين — اللي قبل الجديد بجزئين واللي قبله بأربعة —
+        // عشان مفيش ربع يقع في يومين ورا بعض، وبرضه ما تشاركش جزء الجديد النهاردة.
+        for (let i = per - 1; i >= 0; i--) { const j = hi - 1 - i * 2; if (j >= 1) js.push(j); }
         row.r = js.reduce((a, j) => a.concat(juzQs(j)), []);
         cum = hi + 1 > Q2.cumTo ? 1 : hi + 1;                 // المؤشر بيكمّل من بعد نافذة النهاردة
       } else {
@@ -2661,7 +2663,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       }
       if (x >= from) rows.push(row);
     }
-    return { v: 7, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo,
+    return { v: 8, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo,
       newLeft: rows.reduce((a, r) => a + r.c.length, 0), secEnd: qSecEnd() };
   }
   /** 16 Dec (user): تاريخ رمضان ١٤٤٨ واحد بس — أي قيمة قديمة في الحالة بترجع للثابت ده. */
@@ -2697,6 +2699,14 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       owe: A.owe || debts.filter(d => d.dir === 'on').map(d => ({ id: d.id, name: d.name, amount: d.amount })),
       fixed: A.fixed || [], buys: A.buys || [],
     };
+    return true;
+  }
+  /** 25 Dec (user): خيار ب — التراكمي جزئين متباعدين، فمفيش ربع بيتكرر في يومين ورا بعض. التعليمات زي ما هي. */
+  function seedQuranV20(state) {
+    const q = state.qplan; if (!q) return false;
+    if (q.sched && q.sched.v >= 8) return false;
+    const from = (q.sched && q.sched.from) || dateStr(new Date());
+    q.sched = buildSched(state, from); q.schedDone = q.schedDone || {};
     return true;
   }
   function seedQuranV18(state) {
@@ -3338,6 +3348,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     seedQuranV16(state);
     seedQuranV17(state);
     seedQuranV19(state);
+    seedQuranV20(state);
     seedQuranV18(state);
     seedAccounts(state);
     seedAccountsV2(state);
@@ -5822,7 +5833,7 @@ ${onceCard}
       return `<div class="qc st-${st}">${head}${meta}${p.behind > 1 && p.owed && p.owed.length ? `<div class="small muted">بعده: ${p.owed.slice(1).map(x => fmtDate(x.day)).join(' · ')}</div>` : ''}${showCurrent ? `${dayPill(p, shownDay)}<div class="qc-amt">${esc(shown.text)}</div>${shown.span ? `<div class="small muted">${E.ar(shown.n)} ${shown.n > 2 ? 'أرباع' : shown.n === 2 ? 'ربعين' : 'ربع'} · ${esc(shown.span)}</div>` : ''}` : ''}${p.key === 'c' && p.todayDone ? `<div class="qc-tag ok">✓ مقدار اليوم اكتمل</div>` : ''}${p.week && p.key === 'c' ? `<div class="small muted">نصاب الأسبوع: ${E.ar(p.week.n)} ربعًا · ${esc(p.week.span)}</div>` : wk}${did}${btns}${p.qLeft != null ? `<div class="small muted qc-foot">باقي ${E.ar(p.qLeft)} ربعًا لحد الناس</div>` : p.left != null ? `<div class="small muted qc-foot">باقي ${E.ar(p.left)} مقدار يومي لحد الناس</div>` : ''}</div>`;
     };
     return `<div class="card quran" data-s="worship" style="margin-bottom:14px">
-      <div class="q-top"><div class="q-ring ${bad ? 'bad' : 'ok'}"><strong>${E.ar(x.daysLeft)}</strong><span>يوم لرمضان</span></div>
+      <div class="q-top"><div class="q-ring ${bad ? 'bad' : 'ok'}"><strong>${x.daysLeft}</strong><span>يوم لرمضان</span></div>
       <div style="margin-top:2px;font-size:13.5px;color:var(--ink2)">${new Date(E.parseDate(d)).toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})}<div style="font-size:12.5px;margin-top:2px;color:${bad ? 'var(--bad)' : 'var(--ok)'};font-weight:600">${bad ? `متأخر ${daysTxt(lateN)}` : 'ماشي على الخطة'}</div></div>
         <div><h2 style="margin:0">القرآن</h2><div class="small">${bad ? `فاتك ${daysTxt(lateN)} — أقدم يوم ناقص ${fmtDate(_late[0].d)}، وصفوفه لسه ظاهرة بتاريخها.` : `ماشي على خطة الجديد. الختم ${schedTo() ? fmtDate(schedTo()) : '—'}.`}</div></div></div>
       <div class="q-cols">${schedCols(d, S.qplan.plan2 ? '' : (x.parts.find(p => p.key === 'c') ? newCol(x.parts.find(p => p.key === 'c')) : ''))}</div>
@@ -6939,7 +6950,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612250645';
+    const BUILD = '202612250655';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
