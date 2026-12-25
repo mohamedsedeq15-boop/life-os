@@ -5606,12 +5606,7 @@ ${onceCard}
     const per = Math.min(2, pool.length);
     let cur = 0; const recent = [];
     for (const r of sc.rows) {
-      // 25 Dec (user): أي صف بدأ فيه ما بيتغيّرش عليه (تعليماته ما تختفيش لو جزء الجديد اتغيّر في نفس اليوم)
-      const rmarks = schedMarks(r.d, 'r');
-      if ((r.r || []).length && (r.r || []).some(q => rmarks[q])) {
-        const keep = Array.from(new Set((r.r || []).map(juzOf)));
-        out[r.d] = keep; recent.push(keep); if (recent.length > 2) recent.shift(); continue;
-      }
+      // 25 Dec (user): كل الصفوف بتتحسب بالقاعدة الجديدة من أول الجدول — مفيش صف محفوظ بقيمه القديمة.
       const ban2 = new Set(); recent.forEach(a => a.forEach(j => ban2.add(j)));
       const ban1 = new Set(recent.length ? recent[recent.length - 1] : []);
       const pick = [];
@@ -7020,7 +7015,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612251315';
+    const BUILD = '202612251322';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
