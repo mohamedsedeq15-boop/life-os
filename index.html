@@ -4569,7 +4569,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const hist = Object.keys(byDay).sort().reverse().slice(0, 14);
     return `<div class="card intro" data-s="worship"><div class="small" style="margin-bottom:6px"><a href="#qmap?s=2"><strong>خريطة السور</strong></a> — السورة كاملة وأرباعها وحدود الأجزاء. <a href="#qmapall">خريطة القرآن كله</a> · <a href="#qlearn?s=1">ربع ربع</a> · <a href="#qdrill?t=rub&k=1">اختبر نفسك</a>.</div><div class="small">ده أرشيف الخطة. التعليم بيتم من عنصر «القرآن» في صفحة <a href="#today">اليوم</a> بس. اللي يفوت بيترحل لوحده، واللي تزوّده بيقدّم الخطة.</div></div>
     <div class="grid g2">
-      <div class="card" data-s="worship"><h2>الأقسام<span class="sp"></span><span class="stat">باقي على رمضان <strong>${E.ar(x.daysLeft)}</strong> يوم</span></h2><ul class="list">
+      <div class="card" data-s="worship"><h2>الأقسام<span class="sp"></span><span class="stat">باقي على رمضان <strong>${x.daysLeft}</strong> يوم</span></h2><ul class="list">
 <li><span style="flex:1"><strong>الجديد</strong> <span class="small muted">جزء كل يوم من ج٣ (البقرة ٢٥٣) لآخر ج١٤ (النحل ١٢٨) — ١٢ يوم</span></span><span class="small">خلص ${E.ar(doneQ2('c'))} من ${E.ar(allQ2('c'))} جزء</span></li>
         <li><span style="flex:1"><strong>المراجعة التراكمية</strong> <span class="small muted">جزئين في اليوم، دوري على الـ${E.ar((QP.sched && QP.sched.pool) || 13)} جزءًا من الجزء ٢ (الجزء الأول مش في المراجعة)</span></span><span class="small">خلص ${E.ar(doneQ2('r'))} من ${E.ar(allQ2('r'))} جزء</span></li>
       </ul>
@@ -6961,7 +6961,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612250740';
+    const BUILD = '202612250755';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
