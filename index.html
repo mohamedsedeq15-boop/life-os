@@ -2643,6 +2643,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   const Q2 = { start: '2026-12-22', newFrom: 3, newTo: 14, cumFrom: 1, cumTo: 14, capJuz: 2, three: '2027-01-03', end: '2027-01-09' };
   function buildSched(state, from) {
     const rows = []; let cum = Q2.cumFrom, end = Q2.end || '2027-01-09';   // خطة رجب لحد ٨ يناير، وشعبان ليها خطة جديدة
+    const rc = new Array(Q2.cumTo + 1).fill(0); let lastPick = [];   // 25 Dec: كام مرة كل جزء دخل المراجعة، وآخر جزئين اتظبطوا
     for (let x = Q2.start; x < end; x = addDays(x, 1)) {
       const k = daysBetweenD(Q2.start, x), row = { d: x, c: [], n: [], r: [] };
       const nj = Q2.newFrom + k; if (nj <= Q2.newTo) row.c = juzQs(nj);
@@ -2655,11 +2656,24 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
         // عشان مفيش ربع يقع في يومين ورا بعض، وبرضه ما تشاركش جزء الجديد النهاردة.
         for (let i = per - 1; i >= 0; i--) { const j = hi - 1 - i * 2; if (j >= 1) js.push(j); }
         row.r = js.reduce((a, j) => a.concat(juzQs(j)), []);
+        js.forEach(j => { rc[j]++; }); lastPick = js.slice();
         cum = hi + 1 > Q2.cumTo ? 1 : hi + 1;                 // المؤشر بيكمّل من بعد نافذة النهاردة
       } else {
-        for (let i = 0, guard = 0; i < per && guard < 64; guard++) {   // الجديد خلص: الدورة بتكمّل من مكانها
-          row.r = row.r.concat(juzQs(cum)); cum = cum % Q2.cumTo + 1; i++;
+        // 25 Dec (user): بعد ما الجديد يخلص، المراجعة بتاخد الأجزاء اللي دخلت أقل مرة (ومش جزئين امبارح)،
+        // عشان كل الأجزاء تعدّي وما يتكررش جزئين في يومين ورا بعض.
+        const pick = [];
+        for (let guard = 0; guard < 64 && pick.length < per; guard++) {
+          let best = 0;
+          for (let j = 1; j <= Q2.cumTo; j++) {
+            if (pick.indexOf(j) >= 0 || lastPick.indexOf(j) >= 0) continue;
+            if (!best || rc[j] < rc[best]) best = j;
+          }
+          if (!best) break;
+          pick.push(best);
         }
+        pick.sort((a, b) => a - b);
+        row.r = pick.reduce((a, j) => a.concat(juzQs(j)), []);
+        pick.forEach(j => { rc[j]++; }); lastPick = pick.slice();
       }
       if (x >= from) rows.push(row);
     }
@@ -6950,7 +6964,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612250655';
+    const BUILD = '202612250705';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
