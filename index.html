@@ -2674,7 +2674,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       }
       if (x >= from) rows.push(row);
     }
-    return { v: 9, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo,
+    return { v: 10, from: rows.length ? rows[0].d : from, to: rows.length ? rows[rows.length - 1].d : from, rows, near: 0, far: Q2.cumTo, pool: Q2.cumTo - 1,
       newLeft: rows.reduce((a, r) => a + r.c.length, 0), secEnd: qSecEnd() };
   }
   /** 16 Dec (user): تاريخ رمضان ١٤٤٨ واحد بس — أي قيمة قديمة في الحالة بترجع للثابت ده. */
@@ -2715,7 +2715,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   /** 25 Dec (user): خيار ب + استثناء الجزء الأول — التراكمي جزئين متباعدين، الجزء ١ بره المراجعة. التعليمات زي ما هي. */
   function seedQuranV20(state) {
     const q = state.qplan; if (!q) return false;
-    if (q.sched && q.sched.v >= 9) return false;
+    if (q.sched && q.sched.v >= 10) return false;
     const from = (q.sched && q.sched.from) || dateStr(new Date());
     q.sched = buildSched(state, from); q.schedDone = q.schedDone || {};
     return true;
@@ -4571,7 +4571,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     <div class="grid g2">
       <div class="card" data-s="worship"><h2>الأقسام<span class="sp"></span><span class="stat">باقي على رمضان <strong>${E.ar(x.daysLeft)}</strong> يوم</span></h2><ul class="list">
 <li><span style="flex:1"><strong>الجديد</strong> <span class="small muted">جزء كل يوم من ج٣ (البقرة ٢٥٣) لآخر ج١٤ (النحل ١٢٨) — ١٢ يوم</span></span><span class="small">خلص ${E.ar(doneQ2('c'))} من ${E.ar(allQ2('c'))} جزء</span></li>
-        <li><span style="flex:1"><strong>المراجعة التراكمية</strong> <span class="small muted">جزءين في اليوم، دوري على الـ١٤ جزءًا · ٣ أجزاء من ٣ يناير</span></span><span class="small">خلص ${E.ar(doneQ2('r'))} من ${E.ar(allQ2('r'))} جزء</span></li>
+        <li><span style="flex:1"><strong>المراجعة التراكمية</strong> <span class="small muted">جزئين في اليوم، دوري على الـ${E.ar((QP.sched && QP.sched.pool) || 13)} جزءًا من الجزء ٢ (الجزء الأول مش في المراجعة)</span></span><span class="small">خلص ${E.ar(doneQ2('r'))} من ${E.ar(allQ2('r'))} جزء</span></li>
       </ul>
         <div class="small muted" style="margin-top:6px">${x.onTrack ? 'ماشي على الخطة.' : 'متأخر: ' + x.late.map(p => p.name + ' (' + daysTxt(p.behind) + ')').join('، ') + '. اللي فات بيظهر أول حاجة في صفحة اليوم.'}</div></div>
       <div class="card printable" data-s="worship"><h2>الأيام الجاية (لو مشيت يوم بيوم)</h2><div class="tblwrap"><table><thead><tr><th>اليوم</th><th>الجديد</th><th>المراجعة التراكمية</th></tr></thead><tbody>${next.map(r => `<tr><td>${fmtDate(r.day)}</td>${r.cells.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
@@ -5627,7 +5627,7 @@ ${onceCard}
     const todayRow0 = rows.find(r => r.d === d);
     const perJuz = todayRow0 && todayRow0.r.length ? Math.round(todayRow0.r.length / (E.Q_JUZQ || 8)) : 2;
     const PARTS = S.qplan.plan2
-      ? [['c', 'الجديد', `جزء كل يوم · باقي ${E.ar(newLeftNow())} ربعًا`], ['r', 'المراجعة التراكمية', `${E.ar(perJuz)} أجزاء في اليوم · الدورة ١٤ جزءًا`]]
+      ? [['c', 'الجديد', `جزء كل يوم · باقي ${E.ar(newLeftNow())} ربعًا`], ['r', 'المراجعة التراكمية', `${E.ar(perJuz)} أجزاء في اليوم · الدورة ${E.ar(sc.pool || sc.far - 1)} جزءًا من الجزء ٢`]]
       : [['c', 'الجديد', `${E.ar(qSecLeft())} ربعًا لحد آخر القسم`], ['n', 'تكرار القريب', `الدورة ٥ أيام · ${E.ar(sc.near)} ربعًا`], ['r', 'القديم المتراكم', `الدورة ٢٠ يوم · ${E.ar(sc.far)} ربعًا`]];
     // 25 Dec (user): «الورد الفائت» لازم يبان فوق في الجديد، مش في التراكمي تحت بس.
     const missAll = schedLate();
@@ -6961,7 +6961,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612250720';
+    const BUILD = '202612250740';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
