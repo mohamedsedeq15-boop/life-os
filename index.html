@@ -5603,7 +5603,8 @@ ${onceCard}
     if (!pool.length) { for (const r of sc.rows) out[r.d] = Array.from(new Set((r.r || []).map(juzOf))); return (REV_FIX = out); }
     // 25 Dec (user): جزئين في اليوم ثابتين، وبعدهم أوسع تباعد ممكن: الجزء ما يتكررش في يومين ورا بعض
     // لو المتاح يسمح، وكل ما المتاح يكبر التباعد يوسع لوحده (٣ أيام من ٦ أجزاء وطالع).
-    const per = Math.min(2, pool.length);
+    // 25 Dec (user، قرار نهائي): جزء واحد في اليوم لحد ما المتاح يوصل ٦ أجزاء (الجديد ج٨)، وبعدها جزئين لوحده.
+    const per = pool.length >= 6 ? 2 : 1;
     let cur = 0; const recent = [];
     for (const r of sc.rows) {
       // 25 Dec (user): كل الصفوف بتتحسب بالقاعدة الجديدة من أول الجدول — مفيش صف محفوظ بقيمه القديمة.
@@ -7015,7 +7016,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612251322';
+    const BUILD = '202612251330';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
