@@ -5576,6 +5576,60 @@ ${onceCard}
   const schedRow = d => { const sc = S.qplan.sched; return sc && sc.rows ? sc.rows.find(r => r.d === d) : null; };
   const schedLate = () => { const sc = S.qplan.sched; if (!sc || !sc.rows) return []; const d = today();
     return sc.rows.filter(r => r.d < d && ['c', 'n', 'r'].some(k => (r[k] || []).length && !schedRowDone(r.d, k))); };
+  /** 25 Dec (user): الجزء اللي بيتسمّع فعلاً النهارده — لو متأخر هو أول صف جديد لسه ما خلصش. */
+  function qNewNowJuz() {
+    const sc = S.qplan && S.qplan.sched; if (!sc || !sc.rows) return 0;
+    const d = today(), U = E.Q_JUZQ || 8;
+    for (const r of sc.rows) {
+      if (r.d > d) break;
+      const qs = r.c || []; if (!qs.length) continue;
+      if (!schedRowDone(r.d, 'c')) return Math.ceil(qs[0] / U);
+    }
+    const t = sc.rows.find(r => r.d === d && (r.c || []).length);
+    return t ? Math.ceil(t.c[0] / U) : 0;
+  }
+  /** 25 Dec (user): لو جزء الجديد اللي بيتسمّعه النهارده واقع في صف مراجعة، الصف ياخد اللي بعده في الدورة
+   *  (ويلف)، ويفضل جزئين، وما يتكررش جزئين في يومين ورا بعض. الحساب سلسلة من أول الجدول لحد النهارده
+   *  عشان كل صف يشوف الصف اللي قبله بعد التعديل مش قبله الأصلي. */
+  let REV_FIX = null;
+  function revAdjusted() {
+    const sc = S.qplan && S.qplan.sched; if (!sc || !sc.rows) return (REV_FIX = {});
+    const nj = qNewNowJuz(), U = E.Q_JUZQ || 8, far = sc.far || 14, poolN = far - 1;
+    const juzOf = q => Math.ceil(q / U), out = {};
+    let prev = new Set();
+    for (let ri = 0; ri < sc.rows.length; ri++) {
+      const r = sc.rows[ri];
+      const qs0 = r.r || [], used = new Set(qs0.map(juzOf));
+      // 25 Dec (user): البديل ما يبقاش في يوم قبله ولا في يوم بعده
+      const nextSet = ri + 1 < sc.rows.length ? new Set((sc.rows[ri + 1].r || []).map(juzOf)) : new Set();
+      // لو الجزء المتصادم نفسه فيه تعليم، بنسيبه — تعليمه ما يختفيش
+      const marks = schedMarks(r.d, 'r');
+      const njTicked = nj ? qs0.some(q => juzOf(q) === nj && marks[q]) : false;
+      let pick = Array.from(used);
+      if (nj && used.has(nj) && !njTicked) {
+        const fixed = [];
+        for (const j of pick) {
+          if (j !== nj) { fixed.push(j); continue; }
+          let rep = 0;
+          for (let step = 1; step <= poolN; step++) {
+            const c = ((j - 2 + step) % poolN) + 2;                // الدورة ٢..١٤ وبترجع تلف
+            if (c === nj || used.has(c) || fixed.indexOf(c) >= 0 || prev.has(c) || nextSet.has(c)) continue;
+            rep = c; break;
+          }
+          fixed.push(rep || j);
+        }
+        pick = fixed;
+      }
+      pick.sort((a, b) => a - b);
+      out[r.d] = pick; prev = new Set(pick);
+    }
+    return (REV_FIX = out);
+  }
+  function revQuarters(r) {
+    const js = (REV_FIX || revAdjusted())[r.d]; if (!js) return r.r || [];
+    const U = E.Q_JUZQ || 8, qsOf = j => { const o = []; for (let i = 1; i <= U; i++) o.push((j - 1) * U + i); return o; };
+    return js.reduce((a, j) => a.concat(qsOf(j)), []);
+  }
   /** 24 Dec (user): «ماشي على الخطة» = الجزء اللي الجديد وصله فعلًا مقابل الجزء اللي المفروض يكون وصله النهاردة من تاريخ البداية. */
   function qNewGap() {
     const sc = S.qplan && S.qplan.sched; if (!sc || !sc.rows) return 0;
@@ -5622,6 +5676,7 @@ ${onceCard}
   const qCount = n => n === 1 ? 'ربع' : n === 2 ? 'ربعين' : (n >= 3 && n <= 10) ? 'أرباع' : 'ربعًا';
   function schedCols(d, newCards) {
     const sc = S.qplan.sched; if (!sc || !sc.rows) return '';
+    REV_FIX = null;                                            // 25 Dec: حساب صفوف المراجعة بيتعمل من جديد كل رسم
     const done = S.qplan.schedDone || {}, rows = sc.rows;
     const todayRow = rows.find(r => r.d === d), late = rows.filter(r => r.d < d);
     const todayRow0 = rows.find(r => r.d === d);
@@ -5637,7 +5692,8 @@ ${onceCard}
       // 25 Dec (user): صف متأخر اتعلم منه جزء لسه متأخر — قبل كده كان بيتشال من قايمة المتأخر لو فيه أي تعليم.
       const lateOpen = late.filter(r => (r[k] || []).length && !schedRowDone(r.d, k));
       const rowHtml = (r, kind) => {
-        const qs = r[k], key = 's:' + k + ':' + r.d, open = sqIsOpen(key, qs.length), grp = [];
+        const qs = k === 'r' ? revQuarters(r) : r[k];
+        const key = 's:' + k + ':' + r.d, open = sqIsOpen(key, qs.length), grp = [];
         for (const n of qs) { const h = Math.floor((n - 1) / 4) + 1, last = grp[grp.length - 1]; if (last && last.h === h) last.items.push(n); else grp.push({ h: h, items: [n] }); }
         const marks = schedMarks(r.d, k), cnt = qs.filter(n => marks[n]).length, isDone = qs.length > 0 && cnt === qs.length;
         const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq ${marks[n] ? 'on' : 'off'}" data-a="sched-q" data-k="${k}" data-d="${esc(r.d)}" data-q="${n}"><span class="sq-n sq-name">${esc(E.qLabel(n))}</span><span class="sq-ord">${E.qOrdText(n)}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
@@ -6961,7 +7017,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612250755';
+    const BUILD = '202612250815';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
