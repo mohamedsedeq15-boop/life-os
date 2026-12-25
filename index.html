@@ -5601,7 +5601,9 @@ ${onceCard}
     // 25 Dec (user): المراجعة دايماً ورا الجديد — مفيش جزء مراجعة يساوي أو يعدّي جزء الجديد النهارده.
     const pool = []; for (let j = 2; j < (nj || 2); j++) pool.push(j);
     if (!pool.length) { for (const r of sc.rows) out[r.d] = Array.from(new Set((r.r || []).map(juzOf))); return (REV_FIX = out); }
-    const per = Math.min(2, pool.length);
+    // 25 Dec (user): ممنوع أي جزء مراجعة يتكرر في يومين ورا بعض. لو المتاح مش كفاية لجزئين،
+    // المراجعة تنزل لجزء واحد في اليوم، وأول ما المتاح يوصل ٤ أجزاء ترجع جزئين لوحدها.
+    const per = pool.length >= 4 ? 2 : 1;
     let cur = 0;
     for (const r of sc.rows) {
       if ((r.r || []).length && schedRowDone(r.d, 'r')) {                 // صف خلص خلاص ما يتغيّرش
@@ -7007,7 +7009,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612251250';
+    const BUILD = '202612251305';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
