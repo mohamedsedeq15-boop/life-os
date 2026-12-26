@@ -569,6 +569,9 @@ body{
   .qd-head{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start}
   .qd-head .qd-body{flex:1}
   .qd-undo-row{display:flex;margin-top:6px}
+  /* 26 Dec (user): عنوان الزوج في «قيام الليل» نص عادي — مفيش خلفية سوداء ولا تراكب */
+  .qy-t{font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .qy-h{font-size:11px;color:var(--muted);white-space:nowrap}
   .qd-head .sq-caret{margin-inline-start:2px}
   .qd .sq-body{padding-top:11px}
   .qd-late{font-size:10.5px;font-weight:800;color:var(--bad);margin-inline-start:7px;white-space:nowrap}
@@ -5577,7 +5580,7 @@ ${onceCard}
       return `<li class="qd ${on ? 'is-done' : ''}" style="display:block">
         <div class="qd-head" style="cursor:default">
           <span class="qd-mark">${on ? '✓' : E.ar(i === 1 ? 1 : 3)}</span>
-          <span class="qd-body"><span class="qd-d">${label}</span><span class="small muted">الحزب ${E.ar(h)} · من ${esc(E.qLabel(qs[0]))}</span></span>
+          <span class="qd-body"><span class="qy-t">${label}</span><span class="qy-h">الحزب ${E.ar(h)} · من ${esc(E.qLabel(qs[0]))}</span></span>
           <button class="btn ${on ? 'ghost' : 'primary'} sm" data-a="qy-done" data-d="${esc(d)}" data-h="${i}">${on ? '↩ تراجع' : 'تم ✓'}</button>
         </div>
         <div class="sq-grid" style="margin-top:8px">${qs.map(chip).join('')}</div></li>`;
@@ -7053,7 +7056,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612261320';
+    const BUILD = '202612261330';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
