@@ -2723,6 +2723,12 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     q.sched = buildSched(state, from); q.schedDone = q.schedDone || {};
     return true;
   }
+  /** 26 Dec (user): «قيام الليل» — جزء كل يوم من أول المصحف، والدورة ترجع للجزء ١ بعد ٣٠. */
+  function seedQiyam(state) {
+    if (state.qiyam && state.qiyam.start) return false;
+    state.qiyam = { start: dateStr(new Date()), startJuz: 1, log: (state.qiyam && state.qiyam.log) || {} };
+    return true;
+  }
   function seedQuranV18(state) {
     const q = state.qplan; if (!q) return false;
     const canon = '2027-02-08';
@@ -3364,6 +3370,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     seedQuranV19(state);
     seedQuranV20(state);
     seedQuranV18(state);
+    seedQiyam(state);
     seedAccounts(state);
     seedAccountsV2(state);
     seedAccountsV3(state);
@@ -5324,6 +5331,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     <div class="card" style="margin-top:14px"><h2>طلب العلم</h2>${kDayCard(d)}</div>
 
     <div style="margin-top:14px"></div>${quranElement(d)}
+    ${qiyamCard(d)}
     <div style="margin-top:14px"></div>${sleepCard(d)}`;
   };
   /** «المهام» (27 Nov): what has no time. Not done today → tomorrow by itself, marked «من يوم كذا», until done or «الغيها». */
@@ -5554,6 +5562,31 @@ ${onceCard}
     return `<div class="row noprint" style="margin-bottom:10px"><a class="btn" href="#files">→ كل الملفات</a></div><div class="grid">${goalsCard}${extra}</div>`;
   };
   function streak(id) { let n = 0, d = today(); if (!((S.awradLog || {})[d] || {})[id]) d = E.addDays(d, -1); while (((S.awradLog || {})[d] || {})[id]) { n++; d = E.addDays(d, -1); } return E.ar(n); }
+  /** 26 Dec (user): قيام الليل — ٤ ركعات بجزء واحد في اليوم، حزب لكل ركعتين (الجزء = حزبان)، والدورة مستمرة. */
+  function qiyamToday(d) {
+    const q = S.qiyam || {}, start = q.start || d, k = Math.max(0, E.daysBetween(start, d));
+    const juz = (((q.startJuz || 1) - 1 + k) % 30) + 1, h1 = (juz - 1) * 2 + 1, h2 = h1 + 1;
+    const log = (q.log || {})[d] || {};
+    return { juz, h1, h2, d1: !!log[1], d2: !!log[2], left: 30 - juz, done: !!log[1] && !!log[2] };
+  }
+  function qiyamCard(d) {
+    const x = qiyamToday(d);
+    const chip = n => `<div class="sq off"><span class="sq-n sq-name">${esc(E.qLabel(n))}</span><span class="sq-ord">${E.qOrdText(n)}</span><span class="sq-w">${esc(E.qHead(n))}</span></div>`;
+    const pair = (i, h, label) => {
+      const on = i === 1 ? x.d1 : x.d2, qs = [0, 1, 2, 3].map(j => (h - 1) * 4 + j + 1);
+      return `<li class="qd ${on ? 'is-done' : ''}" style="display:block">
+        <div class="qd-head" style="cursor:default">
+          <span class="qd-mark">${on ? '✓' : E.ar(i === 1 ? 1 : 3)}</span>
+          <span class="qd-body"><span class="qd-d">${label}</span><span class="small muted">الحزب ${E.ar(h)} · من ${esc(E.qLabel(qs[0]))}</span></span>
+          <button class="btn ${on ? 'ghost' : 'primary'} sm" data-a="qy-done" data-d="${esc(d)}" data-h="${i}">${on ? '↩ تراجع' : 'تم ✓'}</button>
+        </div>
+        <div class="sq-grid" style="margin-top:8px">${qs.map(chip).join('')}</div></li>`;
+    };
+    return `<div class="card" data-s="worship" style="margin-top:14px">
+      <h2>قيام الليل<span class="sp"></span><span class="stat">الجزء <strong>${E.ar(x.juz)}</strong> من ٣٠</span></h2>
+      <div class="small muted">٤ ركعات · حزب لكل ركعتين · باقي ${E.ar(x.left)} جزء للدورة${x.done ? ' · الجزء خلص ✓' : ''}</div>
+      <ul class="qd-list" style="margin-top:10px">${pair(1, x.h1, 'الركعتان ١–٢')}${pair(2, x.h2, 'الركعتان ٣–٤')}</ul></div>`;
+  }
   /** Sleep log: as many sessions as the day had (night, nap, a second nap…). The total is added up by itself. */
   function sleepCard(d) {
     const st = S.settings, x = E.sleepDay(S, d), sx = E.sleepStats(S, d, 7), first = !x.sessions.length;
@@ -6633,6 +6666,10 @@ ${onceCard}
       case 'st-del': { const p = (S.sciProjects || []).find(x => x.id === t.dataset.p), st = p && p.steps.find(x => x.id === t.dataset.s); if (st && confirm('حذف الخطوة «' + st.title + '»؟')) { p.steps = p.steps.filter(x => x !== st); save(); render(); } break; }
       case 'st-today': { const p = (S.sciProjects || []).find(x => x.id === t.dataset.p), st = p && p.steps.find(x => x.id === t.dataset.s); if (st) { st.when = 'day'; save(); render(); } break; }
       case 'pj-del': { const p = (S.sciProjects || []).find(x => x.id === t.dataset.p); if (p && confirm('حذف المشروع «' + p.title + '»؟')) { S.sciProjects = S.sciProjects.filter(x => x !== p); const g = S.bigGoals.find(x => x.id === p.goalId); if (g) { S.bigGoals = S.bigGoals.filter(x => x !== g); E.syncGoalTasks(S); } save(); render(); } break; }
+      case 'qy-done': { const d0 = t.dataset.d || today(), h = String(t.dataset.h);
+        S.qiyam = S.qiyam || {}; S.qiyam.log = S.qiyam.log || {};
+        const L = (S.qiyam.log[d0] = S.qiyam.log[d0] || {}); L[h] = !L[h];
+        save(); render(); toast(L[h] ? '✓ تم' : '↩ اتشال'); break; }
       case 'wird': { const d = today(); S.awradLog = S.awradLog || {}; const l = S.awradLog[d] = S.awradLog[d] || {}; l[t.dataset.id] = !l[t.dataset.id];
         if (t.dataset.id === 'w-sport') { const b = (E.currentPlan(S, d) || { blocks: [] }).blocks.find(x => x.taskId === 'goal:g-sport'); if (b && b.instance) { const st = S.taskStatus[b.instance] = S.taskStatus[b.instance] || {}; st.done = !!l['w-sport']; if (st.done) st.minutes = b.endMin - b.startMin; else delete st.minutes; } }
         save(); render(); break; }
@@ -7016,7 +7053,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612251340';
+    const BUILD = '202612261320';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
