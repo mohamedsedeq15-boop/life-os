@@ -1100,10 +1100,13 @@ a.qm-tag{text-decoration:none}
 .kacts2 .btn{flex:1 1 0!important;padding:2px 0!important;font-size:12px!important}
 
 /* 27 Dec (user): «ملخص اليوم» في آخر «اليوم» بدل كارت النوم */
+.h2b{display:flex;gap:6px;flex-wrap:nowrap}
+.subh{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted);margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.subh span{font-weight:500;font-variant-numeric:tabular-nums}
 .sum-top{display:flex;align-items:baseline;gap:10px;margin:0 0 9px}
 .sum-big{font-size:15px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
 .sum-big b{font-size:22px;font-weight:700;color:var(--accent);line-height:1;margin:0 2px}
-.sum-split{font-size:12.5px;color:var(--muted);margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.sum-split{font-size:12.5px;color:var(--muted);margin:0 0 9px;font-variant-numeric:tabular-nums}
 .sum .bar{height:9px!important;margin:0 0 4px!important}
 .sum-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted);margin:16px 0 4px}
 .sum-h::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -5342,13 +5345,12 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     <div class="card" style="margin-top:14px"><h2>إنجاز اليوم</h2><div class="row achv"><div class="ring" style="--p:${comp.pct}"><span>${E.ar(comp.pct)}٪</span></div><div class="achv-s"><div class="achv-n"><bdi>${E.ar(comp.done)}</bdi> من <bdi>${E.ar(comp.total)}</bdi></div></div></div></div>
       ${addedCard(d)}
       <div class="card" data-s="worship" style="margin-top:14px"><h2>الأوراد والعادات<span class="sp"></span><button class="btn sm ghost" data-a="wird-new" aria-label="إضافة ورد">＋ ورد</button></h2><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>
-    <div class="card" style="margin-top:14px"><h2>المواعيد<span class="sp"></span><button class="btn sm primary" data-a="day-add">＋ أضف مهمة أو موعد</button><button class="btn sm" data-a="replan">إعادة تخطيط اليوم</button></h2>
+    <div class="card" style="margin-top:14px"><h2>المواعيد والمهام<span class="sp"></span><span class="h2b"><button class="btn sm primary" data-a="day-add">＋ أضف مهمة أو موعد</button><button class="btn sm" data-a="replan">إعادة تخطيط اليوم</button></span></h2>
       <div class="tl">${[...items.map(b => [b.startMin, todayRow(b, d, n)]), ...E.extraDone(S, d).map(l => [E.toMin(l.start || '00:00'), extraRow(l)])].sort((x, y) => x[0] - y[0]).map(x => x[1]).join('')}</div>
       ${plan.postponed.length ? `<div class="small muted" style="margin-top:8px">لم يتسع له اليوم: ${plan.postponed.map(p => esc(p.title) + ' (' + esc(p.reason.split(' — ')[0]) + ')').join('، ')}</div>` : ''}
       <div class="small muted" style="margin-top:6px">الصلوات والقيلولة محجوزة ولا تظهر هنا، وحصص القرآن في عنصر «القرآن» تحت. <a href="#day">الجدول الكامل</a></div>
+      ${todoBlock(d)}
     </div>
-
-    <div class="card" style="margin-top:14px"><h2>المهام</h2>${todoInline(d)}${removedLine(d)}</div>
 
     <div class="card" style="margin-top:14px"><h2>طلب العلم</h2>${kDayCard(d)}</div>
 
@@ -5359,6 +5361,12 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   /** «المهام» (27 Nov): what has no time. Not done today → tomorrow by itself, marked «من يوم كذا», until done or «الغيها». */
   /** 15 Dec (user): «مهام اليوم» ككارت اتشال — «مفيش مهام النهارده» والجملة اللي تحتها مش نافعين.
    *  الصفوف نفسها بقت جوه «مواعيد اليوم» من غير وقت، فأي مهمة بتتضاف بـ«＋» بتظهر في اليوم زي ما هي. */
+  /** 27 Dec (user): كارت «المهام» اتدمج جوه «المواعيد والمهام» — المهام تحت المواعيد بنفس ترتيبها، ولو مفيش مهام مفيش أي سطر. */
+  function todoBlock(d) {
+    const L = E.dayTodos(S, d), open = L.filter(x => !x.done).length, gone = (S.tasks || []).filter(t => t.status === 'cancelled' && t.cancelledOn === d);
+    if (!L.length && !gone.length && !removedLine(d)) return '';
+    return `<div class="subh">المهام${L.length ? `<span>${E.ar(L.length - open)}/${E.ar(L.length)}</span>` : ''}</div>${todoInline(d)}${removedLine(d)}`;
+  }
   function todoInline(d) {
     const L = E.dayTodos(S, d), open = L.filter(x => !x.done).length;
     const ago = n => n === 1 ? 'من امبارح' : n === 2 ? 'بقالها يومين' : `بقالها ${E.ar(n)} أيام`;
@@ -5653,12 +5661,25 @@ ${onceCard}
     const n = Math.floor(Date.parse(d + 'T00:00:00Z') / 86400000);
     return SUM_TIPS[((n % SUM_TIPS.length) + SUM_TIPS.length) % SUM_TIPS.length];
   }
+  /** 27 Dec (user): نسبة إنجاز «طلب العلم» النهارده (أوراد الكتب المستحقة + المتأخرة) — بتدخل في حساب اليوم. */
+  function knowDayStats(d) {
+    let done = 0, total = 0;
+    for (const it of ((S.knowledge || {}).items || [])) {
+      if (stOf(it) === 'done') continue;
+      if (it.vird && +it.vird.total && +it.vird.size) {
+        for (const r of virdPlan(it, d).rows) if (r.late || r.now) { total++; if (r.on) done++; }
+      }
+      for (const w of (it.wirds || [])) for (const r of wirdRows(w)) if (r.date <= d) { total++; if (r.done) done++; }
+    }
+    return { done, total };
+  }
   function daySummary(d, plan) {
     const log = (S.awradLog || {})[d] || {};
     const aw = (S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d)));
     const awDone = aw.filter(w => log[w.id]).length;
     const td = E.dayTodos(S, d), tDone = td.filter(x => x.done).length;
-    const total = aw.length + td.length, done = awDone + tDone, pct = total ? Math.round(done * 100 / total) : 0;
+    const kn = knowDayStats(d);
+    const total = aw.length + td.length + kn.total, done = awDone + tDone + kn.done, pct = total ? Math.round(done * 100 / total) : 0;
     const lateTxt = n => n === 1 ? 'من امبارح' : n === 2 ? 'من يومين' : `متأخرة ${E.ar(n)} أيام`;
     const need = [
       ...td.filter(x => !x.done && x.late).map(x => ({ t: x.t.title, tag: lateTxt(x.late) })),
@@ -5676,7 +5697,8 @@ ${onceCard}
       + (L.length > cap ? `<div class="sum-r"><span class="tt small muted">و${E.ar(L.length - cap)} كمان: ${esc(L.slice(cap).map(x => x.t).join('، '))}</span></div>` : '');
     const tip = sumTip(d);
     return `<div class="card sum" style="margin-top:14px"><h2>ملخص اليوم<span class="sp"></span><span class="stat">الإنجاز <strong>${E.ar(pct)}٪</strong></span></h2>
-      <div class="sum-top"><div class="sum-big">خلصت <b>${E.ar(done)}</b> من ${E.ar(total)}</div><div class="sum-split">أوراد ${E.ar(awDone)}/${E.ar(aw.length)} · مهام ${E.ar(tDone)}/${E.ar(td.length)}</div></div>
+      <div class="sum-big">خلصت <b>${E.ar(done)}</b> من ${E.ar(total)}</div>
+      <div class="sum-split">أوراد ${E.ar(awDone)}/${E.ar(aw.length)} · مهام ${E.ar(tDone)}/${E.ar(td.length)}${kn.total ? ` · طلب العلم ${E.ar(kn.done)}/${E.ar(kn.total)}` : ''}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="sum-h">محتاج تعمله${need.length ? ` <span>${E.ar(need.length)}</span>` : ''}</div>
       ${need.length ? rows(need, 8) : '<div class="sum-ok"><i>✓</i> مفيش حاجة فاضلة النهارده</div>'}
@@ -7145,7 +7167,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612270140';
+    const BUILD = '202612270205';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
