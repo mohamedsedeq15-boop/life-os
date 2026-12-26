@@ -1098,6 +1098,24 @@ a.qm-tag{text-decoration:none}
 .kacc-b .kin,.kacc-b .ksel{width:100%!important;margin-top:6px!important}
 .kacts2{display:flex!important;gap:4px!important;margin-top:6px!important}
 .kacts2 .btn{flex:1 1 0!important;padding:2px 0!important;font-size:12px!important}
+
+/* 27 Dec (user): «ملخص اليوم» في آخر «اليوم» بدل كارت النوم */
+.sum-top{display:flex;align-items:baseline;gap:10px;margin:0 0 9px}
+.sum-big{font-size:15px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.sum-big b{font-size:22px;font-weight:700;color:var(--accent);line-height:1;margin:0 2px}
+.sum-split{font-size:12.5px;color:var(--muted);margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.sum .bar{height:9px!important;margin:0 0 4px!important}
+.sum-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted);margin:16px 0 4px}
+.sum-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.sum-h span{font-weight:500;font-variant-numeric:tabular-nums}
+.sum-r{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.sum-r:last-child{border-bottom:0}
+.sum-r .tt{flex:1;min-width:0;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.sum-r .tag{flex:none;font-size:11px}
+.sum-ok{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);padding:5px 0}
+.sum-ok i{font-style:normal;color:var(--ok);font-weight:700}
+.sum-tip{margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:14px;line-height:1.75}
+.sum-tip .src{display:block;margin-top:5px;font-size:11.5px;color:var(--muted);font-weight:500}
 </style>
 </head>
 <body>
@@ -5336,7 +5354,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
 
     <div style="margin-top:14px"></div>${quranElement(d)}
     ${qiyamCard()}
-    <div style="margin-top:14px"></div>${sleepCard(d)}`;
+    ${daySummary(d, plan)}`;
   };
   /** «المهام» (27 Nov): what has no time. Not done today → tomorrow by itself, marked «من يوم كذا», until done or «الغيها». */
   /** 15 Dec (user): «مهام اليوم» ككارت اتشال — «مفيش مهام النهارده» والجملة اللي تحتها مش نافعين.
@@ -5603,6 +5621,68 @@ ${onceCard}
       <form class="row sl-form" data-form="sleep"><label class="f">نمت<input type="time" name="from" value="${first ? st.sleepTime : ''}" required></label><label class="f">صحيت<input type="time" name="to" value="${first ? st.dayStart : ''}" required></label>
       <button class="btn primary">${first ? 'سجّل' : '＋ جلسة نوم تانية'}</button></form>
       <div class="small muted" style="margin-top:6px">نمت أكتر من مرة؟ سجّل كل نومة لوحدها، والمجموع بيتحسب لوحده. نومة الليل بتتحسب على اليوم اللي صحيت فيه. الهدف: <bdi dir="ltr">${st.sleepTime}–${st.dayStart}</bdi> + قيلولة ${E.ar(st.nap.minutes)} د. ${pat}</div></div>`;
+  }
+  // 27 Dec (user): «ملخص اليوم» بدل كارت النوم — تقييم من الأوراد والمهام الفعلية، اللي فاضل، اللي اتأجل، ونصيحة اليوم.
+  const SUM_TIPS = [
+    ['ومن يتق الله يجعل له مخرجا', 'الطلاق ٢'],
+    ['فإن مع العسر يسرا', 'الشرح ٥'],
+    ['لا يكلف الله نفسا إلا وسعها', 'البقرة ٢٨٦'],
+    ['وأن ليس للإنسان إلا ما سعى', 'النجم ٣٩'],
+    ['وقل رب زدني علما', 'طه ١١٤'],
+    ['فاذكروني أذكركم', 'البقرة ١٥٢'],
+    ['إن الله لا يغير ما بقوم حتى يغيروا ما بأنفسهم', 'الرعد ١١'],
+    ['وتوكل على الله وكفى بالله وكيلا', 'الأحزاب ٣'],
+    ['واصبر فإن الله لا يضيع أجر المحسنين', 'هود ١١٥'],
+    ['ومن جاهد فإنما يجاهد لنفسه', 'العنكبوت ٦'],
+    ['وأقم الصلاة لذكري', 'طه ١٤'],
+    ['ولسوف يعطيك ربك فترضى', 'الضحى ٥'],
+    ['إن الله مع الصابرين', 'البقرة ١٥٣'],
+    ['واستعينوا بالصبر والصلاة', 'البقرة ٤٥'],
+    ['وما توفيقي إلا بالله', 'هود ٨٨'],
+    ['واذكر ربك إذا نسيت', 'الكهف ٢٤'],
+    ['ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة', 'البقرة ٢٠١'],
+    ['وأن سعيه سوف يرى', 'النجم ٤٠'],
+    ['إن الصلاة تنهى عن الفحشاء والمنكر', 'العنكبوت ٤٥'],
+    ['وما عند الله خير وأبقى', 'الشورى ٣٦'],
+    ['والله يحب المحسنين', 'آل عمران ١٣٤'],
+    ['ومن يتوكل على الله فهو حسبه', 'الطلاق ٣'],
+    ['قل هل يستوي الذين يعلمون والذين لا يعلمون', 'الزمر ٩'],
+    ['وافعلوا الخير لعلكم تفلحون', 'الحج ٧٧']
+  ];
+  function sumTip(d) {
+    const n = Math.floor(Date.parse(d + 'T00:00:00Z') / 86400000);
+    return SUM_TIPS[((n % SUM_TIPS.length) + SUM_TIPS.length) % SUM_TIPS.length];
+  }
+  function daySummary(d, plan) {
+    const log = (S.awradLog || {})[d] || {};
+    const aw = (S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d)));
+    const awDone = aw.filter(w => log[w.id]).length;
+    const td = E.dayTodos(S, d), tDone = td.filter(x => x.done).length;
+    const total = aw.length + td.length, done = awDone + tDone, pct = total ? Math.round(done * 100 / total) : 0;
+    const lateTxt = n => n === 1 ? 'من امبارح' : n === 2 ? 'من يومين' : `متأخرة ${E.ar(n)} أيام`;
+    const need = [
+      ...td.filter(x => !x.done && x.late).map(x => ({ t: x.t.title, tag: lateTxt(x.late) })),
+      ...aw.filter(w => !log[w.id]).map(w => ({ t: w.title, tag: '' })),
+      ...td.filter(x => !x.done && !x.late).map(x => ({ t: x.t.title, tag: '' }))
+    ];
+    const skip = [];
+    for (const p of (plan && plan.postponed) || []) skip.push({ t: p.title, tag: p.to ? 'لبكرة' : 'اتأجل' });
+    for (const b of (plan && plan.blocks) || []) {
+      const es = b.eventId ? (S.taskStatus['ev:' + b.eventId + '@' + d] || {}) : {};
+      if (es.cancel === 'excused') skip.push({ t: b.title, tag: 'بعذر' });
+    }
+    for (const t of S.tasks || []) if (t.status === 'cancelled' && t.cancelledOn === d) skip.push({ t: t.title, tag: 'اتلغت' });
+    const rows = (L, cap) => L.slice(0, cap).map(x => `<div class="sum-r"><span class="tt">${esc(x.t)}</span>${x.tag ? `<span class="tag">${esc(x.tag)}</span>` : ''}</div>`).join('')
+      + (L.length > cap ? `<div class="sum-r"><span class="tt small muted">و${E.ar(L.length - cap)} كمان: ${esc(L.slice(cap).map(x => x.t).join('، '))}</span></div>` : '');
+    const tip = sumTip(d);
+    return `<div class="card sum" style="margin-top:14px"><h2>ملخص اليوم<span class="sp"></span><span class="stat">الإنجاز <strong>${E.ar(pct)}٪</strong></span></h2>
+      <div class="sum-top"><div class="sum-big">خلصت <b>${E.ar(done)}</b> من ${E.ar(total)}</div><div class="sum-split">أوراد ${E.ar(awDone)}/${E.ar(aw.length)} · مهام ${E.ar(tDone)}/${E.ar(td.length)}</div></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="sum-h">محتاج تعمله${need.length ? ` <span>${E.ar(need.length)}</span>` : ''}</div>
+      ${need.length ? rows(need, 8) : '<div class="sum-ok"><i>✓</i> مفيش حاجة فاضلة النهارده</div>'}
+      <div class="sum-h">مش محتاج تعمله${skip.length ? ` <span>${E.ar(skip.length)}</span>` : ''}</div>
+      ${skip.length ? rows(skip, 5) : '<div class="sum-ok"><i>✓</i> مفيش حاجة متأخرة عليك</div>'}
+      <div class="sum-tip">«${tip[0]}»<span class="src">${tip[1]}</span></div></div>`;
   }
   // ------------------------------------------------------------- v5: the Quran element on «اليوم» (only place it is ticked)
   const daysTxt = n => n === 1 ? 'يوم' : n === 2 ? 'يومين' : E.ar(n) + (n <= 10 ? ' أيام' : ' يوم');
@@ -7065,7 +7145,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612270120';
+    const BUILD = '202612270140';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
