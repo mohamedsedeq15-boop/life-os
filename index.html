@@ -1032,7 +1032,7 @@ a.qm-hz{text-decoration:none;color:inherit}
 a.qm-tag{text-decoration:none}
 
 
-@media (max-width:760px){ #nav{grid-template-columns:repeat(4,minmax(0,1fr))!important} #nav .navas{flex-direction:column!important;gap:3px!important;padding:6px 2px!important;font-size:10.5px!important} }
+@media (max-width:760px){ #nav{grid-template-columns:repeat(5,minmax(0,1fr))!important} #nav .navas{flex-direction:column!important;gap:3px!important;padding:6px 2px!important;font-size:10.5px!important} }
 
 @media (max-width:760px){ .ktbl td[data-h]::before{content:attr(data-h)!important;display:block!important;font-weight:700!important;font-size:12.5px!important;color:var(--muted)!important;margin:0 0 6px!important;padding:0 0 5px!important;border-bottom:1px solid var(--line2)!important} }
 
@@ -1125,6 +1125,12 @@ a.qm-tag{text-decoration:none}
 .pform .f>span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
 .pform input{width:100%!important;min-width:0}
 .pform .pin{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+/* 29 Dec (user): «المساعد» بقى زرار عايم على جنب الصفحة بدل الشريط السفلي */
+.assist-fab{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--accent);font-size:19px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer;transition:transform .2s,opacity .2s}
+.assist-fab span{line-height:1}
+.assist-fab.fab-hide{opacity:0;transform:translateY(12px);pointer-events:none}
+@media (max-width:760px){ .assist-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 80px)!important;inset-inline-end:12px!important} }
+@media print{ .assist-fab{display:none!important} }
 .ppaste{margin-top:10px} .ppaste summary{font-size:13px;color:var(--muted);cursor:pointer}
 .pform textarea{width:100%!important;min-width:0;font-size:14px;line-height:1.6}
 .pform.sub{margin:6px 0 0;display:flex;gap:6px;align-items:center}
@@ -4294,9 +4300,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   };
 
   // ------------------------------------------------------------- sections
-  const MAIN = [['today', 'اليوم'], ['plan', 'الخطة'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['cal', 'التقويم'], ['files', 'الملفات'], ['settings', 'الإعدادات']];
+  const MAIN = [['today', 'اليوم'], ['week2', 'المواعيد'], ['plan', 'الخطة'], ['files', 'الملفات'], ['settings', 'الإعدادات']];
   const SECTIONS = [
-    ['today', 'اليوم'], ['plan', 'الخطة'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['accounts', 'الحسابات'], ['goals2', 'الأهداف: الأرشيف والشهر'], ['files', 'الملفات'], ['file', 'الملف'], ['appts', 'المواعيد الثابتة'], ['report', 'التقرير'],
+    ['today', 'اليوم'], ['plan', 'الخطة'], ['week2', 'المواعيد'], ['month', 'الشهر'], ['accounts', 'الحسابات'], ['goals2', 'الأهداف: الأرشيف والشهر'], ['files', 'الملفات'], ['file', 'الملف'], ['appts', 'المواعيد الثابتة'], ['report', 'التقرير'],
     ['home', 'لوحة التحكم'], ['day', 'التخطيط اليومي'], ['week', 'التخطيط الأسبوعي'], ['goals', 'الأهداف طويلة المدى'],
     ['projects', 'المشروعات'], ['phd', 'المشروع العلمي والبحث العلمي'], ['quran', 'حفظ القرآن ومراجعته'], ['qmap', 'خريطة السور'], ['qmapall', 'خريطة القرآن'], ['qhizb', 'خريطة الحزب'], ['qlearn', 'ربع ربع'], ['qdrill', 'اختبر نفسك'], ['books', 'الكتب والمتون والدروس'],
     ['work', 'العمل والعملاء والدخل'], ['family', 'الأسرة والحياة الشخصية'], ['health', 'الصحة والنوم والطاقة'], ['time', 'إدارة الوقت وتحليله'],
@@ -5378,7 +5384,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <button class="btn sm ghost danger" data-a="td-del" data-id="${x.id}" aria-label="شيلها من اليوم">✕</button></div>`).join('')}</div>`;
   }
   // ------------------------------------------------------------- 29 Dec (user): «الخطة» — سبوراته التلاتة زي ما هي + ورقة الأسبوع للطباعة
-  const PLAN_B = [['appts', 'مواعيد'], ['goals', 'أهداف كبيرة وصغيرة'], ['daily', 'اليومي'], ['week', 'ورقة الأسبوع']];
+  const PLAN_B = [['appts', 'مواعيد'], ['goals', 'أهداف كبيرة وصغيرة'], ['daily', 'اليومي'], ['week', 'ورقة الأسبوع'], ['month', 'الشهر']];
   const planData = () => { const p = (S.plan = S.plan || {}); p.appts = p.appts || []; p.goals = p.goals || []; p.daily = p.daily || []; return p; };
   const planId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const planPrintBtn = `<button class="btn sm noprint" data-a="print">طباعة للسبورة</button>`;
@@ -5513,6 +5519,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   V.plan = (q) => {
     const b = (q && q.get('b')) || 'appts';
     const seg = `<div class="pseg noprint">${PLAN_B.map(([k, n]) => `<a class="pb${k === b ? ' on' : ''}" href="#plan?b=${k}">${n}</a>`).join('')}</div>`;
+    if (b === 'month') return seg + `<div class="plan-month">${V.month()}</div>`;
     return seg + planImportCard() + (b === 'goals' ? planGoals() : b === 'daily' ? planDaily() : b === 'week' ? planWeek() : planAppts());
   };
   function planDel(b, id, gid) {
@@ -5694,7 +5701,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       return p.blocks.filter(b => b.type !== 'prayer' && b.type !== 'routine').map(b => { const st = blockState(b);
         return `<div class="wk-it" style="border-inline-start:3px solid ${fileColor(fileOfBlock(b))}"><bdi dir="ltr" class="muted">${b.start}</bdi> ${st === 'done' ? '✓ ' : ''}${esc(b.title.replace(/ — جديد:.*/, ''))}</div>`; }).join(''); };
     const mg = monthGoals();
-    return `<div class="row noprint" style="margin-bottom:12px"><button class="btn" data-a="go-week2" data-d="${E.addDays(ws, -7)}">→ السابق</button><strong>${fmtDate(ws)} – ${fmtDate(we)}</strong><button class="btn" data-a="go-week2" data-d="${E.addDays(ws, 7)}">التالي ←</button><span style="flex:1"></span><button class="btn primary" data-a="print">طباعة للسبورة</button></div>
+    return `<div class="row noprint" style="margin-bottom:12px"><button class="btn" data-a="go-week2" data-d="${E.addDays(ws, -7)}">→ السابق</button><strong>${fmtDate(ws)} – ${fmtDate(we)}</strong><button class="btn" data-a="go-week2" data-d="${E.addDays(ws, 7)}">التالي ←</button><span style="flex:1"></span><a class="btn" href="#cal">التقويم</a><button class="btn primary" data-a="print">طباعة للسبورة</button></div>
     <div class="card" style="margin-bottom:14px"><h2>مهام الأسبوع</h2><ul class="list">${mg.filter(g => goalWeekStats(g).target).map(g => { const st = goalWeekStats(g); return `<li><span style="flex:1">${st.done >= st.target ? '✓ ' : ''}${esc(g.title)}</span><span class="wkct">${E.ar(st.done)}/${E.ar(st.target)}</span></li>`; }).join('') || '<li class="empty">لا مهام أسبوعية من أهداف الشهر.</li>'}</ul></div>
     ${stepsList('week', 'خطوات المشاريع: النهارده والأسبوع ده')}
     <div class="card printable"><h2 class="print-only">أسبوع ${fmtDate(ws)} – ${fmtDate(we)}</h2>
@@ -7383,8 +7390,8 @@ ${onceCard}
   function render() {
     while (charts.length) charts.pop().destroy();
     const r = route(), q = new URLSearchParams(location.hash.split('?')[1] || ''), sec = SECTIONS.find(s => s[0] === r) || SECTIONS[0];
-    const navOn = MAIN.some(m => m[0] === sec[0]) ? sec[0] : sec[0] === 'goals2' || sec[0] === 'report' || sec[0] === 'file' || sec[0] === 'appts' || ['quran', 'qmap', 'qmapall', 'qhizb', 'qlearn', 'qdrill', 'phd', 'books', 'work', 'projects', 'family', 'health', 'ideas'].includes(sec[0]) ? 'files' : sec[0] === 'day' ? 'today' : sec[0] === 'reports' || sec[0] === 'time' ? 'report' : 'today';
-    $('#nav').innerHTML = MAIN.map(([id, name]) => `<a href="#${id}" class="${id === navOn ? 'on' : ''}"><span class="n">${NAV_ICON[id]}</span>${name}</a>`).join('') + `<button class="navas" data-a="assistant"><span class="n">◍</span>المساعد</button>`;
+    const navOn = MAIN.some(m => m[0] === sec[0]) ? sec[0] : sec[0] === 'month' ? 'plan' : sec[0] === 'goals2' || sec[0] === 'report' || sec[0] === 'file' || sec[0] === 'appts' || ['quran', 'qmap', 'qmapall', 'qhizb', 'qlearn', 'qdrill', 'phd', 'books', 'work', 'projects', 'family', 'health', 'ideas'].includes(sec[0]) ? 'files' : sec[0] === 'day' ? 'today' : sec[0] === 'reports' || sec[0] === 'time' ? 'report' : 'today';
+    $('#nav').innerHTML = MAIN.map(([id, name]) => `<a href="#${id}" class="${id === navOn ? 'on' : ''}"><span class="n">${NAV_ICON[id]}</span>${name}</a>`).join('');
     $('#title').textContent = sec[0] === 'file' ? ((E.FILES.find(f => f.id === q.get('f')) || {}).name || 'الملف') : sec[1];
     $('#today').textContent = `${fmtDate(today())} · ${nowStamp().slice(11, 16)}`;
     let html; try { html = V[sec[0]](q); } catch (err) { console.error(err); html = `<div class="card"><h2>تعذر عرض القسم</h2><pre class="small">${esc(err.stack || err)}</pre></div>`; }
@@ -7415,7 +7422,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612291605';
+    const BUILD = '202612292210';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
@@ -7429,7 +7436,8 @@ ${onceCard}
     } catch (e) { }
     try { const th = localStorage.getItem('lifeos-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
     document.body.innerHTML = `<div class="app"><aside class="side"><div class="brand"><span class="dot"></span>Life OS</div><nav class="nav" id="nav" aria-label="الأقسام"></nav></aside>
-      <main class="main"><div class="top"><button class="btn menu-btn" data-a="menu" aria-label="القائمة">☰</button><h1 id="title"></h1><span class="pill" id="today"></span><span class="pill" id="savebadge">…</span></div><div id="view"></div></main></div>
+      <main class="main"><div class="top"><button class="btn menu-btn" data-a="menu" aria-label="القائمة">☰</button><h1 id="title"></h1><span class="pill" id="today"></span><span class="pill" id="savebadge">…</span></div><div id="view"></div></main>
+      <button class="fab assist-fab noprint" data-a="assistant" aria-label="المساعد" title="المساعد"><span>◍</span></button></div>
       `;
     { // «المساعد» ظاهر فوق بس؛ نزلت تقرا؟ يختفي ويفضل مختفي لحد ما تطلع تاني — كده مش بيغطي المحتوى خالص
       let y0 = 0;
