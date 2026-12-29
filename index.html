@@ -1032,7 +1032,7 @@ a.qm-hz{text-decoration:none;color:inherit}
 a.qm-tag{text-decoration:none}
 
 
-@media (max-width:760px){ #nav{grid-template-columns:repeat(7,minmax(0,1fr))!important} #nav .navas{flex-direction:column!important;gap:3px!important;padding:6px 2px!important;font-size:10.5px!important} }
+@media (max-width:760px){ #nav{grid-template-columns:repeat(4,minmax(0,1fr))!important} #nav .navas{flex-direction:column!important;gap:3px!important;padding:6px 2px!important;font-size:10.5px!important} }
 
 @media (max-width:760px){ .ktbl td[data-h]::before{content:attr(data-h)!important;display:block!important;font-weight:700!important;font-size:12.5px!important;color:var(--muted)!important;margin:0 0 6px!important;padding:0 0 5px!important;border-bottom:1px solid var(--line2)!important} }
 
@@ -1115,6 +1115,55 @@ a.qm-tag{text-decoration:none}
 .sum-ok i{font-style:normal;color:var(--ok);font-weight:700}
 .sum-tip{margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:14px;line-height:1.75}
 .sum-tip .src{display:block;margin-top:5px;font-size:11.5px;color:var(--muted);font-weight:500}
+
+/* 29 Dec (user): قسم «الخطة» — سبوراته التلاتة + ورقة الأسبوع */
+.pseg{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.pseg .pb{flex:none;text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--ink2);background:var(--panel);white-space:nowrap}
+.pseg .pb.on{background:var(--accent);border-color:transparent;color:var(--accent-ink);font-weight:600}
+.pform{display:grid;gap:8px;margin:0 0 10px}
+.pform .f{display:block;min-width:0}
+.pform .f>span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.pform input{width:100%!important;min-width:0}
+.pform .pin{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.pform.sub{margin:6px 0 0;display:flex;gap:6px;align-items:center}
+.pform.sub .f{flex:1;min-width:0}
+.pform.sub .btn{flex:none}
+.pday{margin-top:14px}
+.pd-h{font-size:13px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.pday.is-today .pd-h{color:var(--accent)}
+.prow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.prow .pt{font-size:12.5px;color:var(--muted);min-width:46px;font-variant-numeric:tabular-nums}
+.prow .px{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere;line-height:1.45}
+.prow.sub .px{font-size:13.5px}
+.prow.on .px{color:var(--muted);text-decoration:line-through}
+.prow .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);color:var(--ok);font-weight:700;cursor:pointer;padding:0;line-height:1;flex:none}
+.prow .tick.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.pgoal{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.pg-h{display:flex;align-items:center;gap:8px}
+.pg-h b{font-size:14.5px;flex:1;min-width:0}
+.ws-sec{margin-top:16px}
+.ws-h{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.2px}
+.wtab{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.wtab th,.wtab td{border:1px solid var(--line);padding:5px 3px;text-align:center}
+.wtab td.wt{text-align:start;font-size:12px;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+.wbox{display:inline-block;width:13px;height:13px;border:1px solid var(--line2);border-radius:3px;vertical-align:-2px}
+@media print{
+  .plan-b{--bg:#fff;--panel:#fff;--panel2:#fff;--ink:#000;--ink2:#111;--muted:#333;--line:#999;--line2:#000;--accent:#000;--ok:#000;background:#fff!important;color:#000!important}
+  .plan-b *{color:#000!important;background:transparent!important;box-shadow:none!important}
+  .pseg,.pform,.noprint{display:none!important}
+  .plan-b{border:0!important;padding:2mm 0 0!important;box-shadow:none!important}
+  .plan-b .pg-h .tag{display:none!important}
+  .plan-b h2{border-bottom:2px solid #000!important;font-size:17px!important;padding-bottom:6px!important}
+  .pday .pd-h{border-bottom:1px solid #000!important;color:#000!important;font-size:13.5px!important}
+  .prow{border-bottom:1px solid #999!important;padding:8px 0 8px 0!important;padding-inline-start:24px!important;position:relative;font-size:14px!important}
+  .prow::before{content:"";position:absolute;inset-inline-start:0;top:9px;width:13px;height:13px;border:1.5px solid #000;border-radius:3px}
+  .prow.on::before{content:"✓";font-size:12px;line-height:13px;text-align:center}
+  .prow .tick,.prow .btn{display:none!important}
+  .pgoal{border:1px solid #000!important;background:#fff!important;break-inside:avoid}
+  .wtab th,.wtab td{border:1px solid #000!important}
+  .wbox{border:1.5px solid #000}
+  .ws-h{color:#000!important}
+}
 </style>
 </head>
 <body>
@@ -1274,6 +1323,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
       business: { sales: {}, items: [], priceHistory: [], clients: [] }, income: [], familyNotes: [], healthNotes: [], ideas: [],
       plans: {}, logs: [], energy: [], incidents: [], postponements: [], dayRemovals: [],
       sync: { log: [], lastSync: {}, rules: {} }, conflicts: [], outbox: [], dataReview: [], milestones: {},
+      plan: { appts: [], goals: [], daily: [] },
     };
   }
   function migrate(s) {
@@ -4242,9 +4292,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   };
 
   // ------------------------------------------------------------- sections
-  const MAIN = [['today', 'اليوم'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['cal', 'التقويم'], ['files', 'الملفات'], ['settings', 'الإعدادات']];
+  const MAIN = [['today', 'اليوم'], ['plan', 'الخطة'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['cal', 'التقويم'], ['files', 'الملفات'], ['settings', 'الإعدادات']];
   const SECTIONS = [
-    ['today', 'اليوم'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['accounts', 'الحسابات'], ['goals2', 'الأهداف: الأرشيف والشهر'], ['files', 'الملفات'], ['file', 'الملف'], ['appts', 'المواعيد الثابتة'], ['report', 'التقرير'],
+    ['today', 'اليوم'], ['plan', 'الخطة'], ['week2', 'الأسبوع'], ['month', 'الشهر'], ['accounts', 'الحسابات'], ['goals2', 'الأهداف: الأرشيف والشهر'], ['files', 'الملفات'], ['file', 'الملف'], ['appts', 'المواعيد الثابتة'], ['report', 'التقرير'],
     ['home', 'لوحة التحكم'], ['day', 'التخطيط اليومي'], ['week', 'التخطيط الأسبوعي'], ['goals', 'الأهداف طويلة المدى'],
     ['projects', 'المشروعات'], ['phd', 'المشروع العلمي والبحث العلمي'], ['quran', 'حفظ القرآن ومراجعته'], ['qmap', 'خريطة السور'], ['qmapall', 'خريطة القرآن'], ['qhizb', 'خريطة الحزب'], ['qlearn', 'ربع ربع'], ['qdrill', 'اختبر نفسك'], ['books', 'الكتب والمتون والدروس'],
     ['work', 'العمل والعملاء والدخل'], ['family', 'الأسرة والحياة الشخصية'], ['health', 'الصحة والنوم والطاقة'], ['time', 'إدارة الوقت وتحليله'],
@@ -5292,7 +5342,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   };
 
   // ============================================================= v2 (simple) views
-  const NAV_ICON = { today: '◉', week2: '▦', month: '◫', cal: '▣', goals2: '◎', files: '▤', accounts: '₪', report: '▥', settings: '⚙' };
+  const NAV_ICON = { today: '◉', plan: '✎', week2: '▦', month: '◫', cal: '▣', goals2: '◎', files: '▤', accounts: '₪', report: '▥', settings: '⚙' };
   const fileColor = id => (E.FILES.find(f => f.id === id) || {}).color || '#999';
   /** 14 Dec (user): ملف العبادات keeps الأهداف and adds an evaluation of the daily awrad marked in اليوم. */
   function wardEval() {
@@ -5324,6 +5374,107 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <span class="tt"><span class="small muted">${esc(x.title)}</span>${x.label ? `<br>${esc(x.label)}` : ''}</span>
         <a class="btn sm ghost" ${x.src ? `target="_blank" rel="noopener" href="${esc(x.src)}"` : `href="${esc(x.href || '#today')}"`}>فتح</a>
         <button class="btn sm ghost danger" data-a="td-del" data-id="${x.id}" aria-label="شيلها من اليوم">✕</button></div>`).join('')}</div>`;
+  }
+  // ------------------------------------------------------------- 29 Dec (user): «الخطة» — سبوراته التلاتة زي ما هي + ورقة الأسبوع للطباعة
+  const PLAN_B = [['appts', 'مواعيد'], ['goals', 'أهداف كبيرة وصغيرة'], ['daily', 'اليومي'], ['week', 'ورقة الأسبوع']];
+  const planData = () => { const p = (S.plan = S.plan || {}); p.appts = p.appts || []; p.goals = p.goals || []; p.daily = p.daily || []; return p; };
+  const planId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const planPrintBtn = `<button class="btn sm noprint" data-a="print">طباعة للسبورة</button>`;
+  function planAppts() {
+    const P = planData(), d0 = today();
+    const L = P.appts.slice().sort((a, b) => (a.d + (a.t || '99:99')).localeCompare(b.d + (b.t || '99:99')));
+    const days = []; for (const a of L) if (days.indexOf(a.d) < 0) days.push(a.d);
+    return `<div class="card printable plan-b"><h2>المواعيد<span class="sp"></span><span class="stat print-only">${fmtDate(d0)}</span>${planPrintBtn}</h2>
+      <form class="pform noprint" data-form="plan-appt">
+        <label class="f"><span>الموعد أو الالتزام</span><input type="text" name="title" placeholder="مثال: درس التفسير في المسجد" required></label>
+        <div class="pin"><label class="f"><span>اليوم</span><input type="date" name="d" value="${d0}" lang="ar-EG" dir="ltr" required></label>
+          <label class="f"><span>الساعة</span><input type="time" name="t"></label>
+          <button class="btn primary">＋ أضف</button></div>
+      </form>
+      ${days.length ? days.map(d => `<div class="pday${d === d0 ? ' is-today' : ''}"><div class="pd-h">${fmtDate(d)}${d === d0 ? ' · النهارده' : ''}</div>
+        ${L.filter(a => a.d === d).map(a => `<div class="prow"><span class="pt">${a.t ? `<bdi dir="ltr">${a.t}</bdi>` : '—'}</span><span class="px">${esc(a.title)}</span>
+          <button class="btn sm ghost noprint" data-a="plan-edit" data-id="${a.id}" aria-label="تعديل">✎</button>
+          <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="appt" data-id="${a.id}" aria-label="حذف">✕</button></div>`).join('')}
+      </div>`).join('') : '<div class="muted small" style="margin-top:6px">لسه مفيش مواعيد مكتوبة. أول واحد فوق.</div>'}
+    </div>`;
+  }
+  function planGoals() {
+    const P = planData();
+    return `<div class="card printable plan-b"><h2>أهداف كبيرة وأهداف صغيرة<span class="sp"></span>${planPrintBtn}</h2>
+      <form class="pform noprint" data-form="plan-goal"><label class="f"><span>هدف كبير</span><input type="text" name="title" placeholder="مثال: أخلّص الرسالة" required></label><button class="btn primary">＋ أضف هدف</button></form>
+      ${P.goals.length ? P.goals.map(g => { const subs = g.subs || [], dn = subs.filter(x => x.done).length;
+        return `<div class="pgoal"><div class="pg-h"><b>${esc(g.title)}</b>${subs.length ? `<span class="tag">${E.ar(dn)}/${E.ar(subs.length)}</span>` : ''}
+          <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="goal" data-id="${g.id}" aria-label="حذف الهدف">✕</button></div>
+          ${subs.map(x => `<div class="prow sub${x.done ? ' on' : ''}"><button class="tick${x.done ? ' on' : ''}" data-a="plan-tick" data-b="sub" data-g="${g.id}" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button><span class="px">${esc(x.title)}</span>
+            <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="sub" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">✕</button></div>`).join('')}
+          <form class="pform sub noprint" data-form="plan-sub" data-g="${g.id}"><label class="f"><input type="text" name="title" placeholder="＋ هدف صغير" required></label><button class="btn sm">＋</button></form>
+        </div>`; }).join('') : '<div class="muted small" style="margin-top:6px">لسه مفيش أهداف. اكتب أول هدف كبير فوق.</div>'}
+    </div>`;
+  }
+  function planDaily() {
+    const P = planData(), d0 = today();
+    const L = P.daily.filter(x => x.d === d0 || !x.done).sort((a, b) => (a.d === d0 ? 0 : 1) - (b.d === d0 ? 0 : 1) || a.d.localeCompare(b.d));
+    const doneToday = P.daily.filter(x => x.done && x.doneOn === d0).length;
+    return `<div class="card printable plan-b"><h2>اليومي<span class="sp"></span><span class="stat">${fmtDate(d0)}</span>${planPrintBtn}</h2>
+      <form class="pform noprint" data-form="plan-daily"><label class="f"><span>سطر النهارده</span><input type="text" name="title" placeholder="مثال: مراجعة الجزء ٤ و٧" required></label><button class="btn primary">＋ أضف</button></form>
+      ${L.length ? L.map(x => `<div class="prow${x.done ? ' on' : ''}"><button class="tick${x.done ? ' on' : ''}" data-a="plan-tick" data-b="daily" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button>
+        <span class="px">${esc(x.title)}</span>${x.d !== d0 ? `<span class="tag warn">من ${fmtDate(x.d)}</span>` : ''}
+        <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="daily" data-id="${x.id}" aria-label="حذف">✕</button></div>`).join('')
+        : '<div class="muted small" style="margin-top:6px">سبورة النهارده فاضية. اكتب أول سطر فوق.</div>'}
+      ${doneToday ? `<div class="noprint" style="margin-top:10px"><button class="btn sm ghost" data-a="plan-clear">امسح اللي خلص النهارده</button></div>` : ''}
+    </div>`;
+  }
+  function planWeek() {
+    const P = planData(), rg = E.periodRange('week', today()), ws = rg[0], we = rg[1];
+    const days = []; for (let i = 0; i < 7; i++) days.push(E.addDays(ws, i));
+    const appts = P.appts.filter(a => a.d >= ws && a.d <= we).sort((a, b) => (a.d + (a.t || '99:99')).localeCompare(b.d + (b.t || '99:99')));
+    const wirds = (S.awrad || []).filter(w => !w.days || w.days.length);
+    const goals = P.goals.map(g => ({ g, subs: (g.subs || []).filter(x => !x.done) })).filter(x => x.subs.length);
+    const wd = E.weekday;
+    return `<div class="card printable plan-b"><h2>ورقة الأسبوع<span class="sp"></span><span class="stat">${fmtDate(ws)} – ${fmtDate(we)}</span><button class="btn sm noprint" data-a="print">طباعة للأجندة</button></h2>
+      <div class="ws-sec"><div class="ws-h">المواعيد</div>
+        ${appts.length ? `<ul class="list">${appts.map(a => `<li><bdi class="small muted" style="min-width:110px">${fmtDate(a.d)}${a.t ? ' · ' + a.t : ''}</bdi><span style="flex:1">${esc(a.title)}</span></li>`).join('')}</ul>`
+          : '<div class="muted small">مفيش مواعيد متسجلة الأسبوع ده في سبورة المواعيد.</div>'}
+      </div>
+      <div class="ws-sec"><div class="ws-h">الورد</div>
+        ${wirds.length ? `<div class="tblwrap"><table class="wtab"><thead><tr><th></th>${days.map(d => `<th>${E.DAY_NAMES[wd(d)]}<br><span class="small muted">${E.ar(+d.slice(8))}/${E.ar(+d.slice(5, 7))}</span></th>`).join('')}</tr></thead><tbody>
+          ${wirds.map(w => `<tr><td class="wt">${esc(w.title)}</td>${days.map(d => `<td>${(!w.days || w.days.includes(wd(d))) ? '<span class="wbox"></span>' : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+          : '<div class="muted small">مفيش أوراد في التطبيق.</div>'}
+      </div>
+      <div class="ws-sec"><div class="ws-h">أهداف الأسبوع</div>
+        ${goals.length ? goals.map(x => `<div class="pgoal"><div class="pg-h"><b>${esc(x.g.title)}</b></div>${x.subs.map(y => `<div class="prow sub"><span class="px">${esc(y.title)}</span></div>`).join('')}</div>`).join('')
+          : '<div class="muted small">مفيش أهداف صغيرة مفتوحة في سبورة الأهداف.</div>'}
+      </div>
+    </div>`;
+  }
+  V.plan = (q) => {
+    const b = (q && q.get('b')) || 'appts';
+    const seg = `<div class="pseg noprint">${PLAN_B.map(([k, n]) => `<a class="pb${k === b ? ' on' : ''}" href="#plan?b=${k}">${n}</a>`).join('')}</div>`;
+    return seg + (b === 'goals' ? planGoals() : b === 'daily' ? planDaily() : b === 'week' ? planWeek() : planAppts());
+  };
+  function planDel(b, id, gid) {
+    const P = planData();
+    if (b === 'appt') P.appts = P.appts.filter(x => x.id !== id);
+    else if (b === 'goal') P.goals = P.goals.filter(x => x.id !== id);
+    else if (b === 'sub') { const g = P.goals.find(x => x.id === gid); if (g) g.subs = (g.subs || []).filter(x => x.id !== id); }
+    else P.daily = P.daily.filter(x => x.id !== id);
+    save(); render();
+  }
+  function planTick(b, id, gid) {
+    const P = planData();
+    if (b === 'sub') { const g = P.goals.find(x => x.id === gid), x = g && (g.subs || []).find(y => y.id === id); if (x) x.done = !x.done; }
+    else { const x = P.daily.find(y => y.id === id); if (x) { x.done = !x.done; x.doneOn = x.done ? today() : null; } }
+    save(); render();
+  }
+  function planEdit(id) {
+    const a = planData().appts.find(x => x.id === id); if (!a) return;
+    modal(`<h2>${esc(a.title)}</h2><form id="pe" class="form">
+      <label class="f">الاسم<input type="text" name="title" value="${esc(a.title)}" required></label>
+      <div class="row"><label class="f">اليوم<input type="date" name="d" value="${a.d}" lang="ar-EG" dir="ltr" required></label><label class="f">الساعة<input type="time" name="t" value="${a.t || ''}"></label></div>
+      <div class="row"><button class="btn primary">احفظ</button><span style="flex:1"></span><button class="btn ghost" data-a="close">رجوع</button></div></form>`, m => {
+      $('#pe', m).addEventListener('submit', e => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.target));
+        a.title = (v.title || '').trim() || a.title; a.d = v.d || a.d; a.t = v.t || ''; closeModal(); save(); render(); toast('اتعدل ✓'); });
+    });
   }
   V.today = () => {
     const plan = ensureTodayPlan(), n = nowMin(), d = today();
@@ -6788,6 +6939,10 @@ ${onceCard}
       case 'missed': { const st = S.taskStatus[t.dataset.i] || (S.taskStatus[t.dataset.i] = { minutes: 0 }); st.missed = true; save(); render(); break; }
       case 'go-week2': location.hash = 'week2?d=' + t.dataset.d; break;
       case 'print': window.print(); break;
+      case 'plan-del': planDel(t.dataset.b, t.dataset.id, t.dataset.g); break;
+      case 'plan-tick': planTick(t.dataset.b, t.dataset.id, t.dataset.g); break;
+      case 'plan-edit': planEdit(t.dataset.id); break;
+      case 'plan-clear': { const P = planData(); P.daily = P.daily.filter(x => !(x.done && x.doneOn === today())); save(); render(); toast('اتمسح اللي خلص'); break; }
       case 'gs-del': E.delGoalStep(S, t.dataset.g, t.dataset.id); save(); render(); break;
       case 'bz-del': { const it = (S.biz || []).find(x => x.id === t.dataset.id); if (it && confirm('أمسح مجال «' + it.title + '»؟ أهدافه هتفضل في «أهداف عامة».')) { E.delBizItem(S, it.id); save(); render(); } break; }
       case 'g-del': { const g = S.bigGoals.find(x => x.id === t.dataset.id); if (g && confirm('حذف الهدف «' + g.title + '»؟')) { S.bigGoals = S.bigGoals.filter(x => x !== g); const tk = S.tasks.find(x => x.id === 'goal:' + g.id); if (tk) tk.status = 'paused'; save(); render(); } break; }
@@ -7078,6 +7233,18 @@ ${onceCard}
       if (f.dataset.form === 'sleep' && !E.addSleep(S, today(), v.from, v.to)) toast('وقت النوم والصحيان لازم يختلفوا');
       if (f.dataset.form === 'st-add') E.addStep(S, f.dataset.p, v.title.trim(), v.when);
       if (f.dataset.form === 'pj-add') E.addProject(S, v.title.trim());
+      if (f.dataset.form === 'plan-appt') { const P = planData(), T = (v.title || '').trim(); if (!T) { toast('اكتب اسم الموعد'); return; }
+        P.appts.push({ id: planId(), title: T, d: v.d || today(), t: v.t || '' }); save(); render();
+        const n = document.querySelector('form[data-form="plan-appt"] input[name="title"]'); if (n) n.focus(); return; }
+      if (f.dataset.form === 'plan-goal') { const P = planData(), T = (v.title || '').trim(); if (!T) { toast('اكتب الهدف'); return; }
+        P.goals.push({ id: planId(), title: T, subs: [] }); save(); render();
+        const n = document.querySelector('form[data-form="plan-goal"] input[name="title"]'); if (n) n.focus(); return; }
+      if (f.dataset.form === 'plan-sub') { const g = planData().goals.find(x => x.id === f.dataset.g), T = (v.title || '').trim(); if (!g || !T) { toast('اكتب الهدف الصغير'); return; }
+        g.subs = g.subs || []; g.subs.push({ id: planId(), title: T, done: false }); save(); render();
+        const n = document.querySelector(`form[data-form="plan-sub"][data-g="${f.dataset.g}"] input[name="title"]`); if (n) n.focus(); return; }
+      if (f.dataset.form === 'plan-daily') { const P = planData(), T = (v.title || '').trim(); if (!T) { toast('اكتب السطر'); return; }
+        P.daily.push({ id: planId(), title: T, d: today(), done: false, doneOn: null }); save(); render();
+        const n = document.querySelector('form[data-form="plan-daily"] input[name="title"]'); if (n) n.focus(); return; }
       save(); render(); return; }
     if (f.id === 'task-form') { e.preventDefault(); const days = new FormData(f).getAll('rd').map(Number);
       S.tasks.push({ id: E.uid('t'), title: v.title, area: v.area, duration: +v.duration, priority: +v.priority, energy: v.energy, due: v.due || null, projectRef: v.projectRef || null, recurrence: days.length ? { days } : null, status: 'active', source: 'يدوي' }); save(); render(); toast('أُضيفت المهمة'); }
@@ -7160,7 +7327,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612271330';
+    const BUILD = '202612291540';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
