@@ -1125,6 +1125,8 @@ a.qm-tag{text-decoration:none}
 .pform .f>span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
 .pform input{width:100%!important;min-width:0}
 .pform .pin{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.ppaste{margin-top:10px} .ppaste summary{font-size:13px;color:var(--muted);cursor:pointer}
+.pform textarea{width:100%!important;min-width:0;font-size:14px;line-height:1.6}
 .pform.sub{margin:6px 0 0;display:flex;gap:6px;align-items:center}
 .pform.sub .f{flex:1;min-width:0}
 .pform.sub .btn{flex:none}
@@ -5398,28 +5400,44 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       </div>`).join('') : '<div class="muted small" style="margin-top:6px">لسه مفيش مواعيد مكتوبة. أول واحد فوق.</div>'}
     </div>`;
   }
+  // 29 Dec (user): سبورة الأهداف مربوطة بقسم «الأهداف» القديم — نفس البيانات، والتعديل في أي مكان بيبان في التاني.
+  const planGoalFile = () => (E.FILES[0] || { id: 'worship' }).id;
+  const planFileSel = (name) => `<label class="f"><span>المجال</span><select name="${name || 'file'}">${E.FILES.map(f => `<option value="${f.id}">${f.name}</option>`).join('')}</select></label>`;
   function planGoals() {
-    const P = planData();
+    const G = (S.bigGoals || []).filter(g => g.status === 'month');
+    const arch = (S.bigGoals || []).filter(g => g.status === 'archive');
     return `<div class="card printable plan-b"><h2>أهداف كبيرة وأهداف صغيرة<span class="sp"></span>${planPrintBtn}</h2>
-      <form class="pform noprint" data-form="plan-goal"><label class="f"><span>هدف كبير</span><input type="text" name="title" placeholder="مثال: أخلّص الرسالة" required></label><button class="btn primary">＋ أضف هدف</button></form>
-      ${P.goals.length ? P.goals.map(g => { const subs = g.subs || [], dn = subs.filter(x => x.done).length;
+      <form class="pform noprint" data-form="plan-goal">
+        <label class="f"><span>هدف كبير</span><input type="text" name="title" placeholder="مثال: أخلّص الرسالة" required></label>
+        <div class="pin"><label class="f"><span>المجال</span><select name="file">${E.FILES.map(f => `<option value="${f.id}">${f.name}</option>`).join('')}</select></label><button class="btn primary">＋ أضف هدف</button></div>
+      </form>
+      ${G.length ? G.map(g => { const subs = g.steps || [], dn = subs.filter(x => x.done).length;
         return `<div class="pgoal"><div class="pg-h"><b>${esc(g.title)}</b>${subs.length ? `<span class="tag">${E.ar(dn)}/${E.ar(subs.length)}</span>` : ''}
-          <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="goal" data-id="${g.id}" aria-label="حذف الهدف">✕</button></div>
-          ${subs.map(x => `<div class="prow sub${x.done ? ' on' : ''}"><button class="tick${x.done ? ' on' : ''}" data-a="plan-tick" data-b="sub" data-g="${g.id}" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button><span class="px">${esc(x.title)}</span>
-            <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="sub" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">✕</button></div>`).join('')}
+          <button class="btn sm ghost danger noprint" data-a="plan-gdel" data-id="${g.id}" aria-label="حذف الهدف">✕</button></div>
+          ${subs.map(x => `<div class="prow sub${x.done ? ' on' : ''}"><button class="tick${x.done ? ' on' : ''}" data-a="plan-gtick" data-g="${g.id}" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button><span class="px">${esc(x.title)}</span>
+            <button class="btn sm ghost danger noprint" data-a="plan-gstep-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">✕</button></div>`).join('')}
           <form class="pform sub noprint" data-form="plan-sub" data-g="${g.id}"><label class="f"><input type="text" name="title" placeholder="＋ هدف صغير" required></label><button class="btn sm">＋</button></form>
-        </div>`; }).join('') : '<div class="muted small" style="margin-top:6px">لسه مفيش أهداف. اكتب أول هدف كبير فوق.</div>'}
+        </div>`; }).join('') : '<div class="muted small" style="margin-top:6px">مفيش أهداف في «هذا الشهر». حوّل هدف من الأرشيف أو اكتب واحد فوق.</div>'}
+      <div class="noprint" style="margin-top:14px">
+        ${arch.length ? `<form class="pform sub" data-form="plan-promote"><label class="f"><select name="id">${arch.map(g => `<option value="${g.id}">${esc(g.title)}</option>`).join('')}</select></label><button class="btn sm">حوّله للشهر</button></form>` : ''}
+        <details class="ppaste"><summary>لصق قائمة أهداف</summary>
+          <form class="pform" data-form="plan-paste" style="margin-top:8px">
+            <label class="f"><span>كل سطر = هدف كبير، وأي سطر يبدأ بشرطة = هدف صغير تحت اللي قبله</span><textarea name="text" rows="5" placeholder="أخلّص الرسالة&#10;- أراجع الفصل الثالث&#10;- أكتب المقدمة"></textarea></label>
+            <div class="pin">${planFileSel('file')}<button class="btn">حوّلها للسبورة</button></div>
+          </form></details>
+      </div>
     </div>`;
   }
+  const planLineDone = x => x.taskId ? !!(S.taskStatus[x.taskId] || {}).done : !!x.done;
   function planDaily() {
     const P = planData(), d0 = today();
-    const L = P.daily.filter(x => x.d === d0 || !x.done).sort((a, b) => (a.d === d0 ? 0 : 1) - (b.d === d0 ? 0 : 1) || a.d.localeCompare(b.d));
-    const doneToday = P.daily.filter(x => x.done && x.doneOn === d0).length;
+    const L = P.daily.filter(x => x.d === d0 || !planLineDone(x)).sort((a, b) => (a.d === d0 ? 0 : 1) - (b.d === d0 ? 0 : 1) || a.d.localeCompare(b.d));
+    const doneToday = P.daily.filter(x => planLineDone(x) && (x.doneOn === d0 || x.taskId)).length;
     return `<div class="card printable plan-b"><h2>اليومي<span class="sp"></span><span class="stat">${fmtDate(d0)}</span>${planPrintBtn}</h2>
       <form class="pform noprint" data-form="plan-daily"><label class="f"><span>سطر النهارده</span><input type="text" name="title" placeholder="مثال: مراجعة الجزء ٤ و٧" required></label><button class="btn primary">＋ أضف</button></form>
-      ${L.length ? L.map(x => `<div class="prow${x.done ? ' on' : ''}"><button class="tick${x.done ? ' on' : ''}" data-a="plan-tick" data-b="daily" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button>
-        <span class="px">${esc(x.title)}</span>${x.d !== d0 ? `<span class="tag warn">من ${fmtDate(x.d)}</span>` : ''}
-        <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="daily" data-id="${x.id}" aria-label="حذف">✕</button></div>`).join('')
+      ${L.length ? L.map(x => { const dn = planLineDone(x); return `<div class="prow${dn ? ' on' : ''}"><button class="tick${dn ? ' on' : ''}" data-a="plan-tick" data-b="daily" data-id="${x.id}" aria-label="تم">${dn ? '✓' : ''}</button>
+        <span class="px">${esc(x.title)}</span>${x.taskId ? '<span class="tag">من المهام</span>' : ''}${x.d !== d0 ? `<span class="tag warn">من ${fmtDate(x.d)}</span>` : ''}
+        <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="daily" data-id="${x.id}" aria-label="حذف">✕</button></div>`; }).join('')
         : '<div class="muted small" style="margin-top:6px">سبورة النهارده فاضية. اكتب أول سطر فوق.</div>'}
       ${doneToday ? `<div class="noprint" style="margin-top:10px"><button class="btn sm ghost" data-a="plan-clear">امسح اللي خلص النهارده</button></div>` : ''}
     </div>`;
@@ -5429,7 +5447,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const days = []; for (let i = 0; i < 7; i++) days.push(E.addDays(ws, i));
     const appts = P.appts.filter(a => a.d >= ws && a.d <= we).sort((a, b) => (a.d + (a.t || '99:99')).localeCompare(b.d + (b.t || '99:99')));
     const wirds = (S.awrad || []).filter(w => !w.days || w.days.length);
-    const goals = P.goals.map(g => ({ g, subs: (g.subs || []).filter(x => !x.done) })).filter(x => x.subs.length);
+    const goals = (S.bigGoals || []).filter(g => g.status === 'month').map(g => ({ g, subs: (g.steps || []).filter(x => !x.done) })).filter(x => x.subs.length);
     const wd = E.weekday;
     return `<div class="card printable plan-b"><h2>ورقة الأسبوع<span class="sp"></span><span class="stat">${fmtDate(ws)} – ${fmtDate(we)}</span><button class="btn sm noprint" data-a="print">طباعة للأجندة</button></h2>
       <div class="ws-sec"><div class="ws-h">المواعيد</div>
@@ -5447,10 +5465,55 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       </div>
     </div>`;
   }
+  /** 29 Dec (user): نقل شغله الشغال عليه من داتا التطبيق مرة واحدة، بنسخة احتياطية الأول. */
+  function planUpcomingEvents(days) {
+    const out = [], d0 = today(), n = days || 14;
+    for (let i = 0; i < n; i++) {
+      const d = E.addDays(d0, i);
+      for (const e of E.eventsOn(S, d)) {
+        if (e.skip || e.allDay) continue;
+        if (String(e.start).slice(0, 10) !== d) continue;
+        out.push({ d, t: String(e.start).slice(11, 16), title: e.title });
+      }
+    }
+    return out;
+  }
+  const planOldCounts = () => ({
+    goals: (S.bigGoals || []).filter(g => g.status === 'month').length,
+    steps: (S.bigGoals || []).filter(g => g.status === 'month').reduce((a, g) => a + (g.steps || []).filter(x => !x.done).length, 0),
+    evs: planUpcomingEvents(7).length,
+    todos: E.dayTodos(S, today()).filter(x => !x.done).length
+  });
+  function planImportCard() {
+    const P = planData(); if (P.imported) return '';
+    const c = planOldCounts();
+    return `<div class="card noprint" style="border-color:var(--accent)"><h2>انقل شغلك للخطة</h2>
+      <div class="small">الشغال عليه دلوقتي في التطبيق: <b>${E.ar(c.goals)}</b> هدف كبير، <b>${E.ar(c.evs)}</b> موعد في الأسبوع الجاي، <b>${E.ar(c.todos)}</b> مهمة مفتوحة النهارده.</div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" data-a="plan-import">انقلهم (بنسخة احتياطية)</button></div>
+      <div class="small muted" style="margin-top:6px">هيتنزّل ملف JSON فيه بياناتك كلها قبل أي تحويل، ومفيش حاجة بتتحذف من التطبيق. الأهداف بتظهر هنا لوحدها لأنها مربوطة بقسم الأهداف.</div></div>`;
+  }
+  function planImportAll() {
+    const P = planData();
+    download('life-os-backup-' + today() + '.json', JSON.stringify(S), 'application/json');
+    let na = 0, nd = 0;
+    for (const e of planUpcomingEvents(7)) {
+      if (P.appts.some(a => a.d === e.d && (a.t || '') === e.t && a.title === e.title)) continue;
+      P.appts.push({ id: planId(), title: e.title, d: e.d, t: e.t }); na++;
+    }
+    const d0 = today();
+    for (const x of E.dayTodos(S, d0)) {
+      if (x.done) continue;
+      if (P.daily.some(l => l.taskId === x.t.id)) continue;
+      P.daily.push({ id: planId(), title: x.t.title, d: d0, done: false, doneOn: null, taskId: x.t.id }); nd++;
+    }
+    P.imported = d0; P.importedAt = new Date().toISOString();
+    save(); render();
+    toast(`اتنقل ${E.ar(na)} موعد و${E.ar(nd)} مهمة، والنسخة الاحتياطية نزلت`);
+  }
   V.plan = (q) => {
     const b = (q && q.get('b')) || 'appts';
     const seg = `<div class="pseg noprint">${PLAN_B.map(([k, n]) => `<a class="pb${k === b ? ' on' : ''}" href="#plan?b=${k}">${n}</a>`).join('')}</div>`;
-    return seg + (b === 'goals' ? planGoals() : b === 'daily' ? planDaily() : b === 'week' ? planWeek() : planAppts());
+    return seg + planImportCard() + (b === 'goals' ? planGoals() : b === 'daily' ? planDaily() : b === 'week' ? planWeek() : planAppts());
   };
   function planDel(b, id, gid) {
     const P = planData();
@@ -5461,10 +5524,24 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     save(); render();
   }
   function planTick(b, id, gid) {
-    const P = planData();
-    if (b === 'sub') { const g = P.goals.find(x => x.id === gid), x = g && (g.subs || []).find(y => y.id === id); if (x) x.done = !x.done; }
-    else { const x = P.daily.find(y => y.id === id); if (x) { x.done = !x.done; x.doneOn = x.done ? today() : null; } }
+    const P = planData(); if (b !== 'daily') return;
+    const x = P.daily.find(y => y.id === id); if (!x) return;
+    const cur = planLineDone(x);
+    if (x.taskId) E.todoDone(S, x.taskId, today(), !cur);
+    else { x.done = !cur; x.doneOn = x.done ? today() : null; }
     save(); render();
+  }
+  /** لصق قائمة: كل سطر هدف كبير، وأي سطر يبدأ بشرطة هدف صغير تحت اللي قبله. */
+  function planPaste(text, file) {
+    const lines = String(text || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    let g = null, ng = 0, ns = 0;
+    for (const raw of lines) {
+      const isSub = /^[-–—*•]/.test(raw);
+      const t = raw.replace(/^[-–—*•]+\s*/, '').trim(); if (!t) continue;
+      if (isSub) { if (!g) continue; E.addGoalStep(S, g.id, t); ns++; }
+      else { g = { id: E.uid('g'), file: file || planGoalFile(), title: t, status: 'month', perWeek: 1, minutes: 60, days: null, energy: 'med', priority: 2, note: '', steps: [] }; S.bigGoals.push(g); ng++; }
+    }
+    return { ng, ns };
   }
   function planEdit(id) {
     const a = planData().appts.find(x => x.id === id); if (!a) return;
@@ -6942,7 +7019,13 @@ ${onceCard}
       case 'plan-del': planDel(t.dataset.b, t.dataset.id, t.dataset.g); break;
       case 'plan-tick': planTick(t.dataset.b, t.dataset.id, t.dataset.g); break;
       case 'plan-edit': planEdit(t.dataset.id); break;
-      case 'plan-clear': { const P = planData(); P.daily = P.daily.filter(x => !(x.done && x.doneOn === today())); save(); render(); toast('اتمسح اللي خلص'); break; }
+      case 'plan-clear': { const P = planData(); P.daily = P.daily.filter(x => !planLineDone(x)); save(); render(); toast('اتمسح اللي خلص'); break; }
+      case 'plan-import': planImportAll(); break;
+      case 'plan-gtick': { const g = (S.bigGoals || []).find(x => x.id === t.dataset.g), st = g && (g.steps || []).find(y => y.id === t.dataset.id);
+        if (st) { E.checkGoalStep(S, g.id, st.id, !st.done); save(); render(); } break; }
+      case 'plan-gstep-del': E.delGoalStep(S, t.dataset.g, t.dataset.id); save(); render(); break;
+      case 'plan-gdel': { const g = (S.bigGoals || []).find(x => x.id === t.dataset.id);
+        if (g && confirm('أشيل الهدف «' + g.title + '» من «هذا الشهر»؟ بيرجع الأرشيف مش بيتمسح.')) { g.status = 'archive'; save(); render(); toast('رجع الأرشيف'); } break; }
       case 'gs-del': E.delGoalStep(S, t.dataset.g, t.dataset.id); save(); render(); break;
       case 'bz-del': { const it = (S.biz || []).find(x => x.id === t.dataset.id); if (it && confirm('أمسح مجال «' + it.title + '»؟ أهدافه هتفضل في «أهداف عامة».')) { E.delBizItem(S, it.id); save(); render(); } break; }
       case 'g-del': { const g = S.bigGoals.find(x => x.id === t.dataset.id); if (g && confirm('حذف الهدف «' + g.title + '»؟')) { S.bigGoals = S.bigGoals.filter(x => x !== g); const tk = S.tasks.find(x => x.id === 'goal:' + g.id); if (tk) tk.status = 'paused'; save(); render(); } break; }
@@ -7236,12 +7319,17 @@ ${onceCard}
       if (f.dataset.form === 'plan-appt') { const P = planData(), T = (v.title || '').trim(); if (!T) { toast('اكتب اسم الموعد'); return; }
         P.appts.push({ id: planId(), title: T, d: v.d || today(), t: v.t || '' }); save(); render();
         const n = document.querySelector('form[data-form="plan-appt"] input[name="title"]'); if (n) n.focus(); return; }
-      if (f.dataset.form === 'plan-goal') { const P = planData(), T = (v.title || '').trim(); if (!T) { toast('اكتب الهدف'); return; }
-        P.goals.push({ id: planId(), title: T, subs: [] }); save(); render();
+      if (f.dataset.form === 'plan-goal') { const T = (v.title || '').trim(); if (!T) { toast('اكتب الهدف'); return; }
+        S.bigGoals.push({ id: E.uid('g'), file: v.file || planGoalFile(), title: T, status: 'month', perWeek: 1, minutes: 60, days: null, energy: 'med', priority: 2, note: '', steps: [] });
+        save(); render(); toast('اتضاف في «هذا الشهر»');
         const n = document.querySelector('form[data-form="plan-goal"] input[name="title"]'); if (n) n.focus(); return; }
-      if (f.dataset.form === 'plan-sub') { const g = planData().goals.find(x => x.id === f.dataset.g), T = (v.title || '').trim(); if (!g || !T) { toast('اكتب الهدف الصغير'); return; }
-        g.subs = g.subs || []; g.subs.push({ id: planId(), title: T, done: false }); save(); render();
+      if (f.dataset.form === 'plan-sub') { const T = (v.title || '').trim(); if (!T) { toast('اكتب الهدف الصغير'); return; }
+        if (!E.addGoalStep(S, f.dataset.g, T)) { toast('الهدف مش موجود'); return; }
+        save(); render();
         const n = document.querySelector(`form[data-form="plan-sub"][data-g="${f.dataset.g}"] input[name="title"]`); if (n) n.focus(); return; }
+      if (f.dataset.form === 'plan-promote') { const g = (S.bigGoals || []).find(x => x.id === v.id); if (g) { g.status = 'month'; save(); render(); toast('بقى في «هذا الشهر»'); } return; }
+      if (f.dataset.form === 'plan-paste') { const r = planPaste(v.text, v.file); save(); render();
+        toast(r.ng || r.ns ? `اتضاف ${E.ar(r.ng)} هدف و${E.ar(r.ns)} هدف صغير` : 'مفيش سطور مفهومة'); return; }
       if (f.dataset.form === 'plan-daily') { const P = planData(), T = (v.title || '').trim(); if (!T) { toast('اكتب السطر'); return; }
         P.daily.push({ id: planId(), title: T, d: today(), done: false, doneOn: null }); save(); render();
         const n = document.querySelector('form[data-form="plan-daily"] input[name="title"]'); if (n) n.focus(); return; }
@@ -7327,7 +7415,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612291540';
+    const BUILD = '202612291605';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
