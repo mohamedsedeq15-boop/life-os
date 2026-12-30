@@ -1180,10 +1180,16 @@ a.qm-tag{text-decoration:none}
 .qp-amt{font-weight:500;color:var(--muted);font-size:13px}
 .qp-rng{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.55}
 .qp-t{min-width:62px;min-height:34px;justify-content:center;flex:none;font-size:13px}
-.qp-sq{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:9px}
-.qp-b{height:34px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .12s,border-color .12s}
-.qp-b:hover{border-color:var(--accent)}
-.qp-b.on{background:var(--ok);border-color:transparent;color:var(--bg)}
+.qp-sub{margin:-4px 0 2px}
+.qp-allb{font-size:11.5px;padding:2px 8px;min-height:28px;flex:none}
+.qp-allb.is-all{color:var(--ok)}
+.qp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:9px}
+.qp-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink2);font:inherit;font-size:11.5px;cursor:pointer;padding:4px 2px;line-height:1.25;transition:background .12s,border-color .12s}
+.qp-c .qp-cn{font-weight:600;font-size:12px;color:inherit}
+.qp-c .qp-cp{color:var(--muted);font-size:10.5px}
+.qp-c:hover{border-color:var(--accent)}
+.qp-c.on{background:var(--ok);border-color:transparent;color:var(--bg)}
+.qp-c.on .qp-cp{color:var(--bg);opacity:.8}
 .qp-t.on{background:var(--ok);border-color:transparent;color:var(--bg);font-weight:600}
 .qp-kv{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
 .qp-kv:first-of-type{border-top:0;padding-top:0}
@@ -4734,21 +4740,31 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   }
   const qpSqOn = (d, k, idx) => { const v = (qpDone()[d] || {})[k]; if (v === true) return true; return !!(v && v[idx]); };
   const qpSqCount = (d, k, it) => { let n = 0; for (let j = 0; j < it.count; j++) if (qpSqOn(d, k, it.from + j)) n++; return n; };
-  /** صف واحد: الاسم + المقدار بالربع + الصفحات مرجع + مربّع لكل ربع. */
+  /** مربّع ربع واحد، مكتوب عليه اسم السورة والصفحة — الوحدة معرّفة بالاسم مش بالرقم. */
+  function qpChip(d, key, idx) { const p = QP_QPAGE[idx - 1] || 1, o = qpSqOn(d, key, idx);
+    return `<button class="qp-c${o ? ' on' : ''}" data-a="qp-tick" data-k="${key}" data-i="${idx}" data-d="${d}"><span class="qp-cn">${esc(qpSur(p))}</span><span class="qp-cp">ص ${E.ar(p)}</span></button>`; }
+  /** صف واحد: الاسم + المقدار بالربع + الصفحات مرجع + مربّع لكل ربع + «الكل». */
   function qpRowHTML(d, key, name, amt, rng, it) {
-    const on = qpSqCount(d, key, it);
-    return `<div class="qp-row"><div class="qp-main"><div class="qp-n"><span>${name}</span><span class="qp-amt">${amt}${on ? ` · <b>${E.ar(on)}/${E.ar(it.count)}</b>` : ''}</span></div><div class="qp-rng">${rng}</div>
-      <div class="qp-sq">${Array.from({ length: it.count }, (_, j) => { const idx = it.from + j, o = qpSqOn(d, key, idx);
-        return `<button class="qp-b${o ? ' on' : ''}" data-a="qp-tick" data-k="${key}" data-i="${idx}" data-d="${d}" aria-label="مربع ${E.ar(j + 1)}">${o ? '✓' : E.ar(j + 1)}</button>`; }).join('')}</div></div></div>`;
+    const on = qpSqCount(d, key, it), all = on >= it.count;
+    return `<div class="qp-row"><div class="qp-main"><div class="qp-n"><span>${name}</span><span class="qp-amt">${amt}${on ? ` · <b>${E.ar(on)}/${E.ar(it.count)}</b>` : ''}</span><button class="btn sm ghost qp-allb${all ? ' is-all' : ''}" data-a="qp-all" data-k="${key}" data-d="${d}" data-n="${it.count}" data-from="${it.from}">${all ? '↩ الكل' : '✓ الكل'}</button></div><div class="qp-rng">${rng}</div>
+      <div class="qp-grid">${Array.from({ length: it.count }, (_, j) => qpChip(d, key, it.from + j)).join('')}</div></div></div>`;
+  }
+  /** سطر التراجع: بيرجّع آخر تعليم، فردي أو بالجملة. */
+  function qpUndoLine() {
+    const h = (S.qplan2 && S.qplan2.hist) || [];
+    return h.length ? `<div class="q-undo-line"><span>آخر تعليم</span><button class="btn ghost sm" data-a="qp-undo">↩ تراجع</button></div>` : '';
   }
   /** كارت «خطة القرآن» — بيظهر في صفحة اليوم وقسم القرآن. */
   function qpTodayCard(d) {
     const it = qpItems(d), st = it.st, nw = it.nw, nr = it.nr, fr = it.fr;
-    return `<div class="card" data-s="worship" style="margin-top:14px"><h2>خطة القرآن<span class="sp"></span><span class="h2b"><span class="small muted">${st.name} · يوم ${E.ar(nw.i + 1)} من ${E.ar(nw.n)}</span><a class="btn sm" href="#qplan">الصفحة الكاملة</a></span></h2>
+    const toRam = Math.max(0, qpN(d, QP_ST[2].from));
+    return `<div class="card" data-s="worship" style="margin-top:14px"><h2>خطة القرآن<span class="sp"></span><a class="btn sm" href="#qplan">الصفحة الكاملة</a></h2>
+      <div class="small muted qp-sub">${st.name} · يوم ${E.ar(nw.i + 1)} من ${E.ar(nw.n)} · باقي ${E.ar(toRam)} يوم على رمضان</div>
       ${qpRowHTML(d, 'n', 'الجديد', `${E.ar(it.n.count)} ربع`, `${qpSpan(nw.from, nw.to)} · ${qpSur(nw.from)} · ج${E.ar(qpJuz(nw.from))}`, it.n)}
       ${qpRowHTML(d, 'q', 'القريب', `${E.ar(it.q.count)} ربع · ${qpJuz(nr.from) === qpJuz(nr.to) ? 'ج' + E.ar(qpJuz(nr.from)) : 'ج' + E.ar(qpJuz(nr.from)) + '–ج' + E.ar(qpJuz(nr.to))}`, `${qpSpan(nr.from, nr.to)} · ${qpSur(nr.from)}`, it.q)}
       ${qpRowHTML(d, 'f', 'التراكمي', `${E.ar(it.f.count)} ربع · ج${E.ar(qpJuz(fr.from))}`, `${qpSpan(fr.from, fr.to)} · دورة ١٠ أيام`, it.f)}
       <div class="small muted" style="margin-top:8px">فاضل ${E.ar(Math.max(0, qpLen(st) - (qpN(st.from, d) + 1)))} يوم في المرحلة · للختم ${E.ar(Math.max(0, qpN(d, QP_ST[2].to)))} يوم · واصل ص ${E.ar(nw.to)} · ${qpSur(nw.to)}</div>
+      ${qpUndoLine()}
     </div>`;
   }
 
@@ -4773,10 +4789,12 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const nextName = QP_ST[st.k] ? QP_ST[st.k].name : '—';
     return `<div class="card intro" data-s="worship"><div class="small" style="margin-bottom:6px"><a href="#quran"><strong>قسم القرآن</strong></a> · <a href="#qmap?s=2">خريطة السور</a> · <a href="#qmapall">خريطة القرآن كله</a></div>
       <div class="small muted">${fmtDate(QP_ST[0].from)} – ${fmtDate(QP_ST[2].to)} · ${E.ar(QP_ST[2].p1 - QP_ST[0].p0 + 1)} صفحة جديدة على القديم · ختمة كاملة</div></div>
-    <div class="card" data-s="worship" style="margin-top:14px"><h2>النهاردة<span class="sp"></span><span class="stat">${st.name} · يوم <strong>${E.ar(nw.i + 1)}</strong> من ${E.ar(nw.n)}</span></h2>
+    <div class="card" data-s="worship" style="margin-top:14px"><h2>النهاردة<span class="sp"></span><span class="stat">باقي <strong>${E.ar(Math.max(0, qpN(d, QP_ST[2].from)))}</strong> يوم على رمضان</span></h2>
+      <div class="small muted qp-sub">${st.name} · يوم ${E.ar(nw.i + 1)} من ${E.ar(nw.n)}</div>
       ${qpRowHTML(d, 'n', 'الجديد', `${E.ar(it.n.count)} ربع`, `${qpSpan(nw.from, nw.to)} · ${qpSur(nw.from)} · ج${E.ar(qpJuz(nw.from))}`, it.n)}
       ${qpRowHTML(d, 'q', 'القريب', `${E.ar(it.q.count)} ربع · ${qpJuz(nr.from) === qpJuz(nr.to) ? 'ج' + E.ar(qpJuz(nr.from)) : 'ج' + E.ar(qpJuz(nr.from)) + '–ج' + E.ar(qpJuz(nr.to))}`, `${qpSpan(nr.from, nr.to)} · ${qpSur(nr.from)}`, it.q)}
       ${qpRowHTML(d, 'f', 'التراكمي', `${E.ar(it.f.count)} ربع · ج${E.ar(qpJuz(fr.from))}`, `${qpSpan(fr.from, fr.to)} · دورة ١٠ أيام`, it.f)}
+      ${qpUndoLine()}
     </div>
     <div class="grid g2" style="margin-top:14px">
       <div class="card" data-s="worship"><h2>فاضل وواصل</h2>
@@ -7298,9 +7316,22 @@ ${onceCard}
       case 'q-undo': E.quranUndo(S, today(), t.dataset.k); save(); render(); break;
       case 'qp-tick': { const day = t.dataset.d || today(), k = t.dataset.k, ix = t.dataset.i;
         S.qplan2 = S.qplan2 || {}; const dd = S.qplan2.done = S.qplan2.done || {}, e = dd[day] = dd[day] || {};
-        if (ix == null) { e[k] = !e[k]; }
-        else { const cur = (e[k] && typeof e[k] === 'object') ? e[k] : {}; cur[ix] = !cur[ix]; e[k] = cur; }
+        const hist = S.qplan2.hist = S.qplan2.hist || [];
+        hist.push({ d: day, k, v: JSON.parse(JSON.stringify(e[k] == null ? null : e[k])) }); if (hist.length > 40) hist.shift();
+        const cur = (e[k] && typeof e[k] === 'object') ? e[k] : {}; cur[ix] = !cur[ix]; e[k] = cur;
         save(); render(); break; }
+      case 'qp-all': { const day = t.dataset.d || today(), k = t.dataset.k, n = +t.dataset.n || 0, from = +t.dataset.from || 0;
+        S.qplan2 = S.qplan2 || {}; const dd = S.qplan2.done = S.qplan2.done || {}, e = dd[day] = dd[day] || {};
+        const hist = S.qplan2.hist = S.qplan2.hist || [];
+        hist.push({ d: day, k, v: JSON.parse(JSON.stringify(e[k] == null ? null : e[k])) }); if (hist.length > 40) hist.shift();
+        const cur = (e[k] && typeof e[k] === 'object') ? e[k] : {};
+        let on = 0; for (const x of Object.keys(cur)) if (cur[x]) on++;
+        if (on >= n) { for (const x of Object.keys(cur)) delete cur[x]; } else { for (let j = 0; j < n; j++) cur[from + j] = true; }
+        e[k] = cur; save(); render(); break; }
+      case 'qp-undo': { const hist = (S.qplan2 && S.qplan2.hist) || []; const h = hist.pop(); if (!h) break;
+        const e = (S.qplan2.done[h.d] = S.qplan2.done[h.d] || {});
+        if (h.v == null) delete e[h.k]; else e[h.k] = h.v;
+        save(); render(); toast('↩ رجع'); break; }
       case 'q-undo-q': { const r = E.quranUndoQuarter(S, today()); save(); render(); if (r) toast('↩ رجع ربع'); break; }
       case 'q-level': { const h = S.qplan.hist.filter(x => x.part === t.dataset.k && x.date === today()).slice(-1)[0]; if (h) { h.level = h.level === t.dataset.v ? null : t.dataset.v; save(); render(); } break; }
       case 'q-skip': E.quranSkip(S, today(), t.dataset.k); save(); render(); toast('المقدار هيفضل مستني على يومه'); break;
@@ -7555,7 +7586,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612300750';
+    const BUILD = '202612300820';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
