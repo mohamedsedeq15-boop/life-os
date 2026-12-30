@@ -4682,10 +4682,10 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const allQ2 = k => Math.round(SC.reduce((a, r) => a + (r[k] || []).length, 0) / (E.Q_JUZQ || 8));
     const byDay = {}; QP.hist.forEach((h, i) => (byDay[h.date] = byDay[h.date] || []).push(Object.assign({ i }, h)));
     const hist = Object.keys(byDay).sort().reverse().slice(0, 14);
-    return `<div class="card intro" data-s="worship"><div class="small" style="margin-bottom:6px"><a href="#qplan"><strong>خطة القرآن</strong></a> · <a href="#qmap?s=2">خريطة السور</a> — السورة كاملة وأرباعها وحدود الأجزاء. <a href="#qmapall">خريطة القرآن كله</a> · <a href="#qlearn?s=1">ربع ربع</a> · <a href="#qdrill?t=rub&k=1">اختبر نفسك</a>.</div><div class="small">ده أرشيف الخطة. التعليم بيتم من عنصر «القرآن» في صفحة <a href="#today">اليوم</a> بس. اللي يفوت بيترحل لوحده، واللي تزوّده بيقدّم الخطة.</div></div>
+    return `<div class="card intro" data-s="worship"><div class="small" style="margin-bottom:6px"><a href="#qplan"><strong>خطة القرآن</strong></a> · <a href="#qmap?s=2">خريطة السور</a> — السورة كاملة وأرباعها وحدود الأجزاء. <a href="#qmapall">خريطة القرآن كله</a> · <a href="#qlearn?s=1">ربع ربع</a> · <a href="#qdrill?t=rub&k=1">اختبر نفسك</a>.</div><div class="small">التعليم من كارت <a href="#qplan">خطة القرآن</a> فوق، ومن نفس الكارت في صفحة <a href="#today">اليوم</a>.</div></div>
     ${qpTodayCard(d)}
     <div class="grid g2" style="margin-top:14px">
-      <div class="card printable" data-s="worship"><h2>الأيام الجاية (لو مشيت يوم بيوم)</h2><div class="tblwrap"><table><thead><tr><th>اليوم</th><th>الجديد</th><th>المراجعة التراكمية</th></tr></thead><tbody>${next.map(r => `<tr><td>${fmtDate(r.day)}</td>${r.cells.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+      <div class="card printable" data-s="worship"><h2>الأيام الجاية</h2>${qpNextTable(d)}</div>
       <div class="card" data-s="worship"><h2>اللي اتعلّم</h2>${hist.length ? `<ul class="list">${hist.map(dd => `<li><span class="tag" style="min-width:70px">${fmtDate(dd)}</span><span class="small" style="flex:1">${byDay[dd].map(h => `<span class="q-hrow"><span>${((x.parts.find(p => p.key === h.part) || {}).name) || ({ xa: 'القسم ١ (قديم)', xb: 'القسم ٢ (قديم)', xc: 'الجديد (قديم)', xr: 'القسم ٣ (قديم)' }[h.part] || '')}: ${esc(E.quartersText(E.histQuarters(S, h)))}</span><button class="linkbtn" data-a="q-undo-i" data-i="${h.i}" aria-label="تراجع">↩ تراجع</button></span>`).join('')}</span></li>`).join('')}</ul><div class="small muted" style="margin-top:6px">دوست «تم» غلط؟ «تراجع» بيرجّع المقدار ده للجدول كأنه ما اتعلّمش.</div>` : '<div class="empty">لسه مفيش. أول «تم» من صفحة اليوم.</div>'}</div>
       <div class="card" data-s="worship"><h2>تسميع الشيخ</h2>${QP.ismail.length ? `<ul class="list">${QP.ismail.slice().reverse().map(y => `<li><span class="tag">${fmtDate(y.date)}</span><span style="flex:1">${y.quarters ? esc(E.quartersText(y.quarters)) : E.ar((y.pages || []).length) + ' صفحات'}</span></li>`).join('')}</ul>` : '<div class="empty">بيتسجل من موعد الشيخ في جدول اليوم (تم ✓).</div>'}</div>
     </div>`;
@@ -4755,6 +4755,16 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     </div>`;
   }
 
+  /** جدول الأيام الجاية بنفس الوحدات — بيستخدمه قسم «خطة القرآن» وقسم القرآن. */
+  function qpNextTable(d) {
+    const nxt = [0, 1, 2, 3, 4, 5, 6].map(i => qpAdd(d, i));
+    return `<div class="tblwrap"><table><thead><tr><th>اليوم</th><th>الجديد</th><th>التراكمي</th></tr></thead><tbody>
+      ${nxt.map(x => { const s2 = qpStageOf(x), n2 = qpNew(x, s2), f2 = qpFar(x);
+        const nt = qpT(n2.to + 1) - qpT(n2.from), r2 = qpRubOf(f2.from), r3 = qpRubOf(f2.to);
+        return `<tr><td>${fmtDate(x)}</td><td>${E.ar(nt)} ثمن<div class="small muted">${qpSpan(n2.from, n2.to)} · ${qpSur(n2.from)}</div></td><td>${E.ar(r3 - r2 + 1)} ربع<div class="small muted">ج${E.ar(qpJuz(f2.from))} · ${qpSpan(f2.from, f2.to)}</div></td></tr>`; }).join('')}
+    </tbody></table></div>`;
+  }
+
   V.qplan = () => {
     const d = today(), it = qpItems(d), st = it.st, nw = it.nw, nr = it.nr, fr = it.fr;
     const stRow = s => { const k = qpN(s.from, d), cur = d >= s.from && d <= s.to, fin = d > s.to;
@@ -4763,7 +4773,6 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <div class="qp-sd">${fmtDate(s.from)} – ${fmtDate(s.to)}</div>
         <div class="qp-sr"><strong>${qpSpan(s.p0, s.p1)}</strong> · ${s.a0} → ${s.a1} · ${E.ar(s.p1 - s.p0 + 1)} صفحة</div>
         <div class="qp-sr">كل يوم ${E.ar(s.per)} صفحة · ${qpR1(s.per / (QP_PAGES / QP_RUB))} ربع</div></div>`; };
-    const nxt = [0, 1, 2, 3, 4, 5, 6].map(i => qpAdd(d, i));
     const nextName = QP_ST[st.k] ? QP_ST[st.k].name : '—';
     return `<div class="card intro" data-s="worship"><div class="small" style="margin-bottom:6px"><a href="#quran"><strong>قسم القرآن</strong></a> · <a href="#qmap?s=2">خريطة السور</a> · <a href="#qmapall">خريطة القرآن كله</a></div>
       <div class="small muted">${fmtDate(QP_ST[0].from)} – ${fmtDate(QP_ST[2].to)} · ${E.ar(QP_ST[2].p1 - QP_ST[0].p0 + 1)} صفحة جديدة على القديم · ختمة كاملة</div></div>
@@ -4786,11 +4795,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <div class="qp-grad"><span>الآن · ${E.ar('1.25')} جزء</span><span>آخر شعبان · ${E.ar('2.2')}</span><span>بعد الختم · ${E.ar('3')}</span></div>
       </div>
       <div class="card" data-s="worship"><h2>المراحل</h2>${QP_ST.map(stRow).join('')}</div>
-      <div class="card printable" data-s="worship"><h2>الأيام الجاية</h2><div class="tblwrap"><table><thead><tr><th>اليوم</th><th>الجديد</th><th>التراكمي</th></tr></thead><tbody>
-        ${nxt.map(x => { const s2 = qpStageOf(x), n2 = qpNew(x, s2), f2 = qpFar(x);
-          const nt = qpT(n2.to + 1) - qpT(n2.from), nr2 = qpRubOf(f2.from), nr3 = qpRubOf(f2.to);
-          return `<tr><td>${fmtDate(x)}</td><td>${E.ar(nt)} ثمن<div class="small muted">${qpSpan(n2.from, n2.to)} · ${qpSur(n2.from)}</div></td><td>${E.ar(nr3 - nr2 + 1)} ربع<div class="small muted">ج${E.ar(qpJuz(f2.from))} · ${qpSpan(f2.from, f2.to)}</div></td></tr>`; }).join('')}
-      </tbody></table></div></div>
+      <div class="card printable" data-s="worship"><h2>الأيام الجاية</h2>${qpNextTable(d)}</div>
     </div>`;
   };
 
@@ -7553,7 +7558,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612300730';
+    const BUILD = '202612300755';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
