@@ -1186,6 +1186,7 @@ a.qm-tag{text-decoration:none}
 .qp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px;margin-top:9px;direction:rtl}
 .qp-c{min-height:64px;border-radius:11px;border:1.5px solid var(--line2);background:var(--panel);color:var(--ink2);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:6px 3px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s}
 .qp-c .qp-cn{font-size:12px;font-weight:700;line-height:1.2;text-align:center}
+.qnum{font-size:1.18em;letter-spacing:.6px;font-weight:800}
 .qp-c .qp-co{font-size:8.5px;line-height:1;opacity:.75;color:var(--muted)}
 .qp-c .qp-cp{font-size:9px;line-height:1.2;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .qp-c:hover{border-color:var(--accent)}
@@ -2257,6 +2258,8 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   /** 24 Dec (user): اللافتة تعرض الآية بدل رقم الربع — «البقرة ٢٥٣ · ربع ١٧» (بيانات تنزيل زي ما هي). */
   const qAyah = q => Q_QUARTERS[q - 1][1];
   const qLabel = q => `${Q_SURAH[Q_QUARTERS[q - 1][0] - 1][1]} ${ar(qAyah(q))}`;
+  // 30 Dec (user: «البقرة ٢٦» بتتقري ٣٦): رقم الآية بخط أكبر وتباعد، عشان ٢ تبان ٢ مش ٣
+  const qLabelHTML = q => `${Q_SURAH[Q_QUARTERS[q - 1][0] - 1][1]} <span class="qnum">${ar(qAyah(q))}</span>`;
   const qOrdText = q => `ربع ${ar(qIndexInSurah(q))}`;
   const qIndexInSurah = q => { let n = 1; for (let i = q - 1; i >= 1 && qSno(i) === qSno(q); i--) n++; return n; };
   const quartersText = qs => { // [3,4,5] → «البقرة: الربع ٣–٥» ; quarters are labelled by the surah they start in
@@ -3613,7 +3616,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
   }
 
   const API = { Q_QUARTERS, qSections, AREAS, CATS, AREA_TO_CAT, DAY_NAMES, SLOT, hm, toMin, dateStr, parseDate, addDays, weekday, localStamp, relMin, daysBetween, weekStart, range, uid, clone, ar, fmtDur, hash,
-    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, qIndexInSurah, qAyah, qLabel, qOrdText, qHead, qSurah, surahAt, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, seedQuranV6, seedQuranV7, seedQuranV8, seedQuranV9, seedQuranV10, ayahSpan, weekOf, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranTickQuarter, qOld, qRecitedDone, qSecEnd, qSurahEnd, qDispEnd, Q_JUZQ, qReviewPool, qNearPool, qSegments, qChunks, qWeekWird, quranTickSpan, quranUntickSpan, quranTickRQuarter, quranUntickRQuarter, quranUndo, quranUndoEntry, quranUndoQuarter, qTickedToday, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addDevGoal, setGoalDone, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
+    prayerTimes, tzOffsetHours, applyAutoDecisions, FILES, FILE_AREA, fileOfArea, GOAL_STATUS, seedV2, seedCharity, seedLessons, K_TRACKS, K_STATUS, CHARITY_SYSTEM, fixedAppointments, oneOffAppointments, quranDay, quartersText, qIndexInSurah, qAyah, qLabel, qLabelHTML, qOrdText, qHead, qSurah, surahAt, rateQuran, rateQuranDay, rateWeakAgain, ismailRecited, IDEA_CATS, addIdea, spokenMinutes, parsePricing, setPricing, addPriceRef, noDur, SURAHS, T_PARTS, addStudent, rangeText, rangeAyat, addSession, sessionPos, studentNow, cycleSummary, studentForEvent, addTodayTask, isWirdTask, isTodo, dayTodos, addTodo, todoDone, cancelTodo, extraDone, blockKey, blockRepeats, dropBlock, undoDrop, editBlock, shiftRecurrence, splitRecurrence, evRemoved, estimatePrice, parseCommand, Q_PARTS, seedQuranV5, seedQuranV6, seedQuranV7, seedQuranV8, seedQuranV9, seedQuranV10, ayahSpan, weekOf, quranToday, qUnitQuarters, qRecited, histQuarters, setIsmailQ, quranAhead, quranTick, quranTickQuarter, qOld, qRecitedDone, qSecEnd, qSurahEnd, qDispEnd, Q_JUZQ, qReviewPool, qNearPool, qSegments, qChunks, qWeekWird, quranTickSpan, quranUntickSpan, quranTickRQuarter, quranUntickRQuarter, quranUndo, quranUndoEntry, quranUndoQuarter, qTickedToday, qQueue, quranSkip, ismailDue, ismailDone, seedSleep, logSleep, sleepStats, sleepSessions, sleepDay, addSleep, delSleep, PROJ_STATUS, STEP_WHEN, seedProjects, BIZ_PARTS, seedBiz, addBizItem, addBizGoal, delBizItem, addGoalStep, checkGoalStep, delGoalStep, addDevGoal, setGoalDone, addProject, setProjectStatus, addStep, checkStep, moveStep, projProgress, projectSteps, CHARITY_CATS, seedV3, addLedger, ledgerSummary, distribute, linkedGoals, lessonFor, parseBatches, addBatches, wedPlan, listNumbers, addUrgent, openUrgent, matchUrgent, parseRequests, addRequests, mapGoogleEvents, syncGoalTasks, newState, migrate, bootstrap, applySnapshot, applyCalendar, applyNotion, applyDrive, detectCrossConflicts, resolveConflict, editLocal, setEventMeta,
     eventsOn, eventView, planDay, savePlan, currentPlan, replanDay, diffPlans, capacity, taskInstances, logActivity, addIncident, addEnergy, instanceDone,
     periodRange, analyze, reportText, weekStats, weekReview, suggest, REVIEW_AREAS, assistant, assistantContext, pearson };
   g.LifeOS = API;
@@ -4744,7 +4747,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   /** مربّع ربع واحد، مكتوب عليه اسم السورة والصفحة — الوحدة معرّفة بالاسم مش بالرقم. */
   /** المربع بتسمية قيام الليل: اسم السورة ورقم الآية · ربع كام في السورة · مطلع الربع. */
   function qpChip(d, key, idx) { const o = qpSqOn(d, key, idx);
-    return `<button class="qp-c${o ? ' on' : ''}" data-a="qp-tick" data-k="${key}" data-i="${idx}" data-d="${d}"><span class="qp-cn">${esc(E.qLabel(idx))}</span><span class="qp-co">${E.qOrdText(idx)}</span><span class="qp-cp">${esc(E.qHead(idx))}</span></button>`; }
+    return `<button class="qp-c${o ? ' on' : ''}" data-a="qp-tick" data-k="${key}" data-i="${idx}" data-d="${d}"><span class="qp-cn">${E.qLabelHTML(idx)}</span><span class="qp-co">${E.qOrdText(idx)}</span><span class="qp-cp">${esc(E.qHead(idx))}</span></button>`; }
   /** صف واحد: الاسم + المقدار بالربع + الصفحات مرجع + مربّع لكل ربع + «الكل». */
   function qpRowHTML(d, key, name, amt, rng, it) {
     const on = qpSqCount(d, key, it), all = on >= it.count;
@@ -5984,7 +5987,7 @@ ${onceCard}
   }
   function qiyamCard() {
     const q = qiyamCur(), cur = q.cur, h1 = (cur - 1) * 2 + 1, h2 = h1 + 1;
-    const chip = n => `<div class="sq off"><span class="sq-n sq-name">${esc(E.qLabel(n))}</span><span class="sq-ord">${E.qOrdText(n)}</span><span class="sq-w">${esc(E.qHead(n))}</span></div>`;
+    const chip = n => `<div class="sq off"><span class="sq-n sq-name">${E.qLabelHTML(n)}</span><span class="sq-ord">${E.qOrdText(n)}</span><span class="sq-w">${esc(E.qHead(n))}</span></div>`;
     const pair = (i, h, label) => {
       const on = !!q.done[i], qs = [0, 1, 2, 3].map(j => (h - 1) * 4 + j + 1);
       return `<li class="qd ${on ? 'is-done' : ''}" style="display:block">
@@ -6215,7 +6218,7 @@ ${onceCard}
         const key = 's:' + k + ':' + r.d, open = sqIsOpen(key, qs.length), grp = [];
         for (const n of qs) { const h = Math.floor((n - 1) / 4) + 1, last = grp[grp.length - 1]; if (last && last.h === h) last.items.push(n); else grp.push({ h: h, items: [n] }); }
         const marks = schedMarks(r.d, k), cnt = qs.filter(n => marks[n]).length, isDone = qs.length > 0 && cnt === qs.length;
-        const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq ${marks[n] ? 'on' : 'off'}" data-a="sched-q" data-k="${k}" data-d="${esc(r.d)}" data-q="${n}"><span class="sq-n sq-name">${esc(E.qLabel(n))}</span><span class="sq-ord">${E.qOrdText(n)}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
+        const chips = grp.map(g => `<div class="sq-grp"><div class="sq-grp-h">الجزء ${arOrd(Math.floor((g.h - 1) / 2) + 1)} — الحزب ${arOrd(g.h)}</div><div class="sq-grid">${g.items.map(n => `<button class="sq ${marks[n] ? 'on' : 'off'}" data-a="sched-q" data-k="${k}" data-d="${esc(r.d)}" data-q="${n}"><span class="sq-n sq-name">${E.qLabelHTML(n)}</span><span class="sq-ord">${E.qOrdText(n)}</span><span class="sq-w">${esc(E.qHead(n))}</span></button>`).join('')}</div></div>`).join('');
         const tag = isDone ? '<span class="qc-tag ok">✓ تم</span>'
           : kind === 'late' ? `<span class="qd-late">${lateLabel(E.daysBetween(r.d, d))}</span>`
             : cnt > 0 ? `<span class="qc-tag ok">${E.ar(cnt)} من ${E.ar(qs.length)}</span>` : '';
@@ -7592,7 +7595,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612300845';
+    const BUILD = '202612300900';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
