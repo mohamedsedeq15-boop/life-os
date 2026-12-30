@@ -4693,8 +4693,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
 
   // ------------------------------------------------ «خطة القرآن» (30 Dec 2026): الخطة اللي محمد وافق عليها
   /** مصحف المدينة ٦٠٤ صفحة. القديم المحفوظ = الفاتحة → آخر الرعد (٢٤٨ صفحة)، والجديد يبدأ من ص ٢٤٩.
-   *  30 Dec (user): الوحدة بقت ربع وثمن — الجديد بأثمان (٨ أثمان في الربع، مربع لكل ثمن)، والقريب والتراكمي بأرباع. */
-  const QP_OLD = 248, QP_CYC = 10, QP_PAGES = 604, QP_RUB = 240, QP_THMN_PER_RUB = 8;
+   *  30 Dec (user): الوحدة المعروضة هي الربع — مربع تعليم واحد لكل ربع في التلاتة، والصفحات مرجع جنبه. */
+  const QP_OLD = 248, QP_CYC = 10, QP_PAGES = 604, QP_RUB = 240;
   const QP_ST = [
     { k: 1, name: 'باقي رجب', from: '2026-12-30', to: '2027-01-09', p0: 249, p1: 281, per: 3, a0: 'الرعد', a1: 'النحل' },
     { k: 2, name: 'شعبان', from: '2027-01-10', to: '2027-02-07', p0: 282, p1: 439, per: 5.5, a0: 'الإسراء', a1: 'يس' },
@@ -4720,9 +4720,6 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   /** صفحة كل ربع في المصحف — منها رقم الربع الحقيقي. */
   const QP_QPAGE = (() => { const q = (window.QM_DATA && window.QM_DATA.q) || [], a = []; for (let i = 0; i < q.length; i++) a.push(q[i][2]); return a; })();
   const qpRubOf = p => { let k = 1; for (let i = 0; i < QP_QPAGE.length; i++) if (QP_QPAGE[i] <= p) k = i + 1; return k; };
-  /** ثمن = ثُمن الربع (٨ في الربع) — ترقيم متصل على ٦٠٤ صفحة. */
-  const QP_TOT_T = QP_RUB * QP_THMN_PER_RUB;
-  const qpT = p => Math.round((p - 1) * QP_TOT_T / QP_PAGES) + 1;
   const qpSur = p => (E.surahAt ? E.surahAt(p) : '');
   const qpDone = () => (S.qplan2 && S.qplan2.done) || {};
   const qpSpan = (a, b) => a === b ? 'ص ' + E.ar(a) : 'ص ' + E.ar(a) + '–' + E.ar(b);
@@ -4730,14 +4727,14 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   /** مربّعات اليوم: الجديد بأثمان، والقريب والتراكمي بأرباع. */
   function qpItems(d) {
     const st = qpStageOf(d), nw = qpNew(d, st), nr = qpNear(d), fr = qpFar(d);
-    const t0 = qpT(nw.from), t1 = qpT(nw.to + 1) - 1;
+    const q0 = qpRubOf(nw.from), q1 = qpRubOf(nw.to);
     const r0 = qpRubOf(nr.from), r1 = qpRubOf(nr.to);
     const o0 = qpRubOf(fr.from), o1 = qpRubOf(fr.to);
-    return { st, nw, nr, fr, n: { from: t0, to: t1, count: Math.max(1, t1 - t0 + 1) }, q: { from: r0, to: r1, count: Math.max(1, r1 - r0 + 1) }, f: { from: o0, to: o1, count: Math.max(1, o1 - o0 + 1) } };
+    return { st, nw, nr, fr, n: { from: q0, to: q1, count: Math.max(1, q1 - q0 + 1) }, q: { from: r0, to: r1, count: Math.max(1, r1 - r0 + 1) }, f: { from: o0, to: o1, count: Math.max(1, o1 - o0 + 1) } };
   }
   const qpSqOn = (d, k, idx) => { const v = (qpDone()[d] || {})[k]; if (v === true) return true; return !!(v && v[idx]); };
   const qpSqCount = (d, k, it) => { let n = 0; for (let j = 0; j < it.count; j++) if (qpSqOn(d, k, it.from + j)) n++; return n; };
-  /** صف واحد: الاسم + المقدار بالربع/الثمن + الصفحات مرجع + مربّع لكل وحدة. */
+  /** صف واحد: الاسم + المقدار بالربع + الصفحات مرجع + مربّع لكل ربع. */
   function qpRowHTML(d, key, name, amt, rng, it) {
     const on = qpSqCount(d, key, it);
     return `<div class="qp-row"><div class="qp-main"><div class="qp-n"><span>${name}</span><span class="qp-amt">${amt}${on ? ` · <b>${E.ar(on)}/${E.ar(it.count)}</b>` : ''}</span></div><div class="qp-rng">${rng}</div>
@@ -4748,7 +4745,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   function qpTodayCard(d) {
     const it = qpItems(d), st = it.st, nw = it.nw, nr = it.nr, fr = it.fr;
     return `<div class="card" data-s="worship" style="margin-top:14px"><h2>خطة القرآن<span class="sp"></span><span class="h2b"><span class="small muted">${st.name} · يوم ${E.ar(nw.i + 1)} من ${E.ar(nw.n)}</span><a class="btn sm" href="#qplan">الصفحة الكاملة</a></span></h2>
-      ${qpRowHTML(d, 'n', 'الجديد', `${E.ar(it.n.count)} ثمن · ${qpR1(nw.count / (QP_PAGES / QP_RUB))} ربع`, `${qpSpan(nw.from, nw.to)} · ${qpSur(nw.from)} · ج${E.ar(qpJuz(nw.from))}`, it.n)}
+      ${qpRowHTML(d, 'n', 'الجديد', `${E.ar(it.n.count)} ربع`, `${qpSpan(nw.from, nw.to)} · ${qpSur(nw.from)} · ج${E.ar(qpJuz(nw.from))}`, it.n)}
       ${qpRowHTML(d, 'q', 'القريب', `${E.ar(it.q.count)} ربع · ${qpJuz(nr.from) === qpJuz(nr.to) ? 'ج' + E.ar(qpJuz(nr.from)) : 'ج' + E.ar(qpJuz(nr.from)) + '–ج' + E.ar(qpJuz(nr.to))}`, `${qpSpan(nr.from, nr.to)} · ${qpSur(nr.from)}`, it.q)}
       ${qpRowHTML(d, 'f', 'التراكمي', `${E.ar(it.f.count)} ربع · ج${E.ar(qpJuz(fr.from))}`, `${qpSpan(fr.from, fr.to)} · دورة ١٠ أيام`, it.f)}
       <div class="small muted" style="margin-top:8px">فاضل ${E.ar(Math.max(0, qpLen(st) - (qpN(st.from, d) + 1)))} يوم في المرحلة · للختم ${E.ar(Math.max(0, qpN(d, QP_ST[2].to)))} يوم · واصل ص ${E.ar(nw.to)} · ${qpSur(nw.to)}</div>
@@ -4760,8 +4757,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const nxt = [0, 1, 2, 3, 4, 5, 6].map(i => qpAdd(d, i));
     return `<div class="tblwrap"><table><thead><tr><th>اليوم</th><th>الجديد</th><th>التراكمي</th></tr></thead><tbody>
       ${nxt.map(x => { const s2 = qpStageOf(x), n2 = qpNew(x, s2), f2 = qpFar(x);
-        const nt = qpT(n2.to + 1) - qpT(n2.from), r2 = qpRubOf(f2.from), r3 = qpRubOf(f2.to);
-        return `<tr><td>${fmtDate(x)}</td><td>${E.ar(nt)} ثمن<div class="small muted">${qpSpan(n2.from, n2.to)} · ${qpSur(n2.from)}</div></td><td>${E.ar(r3 - r2 + 1)} ربع<div class="small muted">ج${E.ar(qpJuz(f2.from))} · ${qpSpan(f2.from, f2.to)}</div></td></tr>`; }).join('')}
+        const nq = qpRubOf(n2.to) - qpRubOf(n2.from) + 1, r2 = qpRubOf(f2.from), r3 = qpRubOf(f2.to);
+        return `<tr><td>${fmtDate(x)}</td><td>${E.ar(nq)} ربع<div class="small muted">${qpSpan(n2.from, n2.to)} · ${qpSur(n2.from)}</div></td><td>${E.ar(r3 - r2 + 1)} ربع<div class="small muted">ج${E.ar(qpJuz(f2.from))} · ${qpSpan(f2.from, f2.to)}</div></td></tr>`; }).join('')}
     </tbody></table></div>`;
   }
 
@@ -4777,7 +4774,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return `<div class="card intro" data-s="worship"><div class="small" style="margin-bottom:6px"><a href="#quran"><strong>قسم القرآن</strong></a> · <a href="#qmap?s=2">خريطة السور</a> · <a href="#qmapall">خريطة القرآن كله</a></div>
       <div class="small muted">${fmtDate(QP_ST[0].from)} – ${fmtDate(QP_ST[2].to)} · ${E.ar(QP_ST[2].p1 - QP_ST[0].p0 + 1)} صفحة جديدة على القديم · ختمة كاملة</div></div>
     <div class="card" data-s="worship" style="margin-top:14px"><h2>النهاردة<span class="sp"></span><span class="stat">${st.name} · يوم <strong>${E.ar(nw.i + 1)}</strong> من ${E.ar(nw.n)}</span></h2>
-      ${qpRowHTML(d, 'n', 'الجديد', `${E.ar(it.n.count)} ثمن · ${qpR1(nw.count / (QP_PAGES / QP_RUB))} ربع`, `${qpSpan(nw.from, nw.to)} · ${qpSur(nw.from)} · ج${E.ar(qpJuz(nw.from))}`, it.n)}
+      ${qpRowHTML(d, 'n', 'الجديد', `${E.ar(it.n.count)} ربع`, `${qpSpan(nw.from, nw.to)} · ${qpSur(nw.from)} · ج${E.ar(qpJuz(nw.from))}`, it.n)}
       ${qpRowHTML(d, 'q', 'القريب', `${E.ar(it.q.count)} ربع · ${qpJuz(nr.from) === qpJuz(nr.to) ? 'ج' + E.ar(qpJuz(nr.from)) : 'ج' + E.ar(qpJuz(nr.from)) + '–ج' + E.ar(qpJuz(nr.to))}`, `${qpSpan(nr.from, nr.to)} · ${qpSur(nr.from)}`, it.q)}
       ${qpRowHTML(d, 'f', 'التراكمي', `${E.ar(it.f.count)} ربع · ج${E.ar(qpJuz(fr.from))}`, `${qpSpan(fr.from, fr.to)} · دورة ١٠ أيام`, it.f)}
     </div>
@@ -7558,7 +7555,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612300755';
+    const BUILD = '202612300750';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
