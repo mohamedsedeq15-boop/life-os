@@ -1187,6 +1187,10 @@ a.qm-tag{text-decoration:none}
 .qp-c{min-height:64px;border-radius:11px;border:1.5px solid var(--line2);background:var(--panel);color:var(--ink2);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:6px 3px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s}
 .qp-c .qp-cn{font-size:12px;font-weight:700;line-height:1.2;text-align:center}
 .qnum{font-size:1.18em;letter-spacing:.6px;font-weight:800}
+.qp-row.qp-late{border-inline-start:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent);border-radius:10px;padding:6px 8px;margin:6px 0}
+.qp-row.qp-late .qp-n span:first-child{color:var(--bad);font-weight:800}
+.qp-c.late{border-color:color-mix(in srgb,var(--bad) 55%,var(--line2))}
+.qp-c.late .qp-cn{color:var(--bad)}
 .qp-c .qp-co{font-size:8.5px;line-height:1;opacity:.75;color:var(--muted)}
 .qp-c .qp-cp{font-size:9px;line-height:1.2;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .qp-c:hover{border-color:var(--accent)}
@@ -4759,12 +4763,46 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const h = (S.qplan2 && S.qplan2.hist) || [];
     return h.length ? `<div class="q-undo-line"><span>آخر تعليم</span><button class="btn ghost sm" data-a="qp-undo">↩ تراجع</button></div>` : '';
   }
+  /** 31 Dec (user): أي ربع من يوم فات وملوش ✓ يفضل ظاهر في اليوم بعلامة حمرا «متأخر» — مايختفيش مع تغيّر اليوم. */
+  function qpLateList(d) {
+    const out = [], start = QP_ST[0].from;
+    for (let back = 1; back <= 14; back++) {
+      const day = qpAdd(d, -back);
+      if (day < start) break;
+      const it = qpItems(day), seen = {}, idxs = [];
+      for (const k of ['n', 'q', 'f']) { const part = it[k];
+        for (let j = 0; j < part.count; j++) { const idx = part.from + j;
+          if (seen[idx]) continue; seen[idx] = 1;
+          if (qpSqOn(day, 'n', idx) || qpSqOn(day, 'q', idx) || qpSqOn(day, 'f', idx)) continue;
+          idxs.push(idx);
+        }
+      }
+      if (idxs.length) out.push({ day, days: back, idxs: idxs.sort((a, b) => a - b) });
+    }
+    return out;
+  }
+  const qpLateChip = (day, idx) => `<button class="qp-c late" data-a="qp-late" data-d="${day}" data-i="${idx}"><span class="qp-cn">${E.qLabelHTML(idx)}</span><span class="qp-co">${E.qOrdText(idx)}</span><span class="qp-cp">${esc(E.qHead(idx))}</span></button>`;
+  function qpLateHTML(d) {
+    const list = qpLateList(d);
+    if (!list.length) return '';
+    const lab = n => n === 1 ? 'امبارح' : n === 2 ? 'أول امبارح' : `من ${E.ar(n)} أيام`;
+    const tag = n => n === 1 ? 'متأخر يوم' : n === 2 ? 'متأخر يومين' : `متأخر ${E.ar(n)} أيام`;
+    return list.slice(0, 4).map(r => {
+      return `<div class="qp-row qp-late"><div class="qp-main">
+        <div class="qp-n"><span>متأخر</span><span class="qp-amt">${lab(r.days)} · <span class="qd-late">${tag(r.days)}</span></span></div>
+        <div class="qp-rng">${fmtDate(r.day)} · ${E.ar(r.idxs.length)} ربع لسه من غير ✓</div>
+        <div class="qp-grid">${r.idxs.map(idx => qpLateChip(r.day, idx)).join('')}</div>
+      </div></div>`;
+    }).join('');
+  }
+
   /** كارت «خطة القرآن» — بيظهر في صفحة اليوم وقسم القرآن. */
   function qpTodayCard(d) {
     const it = qpItems(d), st = it.st, nw = it.nw, nr = it.nr, fr = it.fr;
     const toRam = Math.max(0, qpN(d, QP_ST[2].from));
     return `<div class="card" data-s="worship" style="margin-top:14px"><h2>خطة القرآن<span class="sp"></span><a class="btn sm" href="#qplan">الصفحة الكاملة</a></h2>
       <div class="small muted qp-sub">${st.name} · يوم ${E.ar(nw.i + 1)} من ${E.ar(nw.n)} · باقي ${E.ar(toRam)} يوم على رمضان</div>
+      ${qpLateHTML(d)}
       ${qpRowHTML(d, 'n', 'الجديد', `${E.ar(it.n.count)} ربع`, `${qpSpan(nw.from, nw.to)} · ${qpSur(nw.from)} · ج${E.ar(qpJuz(nw.from))}`, it.n)}
       ${qpRowHTML(d, 'q', 'القريب', `${E.ar(it.q.count)} ربع · ${qpJuz(nr.from) === qpJuz(nr.to) ? 'ج' + E.ar(qpJuz(nr.from)) : 'ج' + E.ar(qpJuz(nr.from)) + '–ج' + E.ar(qpJuz(nr.to))}`, `${qpSpan(nr.from, nr.to)} · ${qpSur(nr.from)}`, it.q)}
       ${qpRowHTML(d, 'f', 'التراكمي', `${E.ar(it.f.count)} ربع · ج${E.ar(qpJuz(fr.from))}`, `${qpSpan(fr.from, fr.to)} · دورة ١٠ أيام`, it.f)}
@@ -7329,6 +7367,13 @@ ${onceCard}
         hist.push({ d: day, k, v: JSON.parse(JSON.stringify(e[k] == null ? null : e[k])) }); if (hist.length > 40) hist.shift();
         const cur = (e[k] && typeof e[k] === 'object') ? e[k] : {}; cur[ix] = !cur[ix]; e[k] = cur;
         save(); render(); break; }
+      case 'qp-late': { const day = t.dataset.d, ix = t.dataset.i;
+        S.qplan2 = S.qplan2 || {}; const dd = S.qplan2.done = S.qplan2.done || {}, e = dd[day] = dd[day] || {};
+        const hist = S.qplan2.hist = S.qplan2.hist || [], snap = {};
+        for (const k of ['n', 'q', 'f']) { snap[k] = JSON.parse(JSON.stringify(e[k] == null ? null : e[k]));
+          if (e[k] === true) continue; const cur = (e[k] && typeof e[k] === 'object') ? e[k] : {}; cur[ix] = true; e[k] = cur; }
+        hist.push({ d: day, ks: snap }); if (hist.length > 40) hist.shift();
+        save(); render(); break; }
       case 'qp-all': { const day = t.dataset.d || today(), k = t.dataset.k, n = +t.dataset.n || 0, from = +t.dataset.from || 0;
         S.qplan2 = S.qplan2 || {}; const dd = S.qplan2.done = S.qplan2.done || {}, e = dd[day] = dd[day] || {};
         const hist = S.qplan2.hist = S.qplan2.hist || [];
@@ -7339,7 +7384,8 @@ ${onceCard}
         e[k] = cur; save(); render(); break; }
       case 'qp-undo': { const hist = (S.qplan2 && S.qplan2.hist) || []; const h = hist.pop(); if (!h) break;
         const e = (S.qplan2.done[h.d] = S.qplan2.done[h.d] || {});
-        if (h.v == null) delete e[h.k]; else e[h.k] = h.v;
+        if (h.ks) { for (const k of Object.keys(h.ks)) { if (h.ks[k] == null) delete e[k]; else e[k] = h.ks[k]; } }
+        else if (h.v == null) delete e[h.k]; else e[h.k] = h.v;
         save(); render(); toast('↩ رجع'); break; }
       case 'q-undo-q': { const r = E.quranUndoQuarter(S, today()); save(); render(); if (r) toast('↩ رجع ربع'); break; }
       case 'q-level': { const h = S.qplan.hist.filter(x => x.part === t.dataset.k && x.date === today()).slice(-1)[0]; if (h) { h.level = h.level === t.dataset.v ? null : t.dataset.v; save(); render(); } break; }
@@ -7595,7 +7641,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202612300900';
+    const BUILD = '202612310745';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
