@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010234</title>
+<title>Life OS · معاينة 2027010235</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1307,7 +1307,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .dhead-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .dh-y{font-size:22px;font-weight:700;letter-spacing:-.02em}
 .dh-q{font-size:12px;color:var(--muted)}
-.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .kpi .k{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:center;min-width:0}
 .kpi .k b{display:block;font-size:20px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
 .kpi .k span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1333,6 +1333,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .achvcard .achv{gap:12px;align-items:center;min-width:0}
 .prio .list li{min-height:36px;padding:4px 0}
 @media(max-width:760px){
+  .kpi{grid-template-columns:repeat(3,1fr)}
   .kpi .k b{font-size:18px}
   .kpi .k span{font-size:10px}
   .dh-y{font-size:20px}
@@ -1544,7 +1545,7 @@ textarea{height:auto;padding:8px 10px;line-height:1.6}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010234';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010235';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -6349,6 +6350,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const q = quarterOf(today());
     const d0 = today(), ms = d0.slice(0, 7) + '-01';
     const openTasks = E.dayTodos(S, d0).filter(x => !x.done).length;
+    const pjCount = (S.sciProjects || []).length;
     let hit = 0, tot = 0;
     for (const d of E.range(E.addDays(d0, -6), d0)) { const lg = (S.awradLog || {})[d] || {}; for (const w of (S.awrad || [])) { if (w.days && !w.days.includes(E.weekday(d))) continue; tot++; if (lg[w.id]) hit++; } }
     const commit = tot ? Math.round(hit * 100 / tot) : 0;
@@ -6364,6 +6366,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <div class="dhead-top"><div><span class="small muted">خطة</span> <b class="dh-y">${E.ar(y)}</b></div><span class="dh-q">الربع ${['الأول','الثاني','الثالث','الرابع'][q - 1]} · ${PLAN_QNAMES[q - 1]}</span><span style="flex:1"></span>${yLinks}</div>
       <div class="kpi">
         <div class="k"><b>${noData ? '—' : E.ar(liveCount)}</b><span>أهداف</span></div>
+        <div class="k"><b>${noData ? '—' : E.ar(pjCount)}</b><span>مشروعات</span></div>
         <div class="k"><b>${E.ar(openTasks)}</b><span>مهام مفتوحة</span></div>
         <div class="k"><b>${pct == null ? '—' : E.ar(pct) + '٪'}</b><span>نسبة الإنجاز</span></div>
         <div class="k"><b>${E.ar(commit)}٪</b><span>التزام الأوراد</span></div>
@@ -8594,7 +8597,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010234';
+    const BUILD = '2027010235';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
