@@ -616,6 +616,7 @@ body{
 .acc-atst{margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.5}
 .acc-atst.bad{color:var(--bad)}
 .acc-atst.ok{color:var(--muted)}
+.acc-atst .nw{white-space:nowrap}
 .zcard{display:flex;align-items:center;gap:14px;border-top:4px solid var(--warn);--zc:var(--warn)}
 .zcard.over{border-top-color:var(--ok);--zc:var(--ok)}
 .zring{--p:0;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--zc) calc(var(--p)*1%),var(--panel2) 0);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px var(--line)}
@@ -5967,10 +5968,10 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     </div>`;
   }
   function accAtStatus(A, P) {
-    const okLine = P.atTime ? `آخر تحديث ناجح: ${fmtTs(P.atTime)}` : '';
+    const okLine = P.atTime ? `آخر تحديث ناجح: ${esc(fmtTs(P.atTime))}` : '';
     if (accBusy(A)) return 'بيجيب الأسعار دلوقتي…';
-    if (P.err) return `فشل التحديث ${fmtTs(P.err.at)} — الأرقام القديمة زي ما هي${okLine ? ' · ' + okLine : ''}`;
-    if (P.atTime) return `${okLine} · ${P.src || ACC_SRC}`;
+    if (P.err) return `فشل التحديث ${esc(fmtTs(P.err.at))} — الأرقام القديمة زي ما هي${okLine ? ' · ' + okLine : ''}`;
+    if (P.atTime) return `<span class="nw">${okLine}</span> · <span class="nw">${esc(P.src || ACC_SRC)}</span>`;
     return 'الأسعار يدوية. اضغط «تحديث الأسعار» تجيب الذهب والدولار والريال.';
   }
   /** 2 Jan (user): زرار التحديث — مصدرين حقيقيين، ولو فشلوا الأرقام القديمة تفضل زي ما هي. */
@@ -6047,7 +6048,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <label class="acc-p acc-at"><span>آخر تحديث للأسعار</span><input type="date" data-a="acc-at" value="${P.at || ''}" lang="ar-EG" dir="ltr"></label>
         <button class="btn acc-rf" data-a="acc-refresh"${accBusy(A) ? ' disabled' : ''}>${accBusy(A) ? '⟳ بيحدّث…' : '⟳ تحديث الأسعار'}</button>
       </div>
-      <div class="acc-atst${P.err ? ' bad' : (P.atTime ? ' ok' : '')}">${esc(accAtStatus(A, P))}</div>
+      <div class="acc-atst${P.err ? ' bad' : (P.atTime ? ' ok' : '')}">${accAtStatus(A, P)}</div>
       <div class="acc-sec acc-sec-mine"><h3 class="acc-h">عندي</h3>${mineTbl}</div>
       <div class="acc-sec acc-sec-owed"><h3 class="acc-h">ليّا</h3>${peopleTbl('owed', owed, sumOwed, 'الجهة')}</div>
       <div class="acc-sec acc-sec-owe"><h3 class="acc-h">عليّا</h3>${peopleTbl('owe', owe, sumOwe, 'الجهة')}</div>
