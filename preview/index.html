@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010219</title>
+<title>Life OS · معاينة 2027010220</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1325,7 +1325,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .qcell.on{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
 .qcell.on b{color:var(--accent)}
 .qcell.on i{opacity:1}
-.achvcard .ring{width:64px;height:64px;font-size:13px;position:relative}
+.achvcard .achv-bar{height:8px;margin-top:2px}
+.achvcard .achv-n{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
 .achvcard .ring span{position:relative;z-index:1;font-size:13px;font-weight:700;line-height:1}
 .achvcard .achv{flex-wrap:wrap}
 .achvcard .achv-n{font-size:14px;font-weight:600}
@@ -1392,7 +1393,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010219';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010220';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -6242,7 +6243,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     ${GCID() && calAgeMin() > 12 * 60 ? `<div class="card noprint" style="margin-bottom:12px;padding:10px 14px"><div class="row"><span class="small" style="flex:1">${S.sync.lastSync.calendar ? 'التقويم ماتزامنش من ' + fmtTs(S.sync.lastSync.calendar) + '، فممكن يكون فيه حاجات اتمسحت أو اتغيرت هناك.' : 'التقويم لسه ماتزامنش مع جوجل.'}</span><button class="btn sm primary" data-a="gsync">زامن التقويم</button></div></div>` : ''}
     ${GCID() && (daysSinceDrive() == null || daysSinceDrive() >= 2) ? `<div class="card noprint" style="margin-bottom:12px;padding:10px 14px"><div class="row"><span class="small" style="flex:1">${daysSinceDrive() == null ? 'لسه مفيش نسخة من بياناتك على درايف.' : `آخر نسخة على درايف من ${E.ar(daysSinceDrive())} أيام.`}</span><button class="btn sm primary" data-a="drive-backup">احفظ على درايف</button></div></div>` : ''}
     <div class="card${cur ? '' : ' nowx'}"><h2>الآن</h2>${cur ? todayRow(cur, d, n).replace('class="blk ', 'class="blk now-hl ') : `<div class="nl"><span class="muted">وقت متاح</span><span style="flex:1"></span><a class="small" href="#day">الجدول الكامل</a></div>`}<div class="muted small" style="margin-top:6px">غير محجوز حتى النوم: ${D(freeAfterNow(plan))}</div></div>
-    <div class="card achvcard" style="margin-top:14px"><h2>إنجاز اليوم</h2><div class="row achv"><div class="ring ${comp.pct ? '' : 'off'}" style="--p:${comp.pct}"><span>${E.ar(comp.pct)}٪</span></div><div class="achv-s"><div class="achv-n"><bdi>${E.ar(comp.done)}</bdi> من <bdi>${E.ar(comp.total)}</bdi></div>${firstGap ? `<div class="dh-helper">أول حاجة ناقصة: ${esc(firstGap)}</div>` : ''}</div></div></div>
+    <div class="card achvcard" style="margin-top:14px"><h2>إنجاز اليوم<span class="sp"></span><span class="achv-n"><bdi>${E.ar(comp.done)}</bdi> من <bdi>${E.ar(comp.total)}</bdi> · ${E.ar(comp.pct)}٪</span></h2><div class="bar achv-bar"><i style="width:${comp.pct}%"></i></div>${firstGap ? `<div class="dh-helper" style="margin-top:8px">أول حاجة ناقصة: ${esc(firstGap)}</div>` : ''}</div>
       ${addedCard(d)}
       <div class="card" data-s="worship" style="margin-top:14px"><h2>الأوراد والعادات<span class="sp"></span><button class="btn sm ghost" data-a="wird-new" aria-label="إضافة ورد">＋ ورد</button></h2><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>
       ${qpTodayCard(d)}
@@ -8286,7 +8287,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010219';
+    const BUILD = '2027010220';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
