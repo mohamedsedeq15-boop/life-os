@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 20270102-3</title>
+<title>Life OS · معاينة 20270102-6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1146,6 +1146,8 @@ a.qm-tag{text-decoration:none}
 /* 29 Dec (user): قسم «الخطة» — سبوراته التلاتة + ورقة الأسبوع */
 .st-name{flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit;padding:2px 0;border-bottom:1px dashed transparent}
 .st-name:focus{outline:0;border-bottom-color:var(--accent)}
+body.is-preview .top{top:var(--prev-h,0px)}
+.pseg{flex-wrap:wrap}
 .prev-bar{position:sticky;top:0;z-index:300;background:#7a4a00;color:#fff;font-size:12.5px;font-weight:600;padding:6px 10px;text-align:center;letter-spacing:.2px}
 .pseg{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
 .pseg .pb{flex:none;text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--ink2);background:var(--panel);white-space:nowrap}
@@ -1261,7 +1263,7 @@ a.qm-tag{text-decoration:none}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '20270102-3';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '20270102-6';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -5610,7 +5612,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <button class="btn sm ghost danger" data-a="td-del" data-id="${x.id}" aria-label="شيلها من اليوم">✕</button></div>`).join('')}</div>`;
   }
   // ------------------------------------------------------------- 29 Dec (user): «الخطة» — سبوراته التلاتة زي ما هي + ورقة الأسبوع للطباعة
-  const PLAN_B = [['dash', 'لوحة القيادة'], ['appts', 'مواعيد'], ['goals', 'أهداف كبيرة وصغيرة'], ['daily', 'اليومي'], ['week', 'ورقة الأسبوع'], ['month', 'الشهر']];
+  const PLAN_B = [['dash', 'لوحة القيادة'], ['goals', 'الأهداف السنوية'], ['week', 'الخطة الأسبوعية'], ['month', 'الخطة الشهرية'], ['archive', 'الأرشيف']];
   const planData = () => { const p = (S.plan = S.plan || {}); p.appts = p.appts || []; p.goals = p.goals || []; p.daily = p.daily || []; return p; };
   const planId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const planPrintBtn = `<button class="btn sm noprint" data-a="print">طباعة للسبورة</button>`;
@@ -5675,27 +5677,41 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     </div>`;
   }
   function planWeek() {
-    const P = planData(), rg = E.periodRange('week', today()), ws = rg[0], we = rg[1];
-    const days = []; for (let i = 0; i < 7; i++) days.push(E.addDays(ws, i));
-    const appts = P.appts.filter(a => a.d >= ws && a.d <= we).sort((a, b) => (a.d + (a.t || '99:99')).localeCompare(b.d + (b.t || '99:99')));
+    const rg = E.periodRange('week', today()), ws = rg[0], we = rg[1];
+    const days = []; for (let i2 = 0; i2 < 7; i2++) days.push(E.addDays(ws, i2));
+    const appts = [];
+    for (const d of days) for (const e of E.eventsOn(S, d)) {
+      if (e.skip || e.allDay || String(e.start).slice(0, 10) !== d) continue;
+      appts.push({ d, t: String(e.start).slice(11, 16), title: e.title });
+    }
     const wirds = (S.awrad || []).filter(w => !w.days || w.days.length);
     const goals = (S.bigGoals || []).filter(g => g.status === 'month').map(g => ({ g, subs: (g.steps || []).filter(x => !x.done) })).filter(x => x.subs.length);
+    const psteps = E.projectSteps(S, 'week');
+    const todos = E.dayTodos(S, today()).filter(x => !x.done).slice(0, 8);
     const wd = E.weekday;
-    return `<div class="card printable plan-b"><h2>ورقة الأسبوع<span class="sp"></span><span class="stat">${fmtDate(ws)} – ${fmtDate(we)}</span><button class="btn sm noprint" data-a="print">طباعة للأجندة</button></h2>
-      <div class="ws-sec"><div class="ws-h">المواعيد</div>
-        ${appts.length ? `<ul class="list">${appts.map(a => `<li><bdi class="small muted" style="min-width:110px">${fmtDate(a.d)}${a.t ? ' · ' + a.t : ''}</bdi><span style="flex:1">${esc(a.title)}</span></li>`).join('')}</ul>`
-          : '<div class="muted small">مفيش مواعيد متسجلة الأسبوع ده في سبورة المواعيد.</div>'}
+    return `<div class="card printable plan-b"><h2>الخطة الأسبوعية<span class="sp"></span><span class="stat">${fmtDate(ws)} – ${fmtDate(we)}</span><button class="btn sm noprint" data-a="print">طباعة</button></h2>
+      <div class="ws-sec"><div class="ws-h">المواعيد <span class="small muted">من التقويم</span></div>
+        ${appts.length ? days.filter(d => appts.some(a => a.d === d)).map(d => `<div class="wday"><div class="small muted" style="margin:8px 0 2px">${fmtDate(d)}${d === today() ? ' · النهارده' : ''}</div><ul class="list">${appts.filter(a => a.d === d).map(a => `<li><bdi class="small muted" style="min-width:64px">${a.t || '—'}</bdi><span style="flex:1">${esc(a.title)}</span></li>`).join('')}</ul></div>`).join('')
+          : '<div class="muted small">مفيش مواعيد في التقويم الأسبوع ده.</div>'}
       </div>
       <div class="ws-sec"><div class="ws-h">الورد</div>
         ${wirds.length ? `<div class="tblwrap"><table class="wtab"><thead><tr><th></th>${days.map(d => `<th>${E.DAY_NAMES[wd(d)]}<br><span class="small muted">${E.ar(+d.slice(8))}/${E.ar(+d.slice(5, 7))}</span></th>`).join('')}</tr></thead><tbody>
           ${wirds.map(w => `<tr><td class="wt">${esc(w.title)}</td>${days.map(d => `<td>${(!w.days || w.days.includes(wd(d))) ? '<span class="wbox"></span>' : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
           : '<div class="muted small">مفيش أوراد في التطبيق.</div>'}
       </div>
-      <div class="ws-sec"><div class="ws-h">أهداف الأسبوع</div>
+      <div class="ws-sec"><div class="ws-h">أهداف الأسبوع <span class="small muted">من الأهداف السنوية</span></div>
         ${goals.length ? goals.map(x => `<div class="pgoal"><div class="pg-h"><b>${esc(x.g.title)}</b></div>${x.subs.map(y => `<div class="prow sub"><span class="px">${esc(y.title)}</span></div>`).join('')}</div>`).join('')
-          : '<div class="muted small">مفيش أهداف صغيرة مفتوحة في سبورة الأهداف.</div>'}
+          : '<div class="muted small">مفيش خطوات مفتوحة في أهداف الشهر.</div>'}
+      </div>
+      ${psteps.length ? `<div class="ws-sec"><div class="ws-h">خطوات المشاريع <span class="small muted">من ملف المشروع</span></div><ul class="list">${psteps.map(({ p, s: st }) => `<li><span style="flex:1">${esc(st.title)}</span><span class="small muted">${esc(p.title)}</span></li>`).join('')}</ul></div>` : ''}
+      <div class="ws-sec"><div class="ws-h">مهام مفتوحة <span class="small muted">من صفحة اليوم</span></div>
+        ${todos.length ? `<ul class="list">${todos.map(x => `<li><span style="flex:1">${esc(x.t.title)}</span>${x.from ? `<span class="tag warn">من ${fmtDate(x.from)}</span>` : ''}</li>`).join('')}</ul><div class="small muted noprint" style="margin-top:6px"><a href="#today">التنفيذ من صفحة اليوم</a></div>`
+          : '<div class="muted small">مفيش مهام مفتوحة النهارده.</div>'}
       </div>
     </div>`;
+  }
+  function planArchive() {
+    return `<div class="card" style="margin-bottom:14px"><div class="small">الأرشيف بيحفظ كل هدف بحالته وسجله. الهدف اللي بترجّعه لـ«هذا الشهر» بيدخل جدولك تاني، ومفيش أي بيانات بتتحذف.</div></div>` + V.goals2(new URLSearchParams('a=1'));
   }
   /** 29 Dec (user): نقل شغله الشغال عليه من داتا التطبيق مرة واحدة، بنسخة احتياطية الأول. */
   function planUpcomingEvents(days) {
@@ -5795,7 +5811,11 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const seg = `<div class="pseg noprint">${PLAN_B.map(([k, n]) => `<a class="pb${k === b ? ' on' : ''}" href="#plan?b=${k}">${n}</a>`).join('')}</div>`;
     if (b === 'month') return seg + `<div class="plan-month">${V.month()}</div>`;
     if (b === 'dash') return seg + planDash();
-    return seg + planImportCard() + (b === 'goals' ? planGoals() : b === 'daily' ? planDaily() : b === 'week' ? planWeek() : planAppts());
+    if (b === 'goals') return seg + planGoals();
+    if (b === 'week') return seg + planWeek();
+    if (b === 'archive') return seg + planArchive();
+    if (b === 'appts' || b === 'daily') return seg + `<div class="card"><div class="small">المواعيد والمهام مابقوش نسخة جوه الخطة. المواعيد بتتقرا من التقويم في «الخطة الأسبوعية»، والمهام بتتنفذ من صفحة <a href="#today">اليوم</a>.</div><div class="row" style="margin-top:10px"><a class="btn" href="#plan?b=week">الخطة الأسبوعية</a><a class="btn ghost" href="#today">اليوم</a></div></div>`;
+    return seg + planDash();
   };
   function planDel(b, id, gid) {
     const P = planData();
@@ -5987,9 +6007,11 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     </div>`;
   };
 
-  V.goals2 = () => {
+  V.goals2 = (q) => {
+    const archOnly = !!(q && q.get && q.get('a'));
     return `<div class="card" style="margin-bottom:14px"><div class="small">كل هدف كبير يعيش في <strong>الأرشيف</strong>. حين تنقله إلى <strong>هذا الشهر</strong> وتحدد له عدد جلسات في الأسبوع ومدتها، يضعه النظام في جدولك تلقائيًا في الأيام التي فيها متسع. لا تحتاج إدخال مهام يومية بيدك.</div></div>
-    <div class="grid g2">${E.FILES.map(f => { const gs = (S.bigGoals || []).filter(g => g.file === f.id);
+    <div class="grid g2">${E.FILES.map(f => { const gs = (S.bigGoals || []).filter(g => g.file === f.id && (!archOnly || g.status !== 'month'));
+      if (archOnly && !gs.length) return '';
       return `<div class="card" data-s="${f.id}"><h2>${f.name} <span class="tag">${gs.length}</span></h2>
         ${gs.map(g => `<div class="cf ${g.status === 'done' ? 'resolved' : ''}" style="border-inline-start:4px solid ${g.status === 'month' ? f.color : 'var(--line)'}">
           <div class="row"><input type="text" value="${esc(g.title)}" data-a="g-edit" data-id="${g.id}" data-f="title" style="flex:1;min-width:160px" aria-label="الهدف">
@@ -7860,7 +7882,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '20270102-3';
+    const BUILD = '20270102-6';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
@@ -7885,7 +7907,13 @@ ${onceCard}
       }, { passive: true });
     }
     if (PREVIEW) {
-      try { document.body.insertAdjacentHTML('afterbegin', '<div class="prev-bar">معاينة — شغالة على نسخة من بياناتك، والنسخة الحية ما اتلمستش</div>'); } catch (e) { }
+      try {
+        document.body.insertAdjacentHTML('afterbegin', '<div class="prev-bar">معاينة — شغالة على نسخة من بياناتك، والنسخة الحية ما اتلمستش</div>');
+        document.body.classList.add('is-preview');
+        const bar = document.querySelector('.prev-bar');
+        const setH = () => document.documentElement.style.setProperty('--prev-h', (bar ? bar.offsetHeight : 0) + 'px');
+        setH(); addEventListener('resize', setH); setTimeout(setH, 400);
+      } catch (e) { }
     }
     await Store.open();
     if (PREVIEW && !(await Store.loadLocal())) { // أول مرة: ننسخ حالة النسخة الحية نسخة كاملة، مش ربط
