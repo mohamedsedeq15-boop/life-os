@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010216</title>
+<title>Life OS · معاينة 2027010217</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1297,6 +1297,32 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
   .gsel select{min-height:34px}
 }
 
+
+/* --- P3: empty states, sheet shell, row rhythm --- */
+.es{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px 10px 14px}
+.es .esi{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--accent)}
+.es .esi .ic{width:23px;height:23px;stroke-width:1.6}
+.es .est{color:var(--muted);font-size:13.5px;line-height:1.75;max-width:36ch}
+.es .btn{margin-top:2px}
+.wirds:empty{display:block;padding:14px 4px;color:var(--muted);font-size:13.5px}
+.wirds:empty::after{content:'مفيش أوراد النهارده. اضغط «＋ ورد» وتضيف واحد.'}
+.nowx{padding:12px 14px}
+.nowx h2{margin-bottom:4px}
+.nowx .nl{display:flex;align-items:center;gap:8px;font-size:14px}
+.modal .card{position:relative;padding-top:14px}
+.modal .card>h2:first-of-type{padding-inline-end:44px;margin:0 0 10px}
+.modal .card>.subh:first-child{padding-inline-end:44px}
+.mx{position:absolute;top:8px;inset-inline-end:8px;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:10px;cursor:pointer}
+.mx:hover{background:var(--panel2);color:var(--ink)}
+.mx .ic{width:16px;height:16px}
+.achv-n,.ring span,.wkct,.dtile,.wk-it,.pgoal .small{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  .modal{place-items:end center;padding:0}
+  .modal .card{width:100%;max-width:100%;max-height:88vh;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.16);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .blk,.todo{min-height:46px}
+  .list li{min-height:40px}
+  .es{padding:14px 6px 10px}
+}
 </style>
 </head>
 <body>
@@ -1318,7 +1344,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010216';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010217';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -4593,10 +4619,10 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   }
   function modal(html, onMount) {
     closeModal(); const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal';
-    m.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`;
+    m.innerHTML = `<div class="card" role="dialog" aria-modal="true"><button class="mx" data-a="close" aria-label="إغلاق">${ic('x')}</button>${html}</div>`;
     m.addEventListener('click', e => { if (e.target === m) closeModal(); });
     document.body.appendChild(m); to12(m); if (onMount) onMount(m);
-    const f = m.querySelector('input,select,textarea,button'); if (f) f.focus();
+    const f = m.querySelector('input,select,textarea,button:not(.mx)'); if (f) f.focus();
   }
   function closeModal() { const m = $('#modal'); if (m) m.remove(); }
   function download(name, text, type) {
@@ -5489,7 +5515,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       </div>`;
     };
     return `<div class="card" data-s="family"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2>
-      <ul class="list famg">${gs.map(g => `<li><div class="row"><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span style="flex:1">${esc(g.title)}</span></div>${exec(g)}</li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul>
+      <ul class="list famg">${gs.map(g => `<li><div class="row"><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span style="flex:1">${esc(g.title)}</span></div>${exec(g)}</li>`).join('') || `<li>${esBox('goal', 'مفيش أهداف هنا لسه.', '<a class="btn" href="#goals2">افتح الأهداف</a>')}</li>`}</ul>
       <div class="fex"><div class="row"><span class="small muted">مواعيد الأسرة الثابتة والجديدة</span><span class="small muted" style="margin-inline-start:auto">${E.ar(appts.length)}</span></div>
         <ul class="list fama">${appts.map(evRow).join('') || '<li class="empty small muted">لا مواعيد في التقويم.</li>'}</ul>
         <div class="small muted" style="margin-top:4px">أي موعد تضيفه في التقويم بيظهر هنا لوحده.</div></div></div>`;
@@ -5662,6 +5688,10 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const ic = (n, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   function iconSprite() {
     return `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">${Object.entries(ICONS).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${d}</symbol>`).join('')}</svg>`;
+  }
+  /** P3: one empty-state shape for every page: icon + one sentence + one button. */
+  function esBox(icon, text, btn) {
+    return `<div class="es"><span class="esi">${ic(icon)}</span><span class="est">${text}</span>${btn || ''}</div>`;
   }
   const NAV_ICON = { today: 'today', plan: 'plan', week2: 'week2', month: 'goal', cal: 'week2', goals2: 'goal', files: 'files', accounts: 'money', report: 'chart', settings: 'settings' };
   const fileColor = id => (E.FILES.find(f => f.id === id) || {}).color || '#999';
@@ -6064,7 +6094,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const goals = `<div class="card"><h2>أهم الأهداف الحالية<span class="sp"></span><a class="small noprint" href="#goals2">كل الأهداف</a></h2>
       ${top.length ? `<ul class="list">${top.map(g => { const st = g.steps || [], dn = st.filter(x => x.done).length, wk = goalWeekStats(g), f = dashFile(g.file);
         return `<li><span class="tag" style="border-color:${f.color};color:${f.color}">${esc(f.name)}</span><span style="flex:1">${esc(g.title)}</span>${st.length ? `<span class="small muted">${E.ar(dn)}/${E.ar(st.length)} خطوة</span>` : wk.target ? `<span class="small muted">${E.ar(wk.done)} من ${E.ar(wk.target)} الأسبوع ده</span>` : ''}</li>`; }).join('')}</ul>`
-        : '<div class="small muted">مفيش أهداف في «هذا الشهر». حوّل هدف من الأرشيف.</div>'}</div>`;
+        : esBox('goal', 'مفيش أهداف في «هذا الشهر». حوّل هدف من الأرشيف أو اكتب واحد.', '<a class="btn primary" href="#goals2">افتح الأهداف</a>')}</div>`;
     const next = `<div class="card"><h2>أهم الخطوات القادمة</h2>${d.openSteps.length ? `<ul class="list">${d.openSteps.slice(0, 6).map(x => `<li><span style="flex:1">${esc(x.t)}</span><span class="small muted">${esc(x.src)}</span></li>`).join('')}</ul>` : '<div class="small muted">مفيش خطوات مفتوحة.</div>'}</div>`;
     const domains = `<div class="card"><h2>المجالات الستة</h2><div class="grid g3">${DASH_DOMAINS.map(([name, files]) => {
       const gs = d.live.filter(g => files.includes(g.file)), pj = d.pjs.filter(p => files.includes((dashGoalOf(p) || {}).file));
@@ -6145,7 +6175,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return `${!SNAP && !Object.keys(S.events || {}).length ? `<div class="card" style="margin-bottom:14px;border-color:var(--accent)"><h2>أهلًا، خطوة واحدة</h2><div class="small">النسخة المنشورة لا تحمل بياناتك الشخصية. اختر ملف النسخة الاحتياطية (من فولدر Life OS في الدرايف) مرة واحدة، وبعدها كل شيء يبقى على هذا الجهاز.</div><label class="btn primary" style="margin-top:8px">استعادة نسختي<input type="file" accept=".json,application/json" data-a="restore" hidden></label></div>` : ''}
     ${GCID() && calAgeMin() > 12 * 60 ? `<div class="card noprint" style="margin-bottom:12px;padding:10px 14px"><div class="row"><span class="small" style="flex:1">${S.sync.lastSync.calendar ? 'التقويم ماتزامنش من ' + fmtTs(S.sync.lastSync.calendar) + '، فممكن يكون فيه حاجات اتمسحت أو اتغيرت هناك.' : 'التقويم لسه ماتزامنش مع جوجل.'}</span><button class="btn sm primary" data-a="gsync">زامن التقويم</button></div></div>` : ''}
     ${GCID() && (daysSinceDrive() == null || daysSinceDrive() >= 2) ? `<div class="card noprint" style="margin-bottom:12px;padding:10px 14px"><div class="row"><span class="small" style="flex:1">${daysSinceDrive() == null ? 'لسه مفيش نسخة من بياناتك على درايف.' : `آخر نسخة على درايف من ${E.ar(daysSinceDrive())} أيام.`}</span><button class="btn sm primary" data-a="drive-backup">احفظ على درايف</button></div></div>` : ''}
-    <div class="card"><h2>الآن</h2>${cur ? todayRow(cur, d, n).replace('class="blk ', 'class="blk now-hl ') : '<div class="muted">وقت متاح</div>'}<div class="muted small" style="margin-top:6px">غير محجوز حتى النوم: ${D(freeAfterNow(plan))}</div></div>
+    <div class="card${cur ? '' : ' nowx'}"><h2>الآن</h2>${cur ? todayRow(cur, d, n).replace('class="blk ', 'class="blk now-hl ') : `<div class="nl"><span class="muted">وقت متاح</span><span style="flex:1"></span><a class="small" href="#day">الجدول الكامل</a></div>`}<div class="muted small" style="margin-top:6px">غير محجوز حتى النوم: ${D(freeAfterNow(plan))}</div></div>
     <div class="card" style="margin-top:14px"><h2>إنجاز اليوم</h2><div class="row achv"><div class="ring" style="--p:${comp.pct}"><span>${E.ar(comp.pct)}٪</span></div><div class="achv-s"><div class="achv-n"><bdi>${E.ar(comp.done)}</bdi> من <bdi>${E.ar(comp.total)}</bdi></div></div></div></div>
       ${addedCard(d)}
       <div class="card" data-s="worship" style="margin-top:14px"><h2>الأوراد والعادات<span class="sp"></span><button class="btn sm ghost" data-a="wird-new" aria-label="إضافة ورد">＋ ورد</button></h2><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>
@@ -6275,7 +6305,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       return p.blocks.filter(b => b.type !== 'prayer' && b.type !== 'routine').map(b => { const st = blockState(b);
         return `<div class="wk-it" style="border-inline-start:3px solid ${fileColor(fileOfBlock(b))}"><bdi dir="ltr" class="muted">${b.start}</bdi> ${st === 'done' ? '✓ ' : ''}${esc(b.title.replace(/ — جديد:.*/, ''))}</div>`; }).join(''); };
     const mg = monthGoals();
+    const wkEmpty = !mg.filter(g => goalWeekStats(g).target).length && !days.some(d => { const p = E.currentPlan(S, d); return p && p.blocks.some(b => b.type !== 'prayer' && b.type !== 'routine'); });
     return `<div class="row noprint" style="margin-bottom:12px"><button class="btn" data-a="go-week2" data-d="${E.addDays(ws, -7)}">→ السابق</button><strong>${fmtDate(ws)} – ${fmtDate(we)}</strong><button class="btn" data-a="go-week2" data-d="${E.addDays(ws, 7)}">التالي ←</button><span style="flex:1"></span><a class="btn" href="#cal">التقويم</a><button class="btn primary" data-a="print">طباعة للسبورة</button></div>
+    ${wkEmpty ? `<div class="card" style="margin-bottom:14px">${esBox('week2', 'الأسبوع ده لسه فاضي: مفيش مواعيد ولا مهام.', '<button class="btn primary" data-a="day-add">＋ أضف مهمة أو موعد</button>')}</div>` : ''}
     <div class="card" style="margin-bottom:14px"><h2>مهام الأسبوع</h2><ul class="list">${mg.filter(g => goalWeekStats(g).target).map(g => { const st = goalWeekStats(g); return `<li><span style="flex:1">${st.done >= st.target ? '✓ ' : ''}${esc(g.title)}</span><span class="wkct">${E.ar(st.done)}/${E.ar(st.target)}</span></li>`; }).join('') || '<li class="empty">لا مهام أسبوعية من أهداف الشهر.</li>'}</ul></div>
     ${stepsList('week', 'خطوات المشاريع: النهارده والأسبوع ده')}
     <div class="card printable"><h2 class="print-only">أسبوع ${fmtDate(ws)} – ${fmtDate(we)}</h2>
@@ -6515,7 +6547,7 @@ ${onceCard}
     const goalsCard = f.id === 'knowledge' ? '' : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li class="grow"><div class="gname"><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}${g.parentId ? ' <span class="small muted">· فرعي</span>' : ''}</span></div><div class="gmeta">
       <label class="gsel"><span>الربع</span><select data-a="g-edit" data-id="${g.id}" data-f="q" aria-label="الربع">${[1, 2, 3, 4].map(n => `<option value="${n}" ${+g.q === n ? 'selected' : ''}>ر${E.ar(n)}</option>`).join('')}<option value="" ${g.q ? '' : 'selected'}>—</option></select></label>
       <label class="gsel"><span>الشهر</span><select data-a="g-edit" data-id="${g.id}" data-f="m" aria-label="الشهر">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `<option value="${n}" ${+g.m === n ? 'selected' : ''}>${E.ar(n)}</option>`).join('')}<option value="" ${g.m ? '' : 'selected'}>—</option></select></label>
-      <label class="gsel"><span>النوع</span><select data-a="g-edit" data-id="${g.id}" data-f="kind" aria-label="النوع"><option value="" ${g.kind ? '' : 'selected'}>—</option><option value="main" ${g.kind === 'main' ? 'selected' : ''}>رئيسي</option><option value="support" ${g.kind === 'support' ? 'selected' : ''}>مساند</option></select></label></div></li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
+      <label class="gsel"><span>النوع</span><select data-a="g-edit" data-id="${g.id}" data-f="kind" aria-label="النوع"><option value="" ${g.kind ? '' : 'selected'}>—</option><option value="main" ${g.kind === 'main' ? 'selected' : ''}>رئيسي</option><option value="support" ${g.kind === 'support' ? 'selected' : ''}>مساند</option></select></label></div></li>`).join('') || `<li>${esBox('goal', 'الملف ده لسه مفيش فيه أهداف.', '<a class="btn primary" href="#goals2">افتح الأهداف</a>')}</li>`}</ul></div>`;
     let extra = '';
     if (f.id === 'worship') extra = wardEval() + `<div class="card"><button class="btn" data-a="wird-new">＋ أضيف حاجة</button></div>`;
     if (f.id === 'knowledge') extra = V.knowledge();
@@ -8188,7 +8220,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010216';
+    const BUILD = '2027010217';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
