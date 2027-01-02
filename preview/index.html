@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010215</title>
+<title>Life OS · معاينة 2027010216</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1161,6 +1161,14 @@ body.is-preview .top{top:var(--prev-h,0px)}
 .gmore summary{cursor:pointer;margin-top:6px}
 .gmore input,.gmore select{width:100%}
 .plan-head{background:color-mix(in srgb, var(--panel) 92%, var(--accent))}
+.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-3px}
+.nav a .ic{width:20px;height:20px}
+.btn .ic{width:15px;height:15px}
+.acts summary .ic{width:16px;height:16px}
+.grow{flex-direction:column;align-items:stretch!important;gap:6px}
+.grow .gname{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow .gmeta{display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:761px){.grow{flex-direction:row;align-items:center!important}.grow .gname{flex:1}.grow .gmeta{margin-inline-start:auto}}
 .prev-bar{position:sticky;top:0;z-index:300;background:#7a4a00;color:#fff;font-size:12.5px;font-weight:600;padding:6px 10px;text-align:center;letter-spacing:.2px}
 .pseg{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
 .pseg .pb{flex:none;text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--ink2);background:var(--panel);white-space:nowrap}
@@ -1310,7 +1318,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010215';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010216';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -4059,9 +4067,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const G = St(), d = today();
     if (!G.on) return `<div class="card gt" style="margin-top:14px"><h2>المهام</h2><div class="small muted">أي حاجة ليها ميعاد تفضل في التقويم. أي حاجة من غير ميعاد (اشتري كذا، ابعت رسالة) تبقى مهمة في «مهام جوجل»، وتظهر هنا وتعلّم عليها من هنا.</div><button class="btn primary" style="margin-top:8px" data-gt="connect">اربط مهام جوجل</button></div>`;
     const x = forToday(G.items, d);
-    const row = t => `<li class="gt-i ${t.done ? 'is-done' : ''}"><label class="chk"><input type="checkbox" data-gt="chk" data-id="${esc(t.id)}" ${t.done ? 'checked' : ''} ${String(t.id).startsWith('tmp-') ? 'disabled' : ''}><span>${esc(t.title)}</span></label>${!t.done && t.due ? `<span class="tag ${t.due < d ? 'gt-late' : ''}">${dueLabel(t.due, d)}</span>` : ''}${t.notes ? `<span class="small muted gt-n" title="${esc(t.notes)}">…</span>` : ''}${String(t.id).startsWith('tmp-') ? '' : `<button class="btn sm ghost danger" data-gt="del" data-id="${esc(t.id)}" aria-label="امسح">✕</button>`}</li>`;
+    const row = t => `<li class="gt-i ${t.done ? 'is-done' : ''}"><label class="chk"><input type="checkbox" data-gt="chk" data-id="${esc(t.id)}" ${t.done ? 'checked' : ''} ${String(t.id).startsWith('tmp-') ? 'disabled' : ''}><span>${esc(t.title)}</span></label>${!t.done && t.due ? `<span class="tag ${t.due < d ? 'gt-late' : ''}">${dueLabel(t.due, d)}</span>` : ''}${t.notes ? `<span class="small muted gt-n" title="${esc(t.notes)}">…</span>` : ''}${String(t.id).startsWith('tmp-') ? '' : `<button class="btn sm ghost danger" data-gt="del" data-id="${esc(t.id)}" aria-label="امسح">${ic('x')}</button>`}</li>`;
     return `<div class="card gt" style="margin-top:14px"><h2>المهام<span class="sp"></span><button class="btn sm ghost" data-gt="refresh" aria-label="حدّث" title="حدّث من جوجل">↻</button></h2>
-      <form class="row" data-gt-form="add"><input type="text" name="title" placeholder="مهمة من غير ميعاد (مثلاً: ابعت الملف لأحمد)" required style="flex:1" autocomplete="off"><button class="btn sm primary">＋</button></form>
+      <form class="row" data-gt-form="add"><input type="text" name="title" placeholder="مهمة من غير ميعاد (مثلاً: ابعت الملف لأحمد)" required style="flex:1" autocomplete="off"><button class="btn sm primary">${ic('plus')}</button></form>
       <ul class="list gt-l">${x.now.map(row).join('') || (G.at ? '<li class="empty">مفيش مهام مفتوحة.</li>' : '<li class="empty">بجيب المهام من جوجل…</li>')}</ul>
       ${x.later.length ? `<button class="linkbtn small" data-gt="later">${showLater ? 'اخفي' : 'بعدين'} (${ar(x.later.length)})</button>${showLater ? `<ul class="list gt-l">${x.later.map(row).join('')}</ul>` : ''}` : ''}
       ${x.done.length ? `<ul class="list gt-l">${x.done.map(row).join('')}</ul>` : ''}
@@ -4459,7 +4467,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   /** ⋯ on a row: امسح من اليوم / أجّل لبكرة أو لتاريخ (24 Nov). */
   function menuBtn(b, d) {
     if (!E.blockKey(b, d) || blockState(b) === 'done' || (S.taskStatus['ev:' + b.eventId + '@' + d] || {}).done) return '';
-    return `<button class="btn sm ghost more" data-a="blk-menu" data-b="${esc(b.id)}" data-d="${d}" aria-label="امسح أو أجّل" title="امسح أو أجّل">⋯</button>`;
+    return `<button class="btn sm ghost more" data-a="blk-menu" data-b="${esc(b.id)}" data-d="${d}" aria-label="امسح أو أجّل" title="امسح أو أجّل">${ic('dots')}</button>`;
   }
   function removedLine(d) {
     const L = (S.dayRemovals || []).filter(r => r.day === d); if (!L.length) return '';
@@ -4631,7 +4639,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <div class="card"><h2>المهمة الحالية</h2>${cur ? `<div style="font-weight:600">${esc(cur.title)}</div><div class="muted small"><bdi dir="ltr">${cur.start}–${cur.end}</bdi></div>` : '<div class="muted">لا يوجد بند الآن — وقت متاح</div>'}${nextB ? `<div class="small" style="margin-top:6px">التالي ${nextB.start}: ${esc(nextB.title)}</div>` : ''}</div>
     </div>
     <div class="row" style="margin:16px 0">
-      <button class="btn primary lg hb" data-a="day-add" aria-label="أضف مهمة أو موعد">＋<span class="bsub">أضف مهمة أو موعد في اليوم</span></button>
+      <button class="btn primary lg hb" data-a="day-add" aria-label="أضف مهمة أو موعد">${ic('plus')}<span class="bsub">أضف مهمة أو موعد في اليوم</span></button>
       <button class="btn lg hb" data-a="replan">إعادة تخطيط اليوم<span class="bsub">باقي اليوم يتوزّع من دلوقتي على الوقت الفاضي</span></button>
       ${openCf ? `<a class="pill warn" href="#settings">${openCf} تعارضًا ينتظر مراجعتك</a>` : ''}
     </div>
@@ -4657,7 +4665,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <strong>${fmtDate(d)}</strong><span class="sp" style="flex:1"></span>
       <button class="btn" data-a="gen" data-d="${d}">${plan ? 'توليد خطة جديدة' : 'توليد خطة اليوم'}</button>
       ${d === today() ? '<button class="btn primary hb" data-a="replan">إعادة تخطيط اليوم<span class="bsub">توزيع باقي اليوم على الوقت الفاضي</span></button>' : ''}
-      <button class="btn hb" data-a="day-add" data-d="${d}" aria-label="أضف مهمة أو موعد">＋<span class="bsub">مهمة أو موعد</span></button>
+      <button class="btn hb" data-a="day-add" data-d="${d}" aria-label="أضف مهمة أو موعد">${ic('plus')}<span class="bsub">مهمة أو موعد</span></button>
     </div>
     <div class="grid g2">
       <div class="card"><h2>الجدول ${plan ? `<span class="tag">نسخة ${plan.version} · ${esc(plan.reason)}</span>` : ''}<span class="sp"></span>${plan ? `<span class="muted small">طاقة ${plan.energy}/5 · متاح ${D(plan.freeMinutes)}</span>` : ''}</h2>
@@ -5274,8 +5282,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       const orig = ((S.knowledge || {}).items || []).filter(kVisible).filter(x => kOriginOf(x) === tr).length;
       return `<details class="kbr" open><summary class="kbr-h"><span class="kn">${E.ar(i + 1)}</span><span class="kt">${kColName(tr)}</span><span class="kv">${its.length ? E.ar(its.length) : ''}</span><span class="kor" title="عناصر أصلها من القسم ده">أصلها ${E.ar(orig)}</span></summary>
         <div class="kbr-b">${its.map((it, idx) => `<div class="krow" data-id="${it.id}"><span class="kdot ${stOf(it)}" title="${(K_STATES.find(([k]) => k === stOf(it)) || [, ''])[1]}"></span><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
-          ${mode === 'map' ? `<select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>` : ''}<button class="btn sm ghost kdel" data-a="k-del" data-id="${it.id}" aria-label="حذف" title="حذف">✕</button></div>`).join('') || '<div class="kempty">مفيش بنود هنا</div>'}
-          ${mode === 'map' ? `<form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd kadd1"><input type="text" name="title" placeholder="＋ ${kColName(tr)}" required><button class="btn sm" aria-label="إضافة">＋</button></form>` : ''}
+          ${mode === 'map' ? `<select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>` : ''}<button class="btn sm ghost kdel" data-a="k-del" data-id="${it.id}" aria-label="حذف" title="حذف">${ic('x')}</button></div>`).join('') || '<div class="kempty">مفيش بنود هنا</div>'}
+          ${mode === 'map' ? `<form data-form="k-add" data-track="${K_COL[tr][0]}" class="kadd kadd1"><input type="text" name="title" placeholder="＋ ${kColName(tr)}" required><button class="btn sm" aria-label="إضافة">${ic('plus')}</button></form>` : ''}
         </div></details>`;
     }).join('')}</div></div>`;
 
@@ -5397,14 +5405,14 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       .slice().sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || '') || ((b.ord ?? 0) - (a.ord ?? 0)));
     return `<div class="card" data-s="knowledge"><h2>منجز<span class="sp"></span><span class="small muted">${D.length ? E.ar(D.length) : ''}</span></h2>
       <div class="kitems">${D.map(it => `<div class="krow" data-id="${it.id}"><span class="kdot done"></span><span class="kmap-t">${esc(it.title) || 'بدون اسم'}</span>
-        <select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="btn sm ghost kdel" data-a="k-del" data-id="${it.id}" aria-label="حذف" title="حذف">✕</button></div>`).join('') || '<div class="kempty">لسه مفيش حاجة خلصت</div>'}</div></div>`;
+        <select class="ksel" data-a="k-edit" data-id="${it.id}" data-f="status">${K_STATES.map(([k, v]) => `<option value="${k}" ${stOf(it) === k ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="btn sm ghost kdel" data-a="k-del" data-id="${it.id}" aria-label="حذف" title="حذف">${ic('x')}</button></div>`).join('') || '<div class="kempty">لسه مفيش حاجة خلصت</div>'}</div></div>`;
   };
   /** 15 Dec (user): قائمة انتظار — أي حاجة عايز ياجلها ويكتبها هنا، ويسحبها لقسم لما يبقى جاهز. */
   const knwQueue = () => {
     const Q = ((S.knowledge || {}).queue) || [];
     return `<div class="card" data-s="knowledge"><h2>قائمة الانتظار<span class="sp"></span><span class="small muted">${Q.length ? E.ar(Q.length) : ''}</span></h2>
-      <form data-form="q-add" class="kadd kadd1"><input type="text" name="title" placeholder="اكتب حاجة تشغلك لحد ما تجيلها" required><button class="btn sm" aria-label="إضافة">＋</button></form>
-      <div class="qlist">${Q.map(q => `<div class="qrow"><span class="qt">${esc(q.title)}</span><span class="qacts">${K_MAP_ORDER.map(tr => `<button class="btn sm ghost" data-a="q-pull" data-id="${q.id}" data-tr="${tr}">${kColName(tr)}</button>`).join('')}<button class="btn sm ghost kdel" data-a="q-del" data-id="${q.id}" aria-label="حذف">✕</button></span></div>`).join('') || '<div class="kempty">فاضية</div>'}</div></div>`;
+      <form data-form="q-add" class="kadd kadd1"><input type="text" name="title" placeholder="اكتب حاجة تشغلك لحد ما تجيلها" required><button class="btn sm" aria-label="إضافة">${ic('plus')}</button></form>
+      <div class="qlist">${Q.map(q => `<div class="qrow"><span class="qt">${esc(q.title)}</span><span class="qacts">${K_MAP_ORDER.map(tr => `<button class="btn sm ghost" data-a="q-pull" data-id="${q.id}" data-tr="${tr}">${kColName(tr)}</button>`).join('')}<button class="btn sm ghost kdel" data-a="q-del" data-id="${q.id}" aria-label="حذف">${ic('x')}</button></span></div>`).join('') || '<div class="kempty">فاضية</div>'}</div></div>`;
   };
   /** 15 Dec (user): طلب العلم = الأهداف، وبعدها قسم المذاكرة وقسم القراءة (كل واحد بدايرته وأوراده وتاريخه)، وبعدهم التدريس كقائمة. */
   V.knowledge = () => {
@@ -5475,7 +5483,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <div class="row" style="margin-top:8px;gap:6px"><button class="btn sm" data-a="fam-log" data-id="${g.id}">سجّل تنفيذ</button><button class="btn sm ghost" data-a="g-add-day" data-g="${g.id}">＋ اليوم</button></div>
         ${steps.length ? `<div class="small muted" style="margin-top:9px">الخطوات ${E.ar(done)}/${E.ar(steps.length)}</div>` : ''}
         <ul class="bz-steps">${steps.map(x => { const ph = phoneIn(x.title), label = ph ? String(x.title).replace(ph, '').replace(/[\s:：-]+$/, '').trim() : x.title;
-          return `<li class="${x.done ? 'bz-done' : ''}"><label style="flex:1"><input type="checkbox" data-a="gs-chk" data-g="${g.id}" data-id="${x.id}" ${x.done ? 'checked' : ''}> <span>${esc(label)}</span></label>${ph ? `<a class="tel" href="tel:${esc(ph)}" dir="ltr">${esc(ph)}</a>` : ''}<button class="linkbtn" data-a="gs-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف الخطوة">✕</button></li>`; }).join('')}</ul>
+          return `<li class="${x.done ? 'bz-done' : ''}"><label style="flex:1"><input type="checkbox" data-a="gs-chk" data-g="${g.id}" data-id="${x.id}" ${x.done ? 'checked' : ''}> <span>${esc(label)}</span></label>${ph ? `<a class="tel" href="tel:${esc(ph)}" dir="ltr">${esc(ph)}</a>` : ''}<button class="linkbtn" data-a="gs-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف الخطوة">${ic('x')}</button></li>`; }).join('')}</ul>
         <form class="row" data-form="gs-add" data-g="${g.id}" style="margin-top:4px"><input type="text" name="title" placeholder="＋ خطوة (ولو فيها رقم بيبقى زرار اتصال)" required style="flex:1"><button class="btn sm ghost">إضافة</button></form>
         ${evs.length ? `<div class="small muted" style="margin-top:9px">مواعيده</div><ul class="list fama">${evs.map(evRow).join('')}</ul>` : ''}
       </div>`;
@@ -5625,7 +5633,37 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   };
 
   // ============================================================= v2 (simple) views
-  const NAV_ICON = { today: '◉', plan: '✎', week2: '▦', month: '◫', cal: '▣', goals2: '◎', files: '▤', accounts: '₪', report: '▥', settings: '⚙' };
+  // 2 Jan (user): أيقونات SVG مدمجة (مفيش CDN) — نفس الأسلوب في كل الصفحات.
+  const ICONS = {
+    today: '<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/>',
+    plan: '<path d="M4 5h16M4 12h10M4 19h7"/><path d="M17 15l2 2 3-3"/>',
+    week2: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/>',
+    files: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h3l2 2.5h6A2.5 2.5 0 0 1 20 10v7a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17z"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    goal: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+    chart: '<path d="M4 19V5M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/>',
+    money: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
+    archive: '<rect x="3.5" y="4.5" width="17" height="4" rx="1.5"/><path d="M5 8.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5M10 12.5h4"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    dots: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+    check: '<path d="M5 13l4 4L19 7"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    warn: '<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10v4M12 17h.01"/>',
+    edit: '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/>',
+    trash: '<path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/>',
+    refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
+    user: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+  };
+  const ic = (n, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  function iconSprite() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">${Object.entries(ICONS).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${d}</symbol>`).join('')}</svg>`;
+  }
+  const NAV_ICON = { today: 'today', plan: 'plan', week2: 'week2', month: 'goal', cal: 'week2', goals2: 'goal', files: 'files', accounts: 'money', report: 'chart', settings: 'settings' };
   const fileColor = id => (E.FILES.find(f => f.id === id) || {}).color || '#999';
   /** 14 Dec (user): ملف العبادات keeps الأهداف and adds an evaluation of the daily awrad marked in اليوم. */
   function wardEval() {
@@ -5656,7 +5694,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <button class="tick ${x.done ? 'on' : ''}" data-a="td-done" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button>
         <span class="tt"><span class="small muted">${esc(x.title)}</span>${x.label ? `<br>${esc(x.label)}` : ''}</span>
         <a class="btn sm ghost" ${x.src ? `target="_blank" rel="noopener" href="${esc(x.src)}"` : `href="${esc(x.href || '#today')}"`}>فتح</a>
-        <button class="btn sm ghost danger" data-a="td-del" data-id="${x.id}" aria-label="شيلها من اليوم">✕</button></div>`).join('')}</div>`;
+        <button class="btn sm ghost danger" data-a="td-del" data-id="${x.id}" aria-label="شيلها من اليوم">${ic('x')}</button></div>`).join('')}</div>`;
   }
   // ------------------------------------------------------------- 29 Dec (user): «الخطة» — سبوراته التلاتة زي ما هي + ورقة الأسبوع للطباعة
   const PLAN_B = [['dash', 'لوحة القيادة'], ['goals', 'الأهداف السنوية'], ['quarter', 'الخطة الربعية'], ['month', 'الخطة الشهرية'], ['week', 'الخطة الأسبوعية'], ['archive', 'الأرشيف']];
@@ -5677,7 +5715,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       ${days.length ? days.map(d => `<div class="pday${d === d0 ? ' is-today' : ''}"><div class="pd-h">${fmtDate(d)}${d === d0 ? ' · النهارده' : ''}</div>
         ${L.filter(a => a.d === d).map(a => `<div class="prow"><span class="pt">${a.t ? `<bdi dir="ltr">${a.t}</bdi>` : '—'}</span><span class="px">${esc(a.title)}</span>
           <button class="btn sm ghost noprint" data-a="plan-edit" data-id="${a.id}" aria-label="تعديل">✎</button>
-          <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="appt" data-id="${a.id}" aria-label="حذف">✕</button></div>`).join('')}
+          <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="appt" data-id="${a.id}" aria-label="حذف">${ic('x')}</button></div>`).join('')}
       </div>`).join('') : '<div class="muted small" style="margin-top:6px">لسه مفيش مواعيد مكتوبة. أول واحد فوق.</div>'}
     </div>`;
   }
@@ -5694,11 +5732,11 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         const sub = G.filter(g => (g.kind || '') === k); if (!sub.length) return '';
         return `<div class="small muted" style="margin:10px 0 4px"><b>${lbl}</b> · ${E.ar(sub.length)}</div>` + sub.map(g => { const subs = g.steps || [], dn = subs.filter(x => x.done).length;
         return `<div class="pgoal"><div class="pg-h"><b>${esc(g.title)}</b>${subs.length ? `<span class="tag">${E.ar(dn)}/${E.ar(subs.length)}</span>` : ''}
-          <button class="btn sm ghost danger noprint" data-a="plan-gdel" data-id="${g.id}" aria-label="حذف الهدف">✕</button></div>
+          <button class="btn sm ghost danger noprint" data-a="plan-gdel" data-id="${g.id}" aria-label="حذف الهدف">${ic('x')}</button></div>
           ${subs.map(x => `<div class="prow sub${x.done ? ' on' : ''}"><button class="tick${x.done ? ' on' : ''}" data-a="plan-gtick" data-g="${g.id}" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button><span class="px">${esc(x.title)}</span>
-            <button class="btn sm ghost danger noprint" data-a="plan-gstep-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">✕</button></div>`).join('')}
+            <button class="btn sm ghost danger noprint" data-a="plan-gstep-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">${ic('x')}</button></div>`).join('')}
           ${kidsOf(g.id).map(k => `<div class="prow sub"><span class="px small">↳ ${esc(k.title)} <span class="muted">${k.m ? '· شهر ' + E.ar(k.m) : ''}${k.w ? ' · أسبوع ' + fmtDate(k.w) : ''}</span></span></div>`).join('')}
-          <form class="pform sub noprint" data-form="plan-sub" data-g="${g.id}"><label class="f"><input type="text" name="title" placeholder="＋ هدف صغير" required></label><button class="btn sm">＋</button></form>
+          <form class="pform sub noprint" data-form="plan-sub" data-g="${g.id}"><label class="f"><input type="text" name="title" placeholder="＋ هدف صغير" required></label><button class="btn sm">${ic('plus')}</button></form>
         </div>`; }).join(''); }).join('') : '<div class="muted small" style="margin-top:6px">مفيش أهداف في «هذا الشهر». حوّل هدف من الأرشيف أو اكتب واحد فوق.</div>'}
       <div class="noprint" style="margin-top:14px">
         ${arch.length ? `<form class="pform sub" data-form="plan-promote"><label class="f"><select name="id">${arch.map(g => `<option value="${g.id}">${esc(g.title)}</option>`).join('')}</select></label><button class="btn sm">حوّله للشهر</button></form>` : ''}
@@ -5719,7 +5757,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <form class="pform noprint" data-form="plan-daily"><label class="f"><span>سطر النهارده</span><input type="text" name="title" placeholder="مثال: مراجعة الجزء ٤ و٧" required></label><button class="btn primary">＋ أضف</button></form>
       ${L.length ? L.map(x => { const dn = planLineDone(x); return `<div class="prow${dn ? ' on' : ''}"><button class="tick${dn ? ' on' : ''}" data-a="plan-tick" data-b="daily" data-id="${x.id}" aria-label="تم">${dn ? '✓' : ''}</button>
         <span class="px">${esc(x.title)}</span>${x.taskId ? '<span class="tag">من المهام</span>' : ''}${x.d !== d0 ? `<span class="tag warn">من ${fmtDate(x.d)}</span>` : ''}
-        <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="daily" data-id="${x.id}" aria-label="حذف">✕</button></div>`; }).join('')
+        <button class="btn sm ghost danger noprint" data-a="plan-del" data-b="daily" data-id="${x.id}" aria-label="حذف">${ic('x')}</button></div>`; }).join('')
         : '<div class="muted small" style="margin-top:6px">سبورة النهارده فاضية. اكتب أول سطر فوق.</div>'}
       ${doneToday ? `<div class="noprint" style="margin-top:10px"><button class="btn sm ghost" data-a="plan-clear">امسح اللي خلص النهارده</button></div>` : ''}
     </div>`;
@@ -5860,8 +5898,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   function prioList(key, title, hint) {
     const L = ((S.priorities || {})[key]) || [];
     return `<div class="card noprint"><h2>${title}<span class="sp"></span><span class="small muted">${E.ar(L.filter(x => x.done).length)} من ${E.ar(L.length)}</span></h2>${hint ? `<div class="small muted" style="margin-bottom:6px">${hint}</div>` : ''}
-      ${L.length ? `<ul class="list">${L.map(x => `<li><label class="chk"><input type="checkbox" data-a="pri-done" data-k="${key}" data-id="${x.id}" ${x.done ? 'checked' : ''}><span class="${x.done ? 'muted' : ''}" style="${x.done ? 'text-decoration:line-through' : ''}">${esc(x.text)}</span></label><button class="linkbtn" data-a="pri-del" data-k="${key}" data-id="${x.id}" aria-label="حذف">✕</button></li>`).join('')}</ul>` : '<div class="small muted">مفيش أولويات مكتوبة لسه.</div>'}
-      ${L.length < 5 ? `<form class="row" data-form="pri-add" data-k="${key}" style="margin-top:8px"><input type="text" name="text" placeholder="أضف أولوية (٣-٥ كفاية)" required style="flex:1"><button class="btn sm">＋</button></form>` : ''}</div>`;
+      ${L.length ? `<ul class="list">${L.map(x => `<li><label class="chk"><input type="checkbox" data-a="pri-done" data-k="${key}" data-id="${x.id}" ${x.done ? 'checked' : ''}><span class="${x.done ? 'muted' : ''}" style="${x.done ? 'text-decoration:line-through' : ''}">${esc(x.text)}</span></label><button class="linkbtn" data-a="pri-del" data-k="${key}" data-id="${x.id}" aria-label="حذف">${ic('x')}</button></li>`).join('')}</ul>` : '<div class="small muted">مفيش أولويات مكتوبة لسه.</div>'}
+      ${L.length < 5 ? `<form class="row" data-form="pri-add" data-k="${key}" style="margin-top:8px"><input type="text" name="text" placeholder="أضف أولوية (٣-٥ كفاية)" required style="flex:1"><button class="btn sm">${ic('plus')}</button></form>` : ''}</div>`;
   }
   function goalMoved(g) {
     const since = E.addDays(today(), -13);
@@ -6170,7 +6208,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     });
   }
   function extraRow(l) {
-    return `<div class="blk done" style="--c:${areaColor(l.area)}"><span class="tm">${l.start ? l.start + '–' + l.end : D(l.minutes)}</span><span><span class="t">${esc(l.title || 'نشاط')}</span> <span class="tag">من برّه الخطة</span></span><span class="act row"><span class="tag hard">تم ✓</span><button class="btn sm ghost danger" data-a="log-del" data-id="${l.id}" aria-label="حذف">✕</button></span></div>`;
+    return `<div class="blk done" style="--c:${areaColor(l.area)}"><span class="tm">${l.start ? l.start + '–' + l.end : D(l.minutes)}</span><span><span class="t">${esc(l.title || 'نشاط')}</span> <span class="tag">من برّه الخطة</span></span><span class="act row"><span class="tag hard">تم ✓</span><button class="btn sm ghost danger" data-a="log-del" data-id="${l.id}" aria-label="حذف">${ic('x')}</button></span></div>`;
   }
   /** An appointment: تم, or اتلغى → بعذر (someone else cancelled; left out of the progress) / بدون عذر (counts as not done). Tap the tag to undo. */
   function evAct(k, es, doneBtn) {
@@ -6259,7 +6297,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
           <div class="row"><span class="tag ${goalState(g)[1] === 'muted' ? '' : goalState(g)[1]}">${goalState(g)[0]}</span><input type="text" value="${esc(g.title)}" data-a="g-edit" data-id="${g.id}" data-f="title" style="flex:1;min-width:160px" aria-label="الهدف">
             <select data-a="g-edit" data-id="${g.id}" data-f="status" aria-label="الحالة">${Object.entries(E.GOAL_STATUS).map(([k, v]) => `<option value="${k}" ${g.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
             <select data-a="g-edit" data-id="${g.id}" data-f="file" aria-label="المجال">${E.FILES.map(x => `<option value="${x.id}" ${g.file === x.id ? 'selected' : ''}>${x.name}</option>`).join('')}</select>
-            <details class="acts"><summary aria-label="إجراءات">⋯</summary><div class="actmenu">
+            <details class="acts"><summary aria-label="إجراءات">${ic('dots')}</summary><div class="actmenu">
               ${g.status === 'month' ? `<button data-a="g-arch" data-id="${g.id}">أرشفة</button>` : `<button data-a="g-unarch" data-id="${g.id}">رجّعه للشهر</button>`}
               <button class="danger" data-a="g-del" data-id="${g.id}">حذف</button></div></details></div>
           <input type="text" value="${esc(g.note || '')}" data-a="g-edit" data-id="${g.id}" data-f="note" placeholder="وصف الهدف (اختياري)" aria-label="وصف الهدف" style="margin-top:6px;width:100%">
@@ -6474,10 +6512,10 @@ ${onceCard}
   V.file = (q) => {
     const f = E.FILES.find(x => x.id === q.get('f')) || E.FILES[0];
     const gs = (S.bigGoals || []).filter(g => g.file === f.id);
-    const goalsCard = f.id === 'knowledge' ? '' : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span style="flex:1">${esc(g.title)}${g.parentId ? ' <span class="small muted">· فرعي</span>' : ''}</span>
+    const goalsCard = f.id === 'knowledge' ? '' : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li class="grow"><div class="gname"><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}${g.parentId ? ' <span class="small muted">· فرعي</span>' : ''}</span></div><div class="gmeta">
       <label class="gsel"><span>الربع</span><select data-a="g-edit" data-id="${g.id}" data-f="q" aria-label="الربع">${[1, 2, 3, 4].map(n => `<option value="${n}" ${+g.q === n ? 'selected' : ''}>ر${E.ar(n)}</option>`).join('')}<option value="" ${g.q ? '' : 'selected'}>—</option></select></label>
       <label class="gsel"><span>الشهر</span><select data-a="g-edit" data-id="${g.id}" data-f="m" aria-label="الشهر">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `<option value="${n}" ${+g.m === n ? 'selected' : ''}>${E.ar(n)}</option>`).join('')}<option value="" ${g.m ? '' : 'selected'}>—</option></select></label>
-      <label class="gsel"><span>النوع</span><select data-a="g-edit" data-id="${g.id}" data-f="kind" aria-label="النوع"><option value="" ${g.kind ? '' : 'selected'}>—</option><option value="main" ${g.kind === 'main' ? 'selected' : ''}>رئيسي</option><option value="support" ${g.kind === 'support' ? 'selected' : ''}>مساند</option></select></label></li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
+      <label class="gsel"><span>النوع</span><select data-a="g-edit" data-id="${g.id}" data-f="kind" aria-label="النوع"><option value="" ${g.kind ? '' : 'selected'}>—</option><option value="main" ${g.kind === 'main' ? 'selected' : ''}>رئيسي</option><option value="support" ${g.kind === 'support' ? 'selected' : ''}>مساند</option></select></label></div></li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
     let extra = '';
     if (f.id === 'worship') extra = wardEval() + `<div class="card"><button class="btn" data-a="wird-new">＋ أضيف حاجة</button></div>`;
     if (f.id === 'knowledge') extra = V.knowledge();
@@ -6521,7 +6559,7 @@ ${onceCard}
     const pat = sx.count ? `آخر ${E.ar(sx.count)} أيام: النومة الأساسية <bdi dir="ltr">${sx.bed}–${sx.wake}</bdi>، والمجموع ${E.ar(sx.total)} ساعة في اليوم، وفي الميعاد ${E.ar(sx.onTime)} من ${E.ar(sx.count)}.` : 'سجّل كل يوم أسبوعًا عشان نعرف نمطك.';
     const legacyNap = (S.sleepLog[d] || {}).nap && x.sessions.length === 1 ? '<li class="small muted">+ قيلولة (اتسجلت من غير وقت)</li>' : '';
     return `<div class="card" data-s="sleep" style="margin-bottom:14px"><h2>${first ? 'نمت امبارح إمتى؟' : 'النوم'}<span class="sp"></span>${first ? '' : `<span class="stat">المجموع <strong>${D(x.total)}</strong></span>`}</h2>
-      ${first ? '' : `<ul class="list sl-list">${x.sessions.map((s, i) => `<li><span class="sl-n">${E.ar(i + 1)}</span><span class="sl-t"><bdi>${s.from}</bdi> ← <bdi>${s.to}</bdi></span><span class="muted small" style="flex:1">${D((E.toMin(s.to) - E.toMin(s.from) + 1440) % 1440)}</span><button class="btn sm ghost danger" data-a="sleep-del" data-id="${esc(s.id)}" aria-label="حذف">✕</button></li>`).join('')}${legacyNap}</ul>`}
+      ${first ? '' : `<ul class="list sl-list">${x.sessions.map((s, i) => `<li><span class="sl-n">${E.ar(i + 1)}</span><span class="sl-t"><bdi>${s.from}</bdi> ← <bdi>${s.to}</bdi></span><span class="muted small" style="flex:1">${D((E.toMin(s.to) - E.toMin(s.from) + 1440) % 1440)}</span><button class="btn sm ghost danger" data-a="sleep-del" data-id="${esc(s.id)}" aria-label="حذف">${ic('x')}</button></li>`).join('')}${legacyNap}</ul>`}
       <form class="row sl-form" data-form="sleep"><label class="f">نمت<input type="time" name="from" value="${first ? st.sleepTime : ''}" required></label><label class="f">صحيت<input type="time" name="to" value="${first ? st.dayStart : ''}" required></label>
       <button class="btn primary">${first ? 'سجّل' : '＋ جلسة نوم تانية'}</button></form>
       <div class="small muted" style="margin-top:6px">نمت أكتر من مرة؟ سجّل كل نومة لوحدها، والمجموع بيتحسب لوحده. نومة الليل بتتحسب على اليوم اللي صحيت فيه. الهدف: <bdi dir="ltr">${st.sleepTime}–${st.dayStart}</bdi> + قيلولة ${E.ar(st.nap.minutes)} د. ${pat}</div></div>`;
@@ -6945,7 +6983,7 @@ ${onceCard}
     const ids = `data-p="${p.id}" data-s="${s.id}"`;
     return `<li class="step ${s.done ? 'is-done' : ''}"><label class="chk"><input type="checkbox" data-a="st-chk" ${ids} ${s.done ? 'checked' : ''}>${compact ? `<span>${esc(s.title)}</span>` : `<input type="text" class="st-name" value="${esc(s.title)}" data-a="st-title" ${ids} aria-label="اسم الخطوة">`}</label>
       ${compact ? (s.done ? '' : `<span class="tag" data-s="projects">${E.STEP_WHEN[s.when]}</span>`) : `${s.done ? `<span class="small muted">${s.doneAt ? fmtDate(s.doneAt) : 'خلصت'}</span>` : WHEN_OPTS(s.when, `data-a="st-when" ${ids}`)}
-      <span class="st-tools"><button class="btn sm ghost" data-a="st-up" ${ids} aria-label="لفوق">↑</button><button class="btn sm ghost" data-a="st-dn" ${ids} aria-label="لتحت">↓</button><button class="btn sm ghost danger" data-a="st-del" ${ids} aria-label="حذف">✕</button></span>`}</li>`;
+      <span class="st-tools"><button class="btn sm ghost" data-a="st-up" ${ids} aria-label="لفوق">${ic('up')}</button><button class="btn sm ghost" data-a="st-dn" ${ids} aria-label="لتحت">${ic('down')}</button><button class="btn sm ghost danger" data-a="st-del" ${ids} aria-label="حذف">${ic('x')}</button></span>`}</li>`;
   }
   function progressBar(p) { const g = E.projProgress(p); return `<div class="pbar"><div class="bar"><i style="width:${g.pct}%"></i></div><span class="small"><strong>${E.ar(g.done)}</strong> من ${E.ar(g.total)} خطوة</span></div>`; }
   function projectCard(p) {
@@ -7005,8 +7043,8 @@ ${onceCard}
   const BZ_HUES = ['#2f6a9e', '#2e7d62', '#a36b1e', '#7b62a8', '#b5577a', '#3c9aa5'];
   function bizGoalRow(g, i) {
     const S2 = g.steps || [], d = S2.filter(x => x.done).length;
-    return `<li class="bzg" style="display:block;--gc:${BZ_HUES[(i || 0) % BZ_HUES.length]}"><div class="row"><strong style="flex:1">${esc(g.title)}</strong>${S2.length ? `<span class="small muted">${E.ar(d)}/${E.ar(S2.length)}</span>` : ''}<button class="btn sm ghost danger" data-a="g-del" data-id="${g.id}" aria-label="حذف الهدف">✕</button></div>
-      <ul class="bz-steps">${S2.map(x => `<li class="${x.done ? 'bz-done' : ''}"><label style="flex:1"><input type="checkbox" data-a="gs-chk" data-g="${g.id}" data-id="${x.id}" ${x.done ? 'checked' : ''}> <span>${esc(x.title)}</span></label><button class="linkbtn" data-a="gs-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف الخطوة">✕</button></li>`).join('')}</ul>
+    return `<li class="bzg" style="display:block;--gc:${BZ_HUES[(i || 0) % BZ_HUES.length]}"><div class="row"><strong style="flex:1">${esc(g.title)}</strong>${S2.length ? `<span class="small muted">${E.ar(d)}/${E.ar(S2.length)}</span>` : ''}<button class="btn sm ghost danger" data-a="g-del" data-id="${g.id}" aria-label="حذف الهدف">${ic('x')}</button></div>
+      <ul class="bz-steps">${S2.map(x => `<li class="${x.done ? 'bz-done' : ''}"><label style="flex:1"><input type="checkbox" data-a="gs-chk" data-g="${g.id}" data-id="${x.id}" ${x.done ? 'checked' : ''}> <span>${esc(x.title)}</span></label><button class="linkbtn" data-a="gs-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف الخطوة">${ic('x')}</button></li>`).join('')}</ul>
       <form class="row" data-form="gs-add" data-g="${g.id}" style="margin-top:4px"><input type="text" name="title" placeholder="＋ خطوة" required style="flex:1"><button class="btn sm ghost">إضافة</button></form></li>`;
   }
   /** 14 Dec (user): the section at the end of ملف الأعمال الشخصية — write a goal, tick it «تم», and give it steps. */
@@ -7016,8 +7054,8 @@ ${onceCard}
       const st = g.steps || [], d = st.filter(x => x.done).length;
       return `<li class="bzg devg${g.done ? ' is-done' : ''}" style="display:block;--gc:${BZ_HUES[i % BZ_HUES.length]}">
         <div class="row"><label style="flex:1;display:flex;align-items:center;gap:8px"><input type="checkbox" data-a="g-done" data-id="${g.id}" ${g.done ? 'checked' : ''} aria-label="تم"><strong class="${g.done ? 'dev-done' : ''}">${esc(g.title)}</strong></label>
-          ${st.length ? `<span class="small muted">${E.ar(d)}/${E.ar(st.length)}</span>` : ''}<button class="btn sm ghost danger" data-a="g-del" data-id="${g.id}" aria-label="حذف الهدف">✕</button></div>
-        <ul class="bz-steps">${st.map(x => `<li class="${x.done ? 'bz-done' : ''}"><label style="flex:1"><input type="checkbox" data-a="gs-chk" data-g="${g.id}" data-id="${x.id}" ${x.done ? 'checked' : ''}> <span>${esc(x.title)}</span></label><button class="linkbtn" data-a="gs-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف الخطوة">✕</button></li>`).join('')}</ul>
+          ${st.length ? `<span class="small muted">${E.ar(d)}/${E.ar(st.length)}</span>` : ''}<button class="btn sm ghost danger" data-a="g-del" data-id="${g.id}" aria-label="حذف الهدف">${ic('x')}</button></div>
+        <ul class="bz-steps">${st.map(x => `<li class="${x.done ? 'bz-done' : ''}"><label style="flex:1"><input type="checkbox" data-a="gs-chk" data-g="${g.id}" data-id="${x.id}" ${x.done ? 'checked' : ''}> <span>${esc(x.title)}</span></label><button class="linkbtn" data-a="gs-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف الخطوة">${ic('x')}</button></li>`).join('')}</ul>
         <form class="row" data-form="gs-add" data-g="${g.id}" style="margin-top:4px"><input type="text" name="title" placeholder="＋ خطوة" required style="flex:1"><button class="btn sm ghost">إضافة</button></form></li>`;
     };
     return `<div class="card bz" data-s="work" style="margin-top:14px"><h2>أهداف تطوير الأعمال الشخصية</h2>
@@ -7375,7 +7413,7 @@ ${onceCard}
         <div class="small muted" style="margin-top:6px">أو من زرار «المساعد»: قول «فكرة …» وهي تتحط هنا لوحدها.</div></div>
       <div class="chips" style="margin-bottom:10px"><a class="chip ${c ? '' : 'on'}" href="#ideas">الكل (${E.ar((S.ideas || []).length)})</a>${cats.map(([k, l]) => `<a class="chip ${c === k ? 'on' : ''}" href="#ideas?c=${k}">${l} (${E.ar(n(k))})</a>`).join('')}</div>
       <div class="grid g2">${cats.filter(([k]) => !c || c === k).map(([k, l]) => { const xs = L.filter(x => x.cat === k); if (c === '' && !xs.length) return '';
-        return `<div class="card"><h2>${IDEA_ICON[k]} ${l}</h2><ul class="list">${xs.map(x => `<li><input type="text" value="${esc(x.text)}" data-a="idea-edit" data-id="${x.id}" style="flex:1;border:0;background:transparent;font:inherit;color:inherit"><select data-a="idea-cat" data-id="${x.id}" aria-label="نقل">${cats.map(([kk, ll]) => `<option value="${kk}" ${kk === x.cat ? 'selected' : ''}>${ll}</option>`).join('')}</select><span class="small muted">${x.date.slice(5)}</span><button class="btn sm ghost danger" data-a="idea-del" data-id="${x.id}" aria-label="حذف">✕</button></li>`).join('') || '<li class="empty">مفيش أفكار هنا.</li>'}</ul></div>`; }).join('') || '<div class="card"><div class="empty">لسه مفيش أفكار.</div></div>'}</div>`;
+        return `<div class="card"><h2>${IDEA_ICON[k]} ${l}</h2><ul class="list">${xs.map(x => `<li><input type="text" value="${esc(x.text)}" data-a="idea-edit" data-id="${x.id}" style="flex:1;border:0;background:transparent;font:inherit;color:inherit"><select data-a="idea-cat" data-id="${x.id}" aria-label="نقل">${cats.map(([kk, ll]) => `<option value="${kk}" ${kk === x.cat ? 'selected' : ''}>${ll}</option>`).join('')}</select><span class="small muted">${x.date.slice(5)}</span><button class="btn sm ghost danger" data-a="idea-del" data-id="${x.id}" aria-label="حذف">${ic('x')}</button></li>`).join('') || '<li class="empty">مفيش أفكار هنا.</li>'}</ul></div>`; }).join('') || '<div class="card"><div class="empty">لسه مفيش أفكار.</div></div>'}</div>`;
   };
 
   /** The estimate in the agreed shape: service, amount, approved, proposed, past jobs, projects, the number. */
@@ -8119,7 +8157,7 @@ ${onceCard}
     while (charts.length) charts.pop().destroy();
     const r = route(), q = new URLSearchParams(location.hash.split('?')[1] || ''), sec = SECTIONS.find(s => s[0] === r) || SECTIONS[0];
     const navOn = MAIN.some(m => m[0] === sec[0]) ? sec[0] : sec[0] === 'month' ? 'plan' : sec[0] === 'goals2' || sec[0] === 'report' || sec[0] === 'file' || sec[0] === 'appts' || ['quran', 'qmap', 'qmapall', 'qhizb', 'qlearn', 'qdrill', 'phd', 'books', 'work', 'projects', 'family', 'health', 'ideas'].includes(sec[0]) ? 'files' : sec[0] === 'day' ? 'today' : sec[0] === 'reports' || sec[0] === 'time' ? 'report' : 'today';
-    $('#nav').innerHTML = MAIN.map(([id, name]) => `<a href="#${id}" class="${id === navOn ? 'on' : ''}"><span class="n">${NAV_ICON[id]}</span>${name}</a>`).join('');
+    $('#nav').innerHTML = MAIN.map(([id, name]) => `<a href="#${id}" class="${id === navOn ? 'on' : ''}"><span class="n">${ic(NAV_ICON[id] || 'today')}</span>${name}</a>`).join('');
     $('#title').textContent = sec[0] === 'file' ? ((E.FILES.find(f => f.id === q.get('f')) || {}).name || 'الملف') : sec[1];
     $('#today').textContent = `${fmtDate(today())} · ${nowStamp().slice(11, 16)}`;
     let html; try { html = V[sec[0]](q); } catch (err) { console.error(err); html = `<div class="card"><h2>تعذر عرض القسم</h2><pre class="small">${esc(err.stack || err)}</pre></div>`; }
@@ -8150,7 +8188,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010215';
+    const BUILD = '2027010216';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
@@ -8165,7 +8203,7 @@ ${onceCard}
     try { const th = localStorage.getItem('lifeos-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
     document.body.innerHTML = `<div class="app"><aside class="side"><div class="brand"><span class="dot"></span>Life OS</div><nav class="nav" id="nav" aria-label="الأقسام"></nav></aside>
       <main class="main"><div class="top"><button class="btn menu-btn" data-a="menu" aria-label="القائمة">☰</button><h1 id="title"></h1><span class="pill" id="today"></span><span class="pill" id="savebadge">…</span></div><div id="view"></div></main>
-      <button class="fab assist-fab noprint" data-a="assistant" aria-label="المساعد" title="المساعد"><span>◍</span></button></div>
+      <button class="fab assist-fab noprint" data-a="assistant" aria-label="المساعد" title="المساعد"><span>${ic('spark')}</span></button></div>
       `;
     { // «المساعد» ظاهر فوق بس؛ نزلت تقرا؟ يختفي ويفضل مختفي لحد ما تطلع تاني — كده مش بيغطي المحتوى خالص
       let y0 = 0;
@@ -8174,6 +8212,7 @@ ${onceCard}
         const y = scrollY; f.classList.toggle('fab-hide', y > 140 && y > y0); y0 = y;
       }, { passive: true });
     }
+    try { document.body.insertAdjacentHTML('afterbegin', iconSprite()); } catch (e) { }
     if (PREVIEW) {
       try {
         document.body.insertAdjacentHTML('afterbegin', '<div class="prev-bar">معاينة — شغالة على نسخة من بياناتك، والنسخة الحية ما اتلمستش</div>');
