@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010217</title>
+<title>Life OS · معاينة 2027010218</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -21,10 +21,10 @@
   --font:"Plex Arabic","Segoe UI","Noto Sans Arabic",Tahoma,"Geeza Pro",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#14171a; --panel:#1b1f23; --panel2:#22272c; --ink:#e8e5de; --ink2:#c9c6bf; --muted:#979ea6; --line:#2d3339; --line2:#3a4148;
+  --bg:#101315; --panel:#1a1f23; --panel2:#232b31; --ink:#eae7e0; --ink2:#d0cdc6; --muted:#a6adb5; --line:#38424a; --line2:#4a545d;
   --accent:#5fae98; --accent-ink:#0e1a16; --warn:#dba24a; --bad:#ec7a70; --ok:#5fb894; --info:#7fb0dd;
   --c-worship:#5fb894; --c-knowledge:#a197d6; --c-projects:#73a7d8; --c-work:#d6a253; --c-charity:#e08d74; --c-family:#d986ae; --c-sleep:#8f9be0; --shadow:none; } }
-:root[data-theme="dark"]{ --bg:#14171a; --panel:#1b1f23; --panel2:#22272c; --ink:#e8e5de; --ink2:#c9c6bf; --muted:#979ea6; --line:#2d3339; --line2:#3a4148;
+:root[data-theme="dark"]{ --bg:#101315; --panel:#1a1f23; --panel2:#232b31; --ink:#eae7e0; --ink2:#d0cdc6; --muted:#a6adb5; --line:#38424a; --line2:#4a545d;
   --accent:#5fae98; --accent-ink:#0e1a16; --warn:#dba24a; --bad:#ec7a70; --ok:#5fb894; --info:#7fb0dd;
   --c-worship:#5fb894; --c-knowledge:#a197d6; --c-projects:#73a7d8; --c-work:#d6a253; --c-charity:#e08d74; --c-family:#d986ae; --c-sleep:#8f9be0; --shadow:none; }
 [data-s=worship]{--sc:var(--c-worship)} [data-s=knowledge]{--sc:var(--c-knowledge)} [data-s=projects]{--sc:var(--c-projects)} [data-s=work]{--sc:var(--c-work)}
@@ -1146,7 +1146,7 @@ a.qm-tag{text-decoration:none}
 /* 29 Dec (user): قسم «الخطة» — سبوراته التلاتة + ورقة الأسبوع */
 .st-name{flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit;padding:2px 0;border-bottom:1px dashed transparent}
 .st-name:focus{outline:0;border-bottom-color:var(--accent)}
-body.is-preview .top{top:var(--prev-h,0px)}
+body.is-preview .top{top:0}
 .pseg{flex-wrap:wrap}
 .acts{position:relative}
 .acts summary{list-style:none;cursor:pointer;border:1px solid var(--line2);border-radius:8px;padding:2px 8px;color:var(--muted)}
@@ -1169,7 +1169,8 @@ body.is-preview .top{top:var(--prev-h,0px)}
 .grow .gname{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow .gmeta{display:flex;gap:8px;flex-wrap:wrap}
 @media(min-width:761px){.grow{flex-direction:row;align-items:center!important}.grow .gname{flex:1}.grow .gmeta{margin-inline-start:auto}}
-.prev-bar{position:sticky;top:0;z-index:300;background:#7a4a00;color:#fff;font-size:12.5px;font-weight:600;padding:6px 10px;text-align:center;letter-spacing:.2px}
+.prev-bar{position:relative;z-index:300;background:#7a4a00;color:#fff;font-size:12px;font-weight:600;padding:4px 10px;text-align:center;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.prev-bar{font-size:11px;padding:3px 8px}}
 .pseg{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
 .pseg .pb{flex:none;text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--ink2);background:var(--panel);white-space:nowrap}
 .pseg .pb.on{background:var(--accent);border-color:transparent;color:var(--accent-ink);font-weight:600}
@@ -1298,6 +1299,41 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 }
 
 
+
+/* --- P4: dashboard numbers, quarters, compact rows --- */
+.plan-dash .card h2,.plan-head h2{color:var(--ink)}
+.sec{height:18px}
+.grid{gap:11px}
+.dhead-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.dh-y{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.dh-q{font-size:12px;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi .k{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:center;min-width:0}
+.kpi .k b{display:block;font-size:20px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.kpi .k span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhead-mid{display:flex;align-items:center;gap:14px;margin:14px 0 12px}
+.dhead-mid .ring{width:66px;height:66px;flex:none;font-size:15px}
+.ring.off{opacity:.4}
+.dh-lbl{font-size:12px;color:var(--muted)}
+.dh-helper{font-size:12px;line-height:1.6;color:var(--muted)}
+.qs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qcell{position:relative;display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:11px;padding:8px 6px 10px;text-align:center;overflow:hidden;background:var(--panel)}
+.qcell .ql{display:block;font-size:11px;color:var(--muted)}
+.qcell b{display:block;font-size:17px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.qcell .qp{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.qcell i{position:absolute;inset-inline-start:0;bottom:0;height:3px;background:var(--accent);opacity:.45}
+.qcell.on{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.qcell.on b{color:var(--accent)}
+.qcell.on i{opacity:1}
+.achvcard .ring{width:56px;height:56px;font-size:14px}
+.achvcard .achv{gap:12px;align-items:center}
+.prio .list li{min-height:36px;padding:4px 0}
+@media(max-width:760px){
+  .kpi .k b{font-size:18px}
+  .kpi .k span{font-size:10px}
+  .dh-y{font-size:20px}
+  .pseg{position:sticky;top:0;z-index:26;background:var(--bg);padding:8px 0 6px;margin:-2px 0 10px;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
+}
 /* --- P3: empty states, sheet shell, row rhythm --- */
 .es{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px 10px 14px}
 .es .esi{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--accent)}
@@ -1344,7 +1380,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010217';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010218';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -5927,7 +5963,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const prioW = ws => 'W:' + ws;
   function prioList(key, title, hint) {
     const L = ((S.priorities || {})[key]) || [];
-    return `<div class="card noprint"><h2>${title}<span class="sp"></span><span class="small muted">${E.ar(L.filter(x => x.done).length)} من ${E.ar(L.length)}</span></h2>${hint ? `<div class="small muted" style="margin-bottom:6px">${hint}</div>` : ''}
+    return `<div class="card noprint prio"><h2>${title}<span class="sp"></span><span class="small muted">${E.ar(L.filter(x => x.done).length)} من ${E.ar(L.length)}</span></h2>${hint ? `<div class="dh-helper" style="margin:-4px 0 8px">${hint}</div>` : ''}
       ${L.length ? `<ul class="list">${L.map(x => `<li><label class="chk"><input type="checkbox" data-a="pri-done" data-k="${key}" data-id="${x.id}" ${x.done ? 'checked' : ''}><span class="${x.done ? 'muted' : ''}" style="${x.done ? 'text-decoration:line-through' : ''}">${esc(x.text)}</span></label><button class="linkbtn" data-a="pri-del" data-k="${key}" data-id="${x.id}" aria-label="حذف">${ic('x')}</button></li>`).join('')}</ul>` : '<div class="small muted">مفيش أولويات مكتوبة لسه.</div>'}
       ${L.length < 5 ? `<form class="row" data-form="pri-add" data-k="${key}" style="margin-top:8px"><input type="text" name="text" placeholder="أضف أولوية (٣-٥ كفاية)" required style="flex:1"><button class="btn sm">${ic('plus')}</button></form>` : ''}</div>`;
   }
@@ -6029,15 +6065,31 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const steps = live.reduce((a, g) => a + (g.steps || []).length, 0), done = live.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0);
     const pct = steps ? Math.round(done * 100 / steps) : null;
     const q = quarterOf(today());
+    const d0 = today(), ms = d0.slice(0, 7) + '-01';
+    const openTasks = E.dayTodos(S, d0).filter(x => !x.done).length;
+    const logged = new Set((S.logs || []).filter(l => l.date >= ms && l.date <= d0).map(l => l.date)).size;
+    const elapsed = +d0.slice(8, 10) || 1;
+    const commit = Math.min(100, Math.round(logged * 100 / elapsed));
+    const qs = [1, 2, 3, 4].map(n => {
+      const gl = live.filter(g => +g.q === n);
+      const st = gl.reduce((a, g) => a + (g.steps || []).length, 0), dn = gl.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0);
+      return { n, cnt: gl.length, pct: st ? Math.round(dn * 100 / st) : null };
+    });
     const yLinks = `<span class="row" style="gap:4px"><a class="btn sm ghost" href="#plan?b=dash&y=${y - 1}">‹ ${E.ar(y - 1)}</a><a class="btn sm ghost" href="#plan?b=dash&y=${y + 1}">${E.ar(y + 1)} ›</a></span>`;
-    return `<div class="card plan-head"><div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
-      <div style="flex:1;min-width:160px"><div class="small muted">خطة</div><div style="font-size:24px;font-weight:700;line-height:1.2">${E.ar(y)}</div></div>
-      <div><div class="small muted">الربع الحالي</div><div><b>الربع ${['الأول','الثاني','الثالث','الرابع'][q - 1]}</b> · ${PLAN_QNAMES[q - 1]}</div></div>
-      <div><div class="small muted">الأهداف الجارية</div><div><b>${E.ar(live.length)}</b> هدف</div></div>
-      <div style="min-width:150px"><div class="small muted">تقدم السنة</div>${pct == null
-        ? `<div class="small muted" style="max-width:190px">مفيش خطوات مسجّلة على أهداف السنة — ضيف خطوات لأهدافك عشان النسبة تتحسب من شغل حقيقي</div>`
-        : `<div><b>${E.ar(pct)}٪</b> <span class="small muted">(${E.ar(done)} من ${E.ar(steps)} خطوة)</span></div><div class="bar" style="margin-top:4px"><i style="width:${pct}%"></i></div>`}</div>
-      <div>${yLinks}</div></div></div>`;
+    return `<div class="card plan-head">
+      <div class="dhead-top"><div><span class="small muted">خطة</span> <b class="dh-y">${E.ar(y)}</b></div><span class="dh-q">الربع ${['الأول','الثاني','الثالث','الرابع'][q - 1]} · ${PLAN_QNAMES[q - 1]}</span><span style="flex:1"></span>${yLinks}</div>
+      <div class="kpi">
+        <div class="k"><b>${E.ar(live.length)}</b><span>الأهداف</span></div>
+        <div class="k"><b>${E.ar(openTasks)}</b><span>مهام مفتوحة</span></div>
+        <div class="k"><b>${pct == null ? '—' : E.ar(pct) + '٪'}</b><span>نسبة الإنجاز</span></div>
+        <div class="k"><b>${E.ar(commit)}٪</b><span>الالتزام</span></div>
+      </div>
+      <div class="dhead-mid">
+        <div class="ring ${pct == null ? 'off' : ''}" style="--p:${pct || 0}"><span>${pct == null ? '—' : E.ar(pct) + '٪'}</span></div>
+        <div class="dhm"><div class="dh-lbl">تقدم السنة</div><div class="dh-helper">${pct == null ? 'مفيش خطوات مسجّلة على أهداف السنة — ضيف خطوات وتتحسب النسبة من شغل حقيقي.' : `${E.ar(done)} من ${E.ar(steps)} خطوة خلصت`}</div></div>
+      </div>
+      <div class="qs">${qs.map(x => `<a class="qcell ${x.n === q ? 'on' : ''}" href="#plan?b=quarter&y=${y}"><span class="ql">ر${E.ar(x.n)}</span><b>${E.ar(x.cnt)}</b><span class="qp">${x.pct == null ? '—' : E.ar(x.pct) + '٪'}</span><i style="width:${x.pct || 0}%"></i></a>`).join('')}</div>
+    </div>`;
   }
   function planMonth(qp) {
     const y = +(qp && qp.get && qp.get('y')) || planYear(), curM = +today().slice(5, 7);
@@ -6111,7 +6163,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <div><div class="small muted">خطوات خلصت</div><div style="font-size:20px;font-weight:700">${E.ar(stepsDone)}</div></div></div></div>`;
     const late = d.late.length ? `<div class="card"><h2>محتاج انتباه<span class="sp"></span><span class="small muted">مفيش حركة من ١٤ يوم</span></h2><ul class="list">${d.late.slice(0, 5).map(g => `<li><span style="flex:1">${esc(g.title)}</span><span class="tag">${esc(dashFile(g.file).name)}</span></li>`).join('')}</ul></div>` : '';
     const y = +(new URLSearchParams((location.hash.split('?')[1] || ''))).get('y') || planYear();
-    return planHead(y) + `<div style="margin-top:14px"></div><div class="grid g2">${prioList(prioQ(y, quarterOf(today())), 'أولويات الربع الحالي', 'أهم ٣-٥ حاجات تركّز عليها الربع ده — مش قائمة مهام.')}${goals}</div><div style="margin-top:14px"></div><div class="grid g2">${next}${month}</div><div style="margin-top:14px"></div>${domains}<div style="margin-top:14px"></div>${pjs}${late ? `<div style="margin-top:14px"></div>${late}` : ''}`;
+    return `<div class="plan-dash">` + planHead(y) + `<div class="sec"></div><div class="grid g2">${prioList(prioQ(y, quarterOf(today())), 'أولويات الربع الحالي', 'أهم ٣-٥ حاجات تركّز عليها الربع ده — مش قائمة مهام.')}${goals}</div><div class="sec"></div><div class="grid g2">${next}${month}</div><div class="sec"></div>${domains}<div class="sec"></div>${pjs}${late ? `<div class="sec"></div>${late}` : ''}</div>`;
   }
   V.plan = (q) => {
     const b = (q && q.get('b')) || 'dash';
@@ -6168,6 +6220,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const cur = plan.blocks.find(b => b.startMin <= n && b.endMin > n && !b.frozen);
     const comp = completion(plan);
     const log = (S.awradLog || {})[d] || {};
+    const firstGap = (() => { const w = (S.awrad || []).filter(x => !x.days || x.days.includes(E.weekday(d))).find(x => !log[x.id]); if (w) return w.title;
+      const nb = plan.blocks.filter(b => b.type !== 'prayer' && b.type !== 'routine' && b.startMin > n).sort((a, b) => a.startMin - b.startMin)[0]; return nb ? nb.title : null; })();
     const isQ = b => (S.qplan && S.qplan.prog && (b.type === 'quran' || b.taskId === 'goal:g-q-asr')) || b.taskId === 'goal:g-sport'; // shown inside the Quran element / the awrad instead
     const isW = b => b.taskId && E.isWirdTask(S, S.tasks.find(t => t.id === b.taskId)); // ticked in the awrad card above, not here
     const items = plan.blocks.filter(b => b.type !== 'prayer' && b.type !== 'routine' && !isQ(b) && !isW(b));
@@ -6176,7 +6230,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     ${GCID() && calAgeMin() > 12 * 60 ? `<div class="card noprint" style="margin-bottom:12px;padding:10px 14px"><div class="row"><span class="small" style="flex:1">${S.sync.lastSync.calendar ? 'التقويم ماتزامنش من ' + fmtTs(S.sync.lastSync.calendar) + '، فممكن يكون فيه حاجات اتمسحت أو اتغيرت هناك.' : 'التقويم لسه ماتزامنش مع جوجل.'}</span><button class="btn sm primary" data-a="gsync">زامن التقويم</button></div></div>` : ''}
     ${GCID() && (daysSinceDrive() == null || daysSinceDrive() >= 2) ? `<div class="card noprint" style="margin-bottom:12px;padding:10px 14px"><div class="row"><span class="small" style="flex:1">${daysSinceDrive() == null ? 'لسه مفيش نسخة من بياناتك على درايف.' : `آخر نسخة على درايف من ${E.ar(daysSinceDrive())} أيام.`}</span><button class="btn sm primary" data-a="drive-backup">احفظ على درايف</button></div></div>` : ''}
     <div class="card${cur ? '' : ' nowx'}"><h2>الآن</h2>${cur ? todayRow(cur, d, n).replace('class="blk ', 'class="blk now-hl ') : `<div class="nl"><span class="muted">وقت متاح</span><span style="flex:1"></span><a class="small" href="#day">الجدول الكامل</a></div>`}<div class="muted small" style="margin-top:6px">غير محجوز حتى النوم: ${D(freeAfterNow(plan))}</div></div>
-    <div class="card" style="margin-top:14px"><h2>إنجاز اليوم</h2><div class="row achv"><div class="ring" style="--p:${comp.pct}"><span>${E.ar(comp.pct)}٪</span></div><div class="achv-s"><div class="achv-n"><bdi>${E.ar(comp.done)}</bdi> من <bdi>${E.ar(comp.total)}</bdi></div></div></div></div>
+    <div class="card achvcard" style="margin-top:14px"><h2>إنجاز اليوم</h2><div class="row achv"><div class="ring ${comp.pct ? '' : 'off'}" style="--p:${comp.pct}"><span>${E.ar(comp.pct)}٪</span></div><div class="achv-s"><div class="achv-n"><bdi>${E.ar(comp.done)}</bdi> من <bdi>${E.ar(comp.total)}</bdi></div>${firstGap ? `<div class="dh-helper">أول حاجة ناقصة: ${esc(firstGap)}</div>` : ''}</div></div></div>
       ${addedCard(d)}
       <div class="card" data-s="worship" style="margin-top:14px"><h2>الأوراد والعادات<span class="sp"></span><button class="btn sm ghost" data-a="wird-new" aria-label="إضافة ورد">＋ ورد</button></h2><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>
       ${qpTodayCard(d)}
@@ -8220,7 +8274,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010217';
+    const BUILD = '2027010218';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
@@ -8247,7 +8301,7 @@ ${onceCard}
     try { document.body.insertAdjacentHTML('afterbegin', iconSprite()); } catch (e) { }
     if (PREVIEW) {
       try {
-        document.body.insertAdjacentHTML('afterbegin', '<div class="prev-bar">معاينة — شغالة على نسخة من بياناتك، والنسخة الحية ما اتلمستش</div>');
+        document.body.insertAdjacentHTML('afterbegin', '<div class="prev-bar">معاينة على نسخة من بياناتك · الحية ما اتلمستش</div>');
         document.body.classList.add('is-preview');
         const bar = document.querySelector('.prev-bar');
         const setH = () => document.documentElement.style.setProperty('--prev-h', (bar ? bar.offsetHeight : 0) + 'px');
