@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010228</title>
+<title>Life OS · معاينة 2027010232</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1346,7 +1346,41 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .card h2,.card[data-s] h2,#view[data-s] .card h2,.card h2 *{color:var(--ink)!important}
 .qd-d,.sq-card .tag,.qd .tag,.sq-head .tag{background:var(--panel2)!important;border:1px solid var(--line2)!important;color:var(--muted)!important}
 .sq-pct,.sq-pct *{background:var(--panel2)!important;border-color:var(--line2)!important;color:var(--ink2)!important}
-/* ================= P7: final visual pass — tokens, type, components, states ================= */
+
+
+/* --- P9: Quran full page — no overlap, clear stage blocks --- */
+.qp-row{display:block;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:10px;border-top:1px solid var(--line)}
+.qp-main{width:100%;min-width:0}
+.qp-n{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.qp-n>span:first-child{font-size:14.5px;font-weight:700;color:var(--ink)}
+.qp-n .qp-amt{font-size:12px;font-weight:600;color:var(--muted);margin-inline-end:auto}
+.qp-allb{min-height:26px;font-size:11.5px;padding:2px 10px;border-radius:8px}
+.qp-rng{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.qp-grid{margin-top:8px}
+.qp-c.on{opacity:.5;background:var(--panel);border-color:var(--line)}
+.qp-late{background:color-mix(in srgb,var(--bad) 6%,var(--panel))!important;border-color:color-mix(in srgb,var(--bad) 25%,var(--line))!important}
+/* --- P8: each project is one quiet unit; the form opens on tap --- */
+.pj.is-paused{background:var(--panel)!important}
+.pj{border-inline-start:3px solid var(--pc,var(--line2))}
+.pj-sum{padding:2px 0 6px}
+.pj-t{display:flex;align-items:center;gap:8px}
+.pj-t b{font-size:15.5px;font-weight:700;line-height:1.35;flex:1;color:var(--ink)}
+.pj-st2{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line2);border-radius:99px;padding:1px 8px}
+.pj-st2.st-active{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
+.pj-st2.st-paused{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,var(--line))}
+.pj-st2.st-done{color:var(--info);border-color:color-mix(in srgb,var(--info) 35%,var(--line))}
+.pj-meta{font-size:12px;color:var(--muted);margin:3px 0 7px}
+.pj-edit>summary{list-style:none;cursor:pointer;font-size:12.5px;color:var(--muted);padding:6px 0;display:flex;align-items:center;gap:6px}
+.pj-edit>summary::-webkit-details-marker{display:none}
+.pj-edit>summary::after{content:'';width:6px;height:6px;border-inline-end:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-inline-start:auto}
+.pj-edit[open]>summary::after{transform:rotate(-135deg)}
+.pj .f>span,.pj .f>label{color:var(--muted);font-size:11.5px;font-weight:600}
+.pj .f input,.pj .f select{color:var(--ink);font-weight:500}
+.pj .steps li{color:var(--ink2)}
+.pj .steps li .px,.pj .steps li span{color:var(--ink2);font-size:13.5px}
+.pj .steps li.done .px{color:var(--muted);text-decoration:line-through}
+.pj .st-add input{background:var(--panel2)}
+/* --- P7: final visual pass — tokens, type, components, states ================= */
 :root{
   --bg:#f1eee7; --panel:#fffefb; --panel2:#f7f4ed; --ink:#1c2226; --ink2:#39424a; --muted:#69717a;
   --line:#e7e2d7; --line2:#d9d3c5;
@@ -1484,7 +1518,7 @@ textarea{height:auto;padding:8px 10px;line-height:1.6}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010228';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010232';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -5209,7 +5243,14 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       </div>
       <div class="card" data-s="worship"><h2>المراحل</h2>${QP_ST.map(stRow).join('')}</div>
       <div class="card printable" data-s="worship"><h2>الأيام الجاية</h2>${qpNextTable(d)}</div>
-    </div>`;
+    </div>
+    <div class="card" data-s="worship" style="margin-top:14px"><h2>السجل<span class="sp"></span><span class="stat">آخر ٧ أيام</span></h2>
+      ${qpLateHTML(d) || '<div class="small muted" style="margin-bottom:8px">مفيش ربع متأخر — كل اللي فات متعلّم ✓.</div>'}
+      <div class="tblwrap"><table><thead><tr><th>اليوم</th><th>الجديد</th><th>الحالة</th></tr></thead><tbody>
+        ${E.range(E.addDays(d, -6), d).map(day => { const it2 = qpItems(day), on = qpSqCount(day, 'n', it2.n), tot2 = it2.n.count;
+          const state = on >= tot2 ? '<span class="tag hard">خلص</span>' : on ? `<span class="tag warn">${E.ar(on)}/${E.ar(tot2)}</span>` : '<span class="tag bad">فات</span>';
+          return `<tr><td>${fmtDate(day)}</td><td>${E.ar(on)} من ${E.ar(tot2)}</td><td>${state}</td></tr>`; }).join('')}
+      </tbody></table></div></div>`;
   };
 
   const kMethod = it => it.method != null ? it.method : (it.steps || []).map(x => x.t).join('\n'); // old checklist steps become plain text
@@ -6275,7 +6316,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       ${r && r.at ? `<div class="small muted" style="margin-top:4px">آخر حفظ: ${fmtDate(r.at.slice(0, 10))}</div>` : ''}</div>`;
   }
   function planHead(y) {
-    const live = (S.bigGoals || []).filter(g => g.status !== 'archive' && inYear(g, y) && devGoal(g));
+    const live = devGoals();
+    const liveCount = live.length;
     const steps = live.reduce((a, g) => a + (g.steps || []).length, 0), done = live.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0);
     const pct = steps ? Math.round(done * 100 / steps) : null;
     const q = quarterOf(today());
@@ -6284,6 +6326,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     let hit = 0, tot = 0;
     for (const d of E.range(E.addDays(d0, -6), d0)) { const lg = (S.awradLog || {})[d] || {}; for (const w of (S.awrad || [])) { if (w.days && !w.days.includes(E.weekday(d))) continue; tot++; if (lg[w.id]) hit++; } }
     const commit = tot ? Math.round(hit * 100 / tot) : 0;
+    const noData = !(S.bigGoals || []).length && !Object.keys(S.events || {}).length;
     const qs = [1, 2, 3, 4].map(n => {
       const anyQ = live.some(g => g.q);
       const gl = live.filter(g => anyQ ? +g.q === n : n === q);
@@ -6294,14 +6337,14 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return `<div class="card plan-head">
       <div class="dhead-top"><div><span class="small muted">خطة</span> <b class="dh-y">${E.ar(y)}</b></div><span class="dh-q">الربع ${['الأول','الثاني','الثالث','الرابع'][q - 1]} · ${PLAN_QNAMES[q - 1]}</span><span style="flex:1"></span>${yLinks}</div>
       <div class="kpi">
-        <div class="k"><b>${E.ar(devGoals().length)}</b><span>الأهداف</span></div>
+        <div class="k"><b>${noData ? '—' : E.ar(liveCount)}</b><span>أهداف</span></div>
         <div class="k"><b>${E.ar(openTasks)}</b><span>مهام مفتوحة</span></div>
         <div class="k"><b>${pct == null ? '—' : E.ar(pct) + '٪'}</b><span>نسبة الإنجاز</span></div>
         <div class="k"><b>${E.ar(commit)}٪</b><span>التزام الأوراد</span></div>
       </div>
       <div class="dhead-mid">
         <div class="ring ${pct == null ? 'off' : ''}" style="--p:${pct || 0}"><span>${pct == null ? '—' : E.ar(pct) + '٪'}</span></div>
-        <div class="dhm"><div class="dh-lbl">تقدم السنة</div><div class="dh-helper">${pct == null ? 'مفيش خطوات مسجّلة على أهداف السنة — ضيف خطوات وتتحسب النسبة من شغل حقيقي.' : `${E.ar(done)} من ${E.ar(steps)} خطوة خلصت`}</div></div>
+        <div class="dhm"><div class="dh-lbl">تقدم السنة</div><div class="dh-helper">${noData ? 'بيحمّل بياناتك…' : pct == null ? `${E.ar(live.length)} أهداف مسجّلة، لسه مفيش خطوات عليها — أول خطوة تخلّصها تظهر النسبة.` : `${E.ar(done)} من ${E.ar(steps)} خطوة خلصت`}</div></div>
       </div>
       <div class="qs">${qs.map(x => `<a class="qcell ${x.n === q ? 'on' : ''}" href="#plan?b=quarter&y=${y}"><span class="ql">ر${E.ar(x.n)}</span><b>${E.ar(x.cnt)}</b><span class="qp">${x.pct == null ? '—' : E.ar(x.pct) + '٪'}</span><i style="width:${x.pct || 0}%"></i></a>`).join('')}</div>
     </div>`;
@@ -7287,12 +7330,20 @@ ${onceCard}
       <span class="st-tools"><button class="btn sm ghost" data-a="st-up" ${ids} aria-label="لفوق">${ic('up')}</button><button class="btn sm ghost" data-a="st-dn" ${ids} aria-label="لتحت">${ic('down')}</button><button class="btn sm ghost danger" data-a="st-del" ${ids} aria-label="حذف">${ic('x')}</button></span>`}</li>`;
   }
   function progressBar(p) { const g = E.projProgress(p); return `<div class="pbar"><div class="bar"><i style="width:${g.pct}%"></i></div><span class="small"><strong>${E.ar(g.done)}</strong> من ${E.ar(g.total)} خطوة</span></div>`; }
-  function projectCard(p) {
+  const PJ_HUES = ['#2f6a9e', '#2e7d62', '#a36b1e', '#7b62a8', '#b5577a', '#3c9aa5'];
+  function projectCard(p, i) {
     const g = (S.bigGoals || []).find(x => x.id === p.goalId), pg = E.projProgress(p);
+    const hue = PJ_HUES[(i || 0) % PJ_HUES.length], fname = (allFiles().find(f => f.id === (g || {}).file) || {}).name || '—';
     const time = p.status === 'active' && g ? `<div class="row small pj-time">وقته في الجدول:
         <label><input type="number" min="0" max="7" value="${g.days && g.days.length ? g.days.length : g.perWeek}" data-a="g-edit" data-id="${g.id}" data-f="perWeek" style="width:56px" ${g.days && g.days.length ? 'disabled' : ''}> جلسات في الأسبوع</label>
         <label>× <select data-a="g-edit" data-id="${g.id}" data-f="minutes">${[30, 60, 90, 120].map(m => `<option value="${m}" ${g.minutes === m ? 'selected' : ''}>${D(m)}</option>`).join('')}</select></label></div>` : '';
-    return `<div class="card pj ${p.status !== 'active' ? 'is-' + p.status : ''}" data-s="projects">
+    return `<div class="card pj ${p.status !== 'active' ? 'is-' + p.status : ''}" data-s="projects" style="--pc:${hue}">
+      <div class="pj-sum">
+        <div class="pj-t"><b>${esc(p.title)}</b><span class="pj-st2 st-${p.status}">${E.PROJ_STATUS[p.status] || p.status}</span></div>
+        <div class="pj-meta">${E.ar(pg.done)} من ${E.ar(pg.total)} خطوة${pg.next ? ` · الجاية: ${esc(pg.next.title)}` : ''}</div>
+        <div class="bar"><i style="width:${pg.pct}%"></i></div>
+      </div>
+      <details class="pj-edit"><summary>تعديل المشروع وخطواته</summary>
       <div class="pj-head"><input type="text" class="pj-title" value="${esc(p.title)}" data-a="pj-title" data-p="${p.id}" aria-label="اسم المشروع">
         <select class="pj-st st-${p.status}" data-a="pj-status" data-p="${p.id}" aria-label="الحالة">${Object.entries(E.PROJ_STATUS).map(([k, v]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
@@ -7305,12 +7356,13 @@ ${onceCard}
       <ol class="steps">${p.steps.map(s => stepRow(p, s)).join('') || '<li class="empty">مفيش خطوات لسه. ضيف أول خطوة تحت.</li>'}</ol>
       <form class="row st-add" data-form="st-add" data-p="${p.id}"><input type="text" name="title" placeholder="خطوة جديدة (مثلًا: المبحث الأول)" required style="flex:1;min-width:150px">${WHEN_OPTS(pg.next ? 'later' : 'week', 'name="when"')}<button class="btn sm primary">إضافة</button></form>
       <div style="margin-top:8px"><button class="btn sm ghost danger" data-a="pj-del" data-p="${p.id}">حذف المشروع</button></div>
+      </details>
     </div>`;
   }
   function projectsFile() {
     const P = S.sciProjects || [];
     return `<div class="card intro" data-s="projects"><div class="small">كل مشروع قائمة خطوات بالترتيب. ضيف الخطوة، وحدد وقتها (النهارده، الأسبوع ده، الشهر ده، أو بعدين)، ولما تخلص علّم ✓. خطوات «النهارده» بتظهر في صفحة اليوم، و«الأسبوع» في الأسبوع، و«الشهر» في الشهر. المشروع «المتجمّد» بيفضل هنا بخطواته ومبيدخلش الجدول.</div></div>
-      <div class="grid g2">${P.map(projectCard).join('')}</div>
+      <div class="grid g2">${P.map((p, i) => projectCard(p, i)).join('')}</div>
       <form class="row" data-form="pj-add" style="margin-top:12px"><input type="text" name="title" placeholder="مشروع علمي جديد" required style="flex:1;max-width:360px"><button class="btn">＋ مشروع</button></form>`;
   }
   /** «اليوم»: today's steps of working projects, the next step of each, and one line for frozen ones. */
@@ -7579,7 +7631,7 @@ ${onceCard}
     const moved = goals.filter(g => (g.steps || []).some(x => x.done && x.doneAt && x.doneAt >= ws && x.doneAt <= we));
     const stuck = goals.filter(g => g.status === 'month' && !(g.steps || []).some(x => x.done && x.doneAt && x.doneAt >= E.addDays(ws, -21)));
     const overdue = goals.filter(g => g.end && g.end < today() && g.status !== 'done');
-    const commitCard = `<div class="card"><h2>تقييم الالتزام<span class="sp"></span><span class="achv-n">${commit == null ? '—' : E.ar(commit) + '٪'}</span></h2>
+    const commitCard = `<div class="card"><h2>تقييم الالتزام<span class="sp"></span><span class="achv-n">${noData ? '—' : (commit == null ? '—' : E.ar(commit) + '٪')}</span></h2>
       <div class="bar"><i style="width:${commit || 0}%"></i></div>
       <div class="dh-helper" style="margin-top:8px">الأوراد ${E.ar(wHit)} من ${E.ar(wTot)} · المواعيد ${E.ar(evDone)} من ${E.ar(evTot)}</div>
       <ul class="list" style="margin-top:6px">${best ? `<li><span style="flex:1">أطول استمرار</span><span class="small muted">${esc(best.w.title)} · ${E.ar(best.n)} من ${E.ar(daysSoFar)}</span></li>` : ''}${worst ? `<li><span style="flex:1">أكتر حاجة بتتفوّت</span><span class="small muted">${esc(worst.w.title)} · ${E.ar(worst.n)} من ${E.ar(daysSoFar)}</span></li>` : ''}</ul></div>`;
@@ -8516,7 +8568,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010228';
+    const BUILD = '2027010232';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
