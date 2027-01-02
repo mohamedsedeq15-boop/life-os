@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010221</title>
+<title>Life OS · معاينة 2027010222</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1339,6 +1339,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
   .pseg{position:sticky;top:0;z-index:26;background:var(--bg);padding:8px 0 6px;margin:-2px 0 10px;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
 }
 
+
+/* --- P5: foldable sections on اليوم --- */
+.fold{border:0;margin:0}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted);padding:6px 2px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:'';width:7px;height:7px;border-inline-end:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin-inline-start:auto;transition:transform .2s}
+.fold[open]>summary::after{transform:rotate(-135deg)}
+.fold>summary:hover{color:var(--ink)}
 /* --- P4b: today's Quran card is a summary, not a map --- */
 .qpcard .qp-tl{font-size:12px;color:var(--muted);margin-bottom:2px}
 .qpcard .qp-tv{font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
@@ -1393,7 +1401,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010221';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010222';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -4645,6 +4653,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const GOAL_TYPE = { goal: 'هدف', habit: 'عادة', appt: 'موعد' };
   const goalTypeOf = g => (g && GOAL_TYPE[g.type]) ? g.type : 'goal';
   const liveGoals = () => (S.bigGoals || []).filter(g => goalTypeOf(g) === 'goal');
+  const goalDone = g => { const st = (g || {}).steps || []; return st.length > 0 && st.every(x => x.done); };
   function goalTypeGuess(g) {
     const t = (g.title || '').trim();
     if (/رياضة|قيام|أذكار|السنن|الصلاة على النبي/.test(t)) return 'habit';
@@ -4674,7 +4683,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const tks = plan.blocks.filter(b => b.instance && (S.taskStatus[b.instance] || {}).done).map(b => b.title);
     const sts = (S.bigGoals || []).filter(g => goalTypeOf(g) === 'goal').flatMap(g => (g.steps || []).filter(x => x.done && x.doneAt === d).map(x => x.title));
     const all = [...new Set([...ws, ...evs, ...tks, ...sts])];
-    if (!all.length) return `<div class="card" style="margin-top:14px"><h2>خلص النهارده</h2><div class="dh-helper">لسه مفيش حاجة اتعلمت عليها ✓ النهارده.</div></div>`;
+    if (!all.length) return '';
     return `<div class="card" style="margin-top:14px"><h2>خلص النهارده<span class="sp"></span><span class="achv-n">${E.ar(all.length)}</span></h2><ul class="list">${all.slice(0, 8).map(t => `<li><span class="tag hard">✓</span><span style="flex:1">${esc(t)}</span></li>`).join('')}</ul></div>`;
   }
   function completion(plan) {
@@ -5839,8 +5848,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const planGoalFile = () => (E.FILES[0] || { id: 'worship' }).id;
   const planFileSel = (name) => `<label class="f"><span>المجال</span><select name="${name || 'file'}">${E.FILES.map(f => `<option value="${f.id}">${f.name}</option>`).join('')}</select></label>`;
   function planGoals() {
-    const G = (S.bigGoals || []).filter(g => g.status === 'month' && !g.parentId);
-    const kidsOf = id => (S.bigGoals || []).filter(g => g.parentId === id && g.status !== 'archive');
+    const GA = (S.bigGoals || []).filter(g => g.status === 'month' && !g.parentId && goalTypeOf(g) === 'goal');
+    const G = GA.filter(g => !goalDone(g)), GD = GA.filter(goalDone);
+    const kidsOf = id => (S.bigGoals || []).filter(g => g.parentId === id && g.status !== 'archive' && goalTypeOf(g) === 'goal');
     const arch = (S.bigGoals || []).filter(g => g.status === 'archive' && goalTypeOf(g) === 'goal');
     return `<div class="card printable plan-b"><h2>أهداف كبيرة وأهداف صغيرة<span class="sp"></span>${planPrintBtn}</h2>
       <div class="row noprint" style="margin-bottom:10px"><button class="btn primary" data-a="gw-open">＋ إضافة هدف</button></div>
@@ -5853,7 +5863,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
             <button class="btn sm ghost danger noprint" data-a="plan-gstep-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">${ic('x')}</button></div>`).join('')}
           ${kidsOf(g.id).map(k => `<div class="prow sub"><span class="px small">↳ ${esc(k.title)} <span class="muted">${k.m ? '· شهر ' + E.ar(k.m) : ''}${k.w ? ' · أسبوع ' + fmtDate(k.w) : ''}</span></span></div>`).join('')}
           <form class="pform sub noprint" data-form="plan-sub" data-g="${g.id}"><label class="f"><input type="text" name="title" placeholder="＋ هدف صغير" required></label><button class="btn sm">${ic('plus')}</button></form>
-        </div>`; }).join(''); }).join('') : '<div class="muted small" style="margin-top:6px">مفيش أهداف في «هذا الشهر». حوّل هدف من الأرشيف أو اكتب واحد فوق.</div>'}
+        </div>`; }).join(''); }).join('') : '<div class="muted small" style="margin-top:6px">مفيش أهداف جارية في «هذا الشهر». حوّل هدف من الأرشيف أو اكتب واحد فوق.</div>'}
+      ${GD.length ? `<div class="small muted" style="margin:14px 0 4px"><b>خلصت</b> · ${E.ar(GD.length)}</div>${GD.map(g => `<div class="pgoal"><div class="pg-h"><span class="tag hard">خلص ✓</span><b style="flex:1">${esc(g.title)}</b><span class="small muted">${E.ar((g.steps || []).length)} خطوة</span></div></div>`).join('')}` : ''}
       <div class="noprint" style="margin-top:14px">
         ${arch.length ? `<form class="pform sub" data-form="plan-promote"><label class="f"><select name="id">${arch.map(g => `<option value="${g.id}">${esc(g.title)}</option>`).join('')}</select></label><button class="btn sm">حوّله للشهر</button></form>` : ''}
         <details class="ppaste"><summary>لصق قائمة أهداف</summary>
@@ -5888,7 +5899,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     }
     const wirds = (S.awrad || []).filter(w => !w.days || w.days.length);
     const goals = (S.bigGoals || []).filter(g => g.status === 'month' && goalTypeOf(g) === 'goal').map(g => ({ g, subs: (g.steps || []).filter(x => !x.done) })).filter(x => x.subs.length);
-    const weekGoals = (S.bigGoals || []).filter(g => g.status === 'month' && g.w && g.w >= ws && g.w <= we);
+    const weekGoals = (S.bigGoals || []).filter(g => g.status === 'month' && g.w && g.w >= ws && g.w <= we && goalTypeOf(g) === 'goal');
     const psteps = E.projectSteps(S, 'week');
     const todos = E.dayTodos(S, today()).filter(x => !x.done).slice(0, 8);
     const wd = E.weekday;
@@ -5929,7 +5940,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   }
   function goalYearKey(g) { return g.year ? String(g.year) : 'بدون سنة'; }
   function planArchive() {
-    const all = (S.bigGoals || []).filter(g => g.status !== 'month');
+    const all = (S.bigGoals || []).filter(g => g.status !== 'month' && goalTypeOf(g) === 'goal');
     const keys = [];
     for (const g of all) { const k = goalYearKey(g); if (!keys.includes(k)) keys.push(k); }
     keys.sort((a, b) => (a === 'بدون سنة' ? 1 : b === 'بدون سنة' ? -1 : b.localeCompare(a)));
@@ -6129,7 +6140,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return `<div class="card plan-head">
       <div class="dhead-top"><div><span class="small muted">خطة</span> <b class="dh-y">${E.ar(y)}</b></div><span class="dh-q">الربع ${['الأول','الثاني','الثالث','الرابع'][q - 1]} · ${PLAN_QNAMES[q - 1]}</span><span style="flex:1"></span>${yLinks}</div>
       <div class="kpi">
-        <div class="k"><b>${E.ar(live.length)}</b><span>الأهداف</span></div>
+        <div class="k"><b>${E.ar(liveGoals().length)}</b><span>الأهداف</span></div>
         <div class="k"><b>${E.ar(openTasks)}</b><span>مهام مفتوحة</span></div>
         <div class="k"><b>${pct == null ? '—' : E.ar(pct) + '٪'}</b><span>نسبة الإنجاز</span></div>
         <div class="k"><b>${E.ar(commit)}٪</b><span>التزام الأوراد</span></div>
@@ -6185,7 +6196,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       ${loose.length ? `<div class="card" style="margin-top:14px"><h2>أهداف من غير ربع <span class="tag">${E.ar(loose.length)}</span></h2><div class="small muted" style="margin-bottom:6px">دي أهداف شغالة ومش متوزعة على ربع. اختار ربعها من هنا.</div><ul class="list">${loose.map(row).join('')}</ul></div>` : ''}
       ${past || showQ === cur ? `<div class="card" style="margin-top:14px"><h2>حال الربع</h2><div class="row" style="gap:16px;flex-wrap:wrap">
         <div><div class="small muted">أهداف لسه فيها خطوات</div><div style="font-size:20px;font-weight:700">${E.ar(behind.length)}</div></div>
-        <div><div class="small muted">خطوات خلصت في الربع</div><div style="font-size:20px;font-weight:700">${E.ar((S.bigGoals || []).reduce((a, g) => a + (g.steps || []).filter(x => x.done && x.doneAt && x.doneAt.slice(0, 4) === String(y)).length, 0))}</div></div>
+        <div><div class="small muted">خطوات خلصت في الربع</div><div style="font-size:20px;font-weight:700">${E.ar(liveGoals().reduce((a, g) => a + (g.steps || []).filter(x => x.done && x.doneAt && x.doneAt.slice(0, 4) === String(y)).length, 0))}</div></div>
         <div><div class="small muted">مشروعات شغالة</div><div style="font-size:20px;font-weight:700">${E.ar((S.sciProjects || []).filter(p => p.status === 'active').length)}</div></div></div></div>` : ''}
       <div style="margin-top:14px">${reviewBox('Q:' + y + ':' + showQ, 'مراجعة الربع', 'إيه اللي خلص، إيه اللي اتأخر، وإيه اللي بيتأجل للربع الجاي.')}</div>`;
   }
@@ -6199,14 +6210,14 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         : esBox('goal', 'مفيش أهداف في «هذا الشهر». حوّل هدف من الأرشيف أو اكتب واحد.', '<a class="btn primary" href="#goals2">افتح الأهداف</a>')}</div>`;
     const next = `<div class="card"><h2>أهم الخطوات القادمة</h2>${d.openSteps.length ? `<ul class="list">${d.openSteps.slice(0, 6).map(x => `<li><span style="flex:1">${esc(x.t)}</span><span class="small muted">${esc(x.src)}</span></li>`).join('')}</ul>` : '<div class="small muted">مفيش خطوات مفتوحة.</div>'}</div>`;
     const domains = `<div class="card"><h2>المجالات الستة</h2><div class="grid g3">${DASH_DOMAINS.map(([name, files]) => {
-      const gs = d.live.filter(g => files.includes(g.file)), pj = d.pjs.filter(p => files.includes((dashGoalOf(p) || {}).file));
-      return `<div class="dtile" style="border-inline-start:4px solid ${dashFile(files[0]).color}"><div><b>${name}</b></div><div class="small muted">${E.ar(gs.length)} هدف · ${E.ar(pj.length)} مشروع</div><div class="small muted">${(() => { const gl = d.live.filter(g => files.includes(g.file)), st = gl.reduce((a, g) => a + (g.steps || []).length, 0), dn = gl.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0); return st ? `${E.ar(dn)} من ${E.ar(st)} خطوة` : 'مفيش خطوات مسجلة'; })()}</div></div>`; }).join('')}</div></div>`;
+      const gs = liveGoals().filter(g => files.includes(g.file)), pj = d.pjs.filter(p => files.includes((dashGoalOf(p) || {}).file));
+      return `<div class="dtile" style="border-inline-start:4px solid ${dashFile(files[0]).color}"><div><b>${name}</b></div><div class="small muted">${E.ar(gs.length)} هدف · ${E.ar(pj.length)} مشروع</div><div class="small muted">${(() => { const gl = gs, st = gl.reduce((a, g) => a + (g.steps || []).length, 0), dn = gl.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0); return st ? `${E.ar(dn)} من ${E.ar(st)} خطوة` : 'مفيش خطوات مسجلة'; })()}</div></div>`; }).join('')}</div></div>`;
     const pjs = `<div class="card"><h2>المشروعات<span class="sp"></span><a class="small noprint" href="#file?f=projects">التفاصيل</a></h2>
       ${d.pjs.length ? d.pjs.slice().sort((a, b) => (a.status === 'active' ? 0 : 1) - (b.status === 'active' ? 0 : 1)).slice(0, 4).map(p => { const pg = E.projProgress(p), g = dashGoalOf(p), f = g ? dashFile(g.file) : dashFile('');
         return `<div class="pgoal"><div class="pg-h"><span class="tag" style="border-color:${f.color};color:${f.color}">${esc(f.name)}</span><b style="flex:1">${esc(p.title)}</b><span class="small muted">${DASH_PJ[p.status] || p.status}</span></div>
           <div class="bar" style="margin:6px 0"><i style="width:${pg.pct}%"></i></div>
           <div class="small muted">${E.ar(pg.done)} من ${E.ar(pg.total)} خطوة${pg.next ? ` · الجاية: ${esc(pg.next.title)}` : ''}</div></div>`; }).join('') : '<div class="small muted">مفيش مشروعات مسجلة.</div>'}</div>`;
-    const stepsDone = (S.bigGoals || []).reduce((a, g) => a + (g.steps || []).filter(x => x.done && x.doneAt && x.doneAt >= d.ms).length, 0);
+    const stepsDone = liveGoals().reduce((a, g) => a + (g.steps || []).filter(x => x.done && x.doneAt && x.doneAt >= d.ms).length, 0);
     const month = `<div class="card"><h2>إنجاز الشهر<span class="sp"></span><span class="small muted">${fmtDate(d.ms)} → النهارده</span></h2>
       <div class="row" style="gap:18px;flex-wrap:wrap"><div><div class="small muted">أهداف اتحركت</div><div style="font-size:20px;font-weight:700">${E.ar(new Set((S.bigGoals || []).filter(g => goalTypeOf(g) === 'goal').filter(g => (g.steps || []).some(x => x.done && x.doneAt && x.doneAt >= d.ms)).map(g => g.id)).size)}</div></div>
       <div><div class="small muted">أيام فيها تسجيل</div><div style="font-size:20px;font-weight:700">${E.ar(new Set(d.monthLogs.map(l => l.date)).size)}</div></div>
@@ -6292,11 +6303,10 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       ${todoBlock(d)}
     </div>
 
-    <div class="card" style="margin-top:14px"><h2>طلب العلم</h2>${kDayCard(d)}</div>
+    <details class="fold" open style="margin-top:14px"><summary>طلب العلم</summary><div class="card">${kDayCard(d)}</div></details>
 
     <div style="margin-top:14px"></div>
-    ${qiyamCard()}
-    ${daySummary(d, plan)}`;
+    <details class="fold" open style="margin-top:14px"><summary>قيام الليل</summary>${qiyamCard()}</details>`;
   };
   /** «المهام» (27 Nov): what has no time. Not done today → tomorrow by itself, marked «من يوم كذا», until done or «الغيها». */
   /** 15 Dec (user): «مهام اليوم» ككارت اتشال — «مفيش مهام النهارده» والجملة اللي تحتها مش نافعين.
@@ -6427,7 +6437,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   V.goals2 = (q) => {
     const archOnly = !!(q && q.get && q.get('a'));
     return `<div class="card" style="margin-bottom:14px"><div class="small">كل هدف كبير يعيش في <strong>الأرشيف</strong>. حين تنقله إلى <strong>هذا الشهر</strong> وتحدد له عدد جلسات في الأسبوع ومدتها، يضعه النظام في جدولك تلقائيًا في الأيام التي فيها متسع. لا تحتاج إدخال مهام يومية بيدك.</div></div>
-    <div class="grid g2">${E.FILES.map(f => { const gs = (S.bigGoals || []).filter(g => g.file === f.id && (!archOnly || g.status !== 'month'));
+    <div class="grid g2">${E.FILES.map(f => { const gs = (S.bigGoals || []).filter(g => g.file === f.id && goalTypeOf(g) === 'goal' && (!archOnly || g.status !== 'month'));
       if (archOnly && !gs.length) return '';
       return `<div class="card" data-s="${f.id}"><h2>${f.name} <span class="tag">${gs.length}</span></h2>
         ${gs.map(g => `<div class="cf ${g.status === 'done' ? 'resolved' : ''}" style="border-inline-start:4px solid ${g.status === 'month' ? f.color : 'var(--line)'}">
@@ -7173,7 +7183,7 @@ ${onceCard}
   // ------------------------------------------------------------- v8: «الأعمال» = personal work + charity, a calm place to grow each field (no money here)
   const bizGoals = (part, itemId) => (S.bigGoals || []).filter(g => goalTypeOf(g) === 'goal' && g.file === part && !g.dev && (itemId ? g.item === itemId : !g.item || !(S.biz || []).some(x => x.id === g.item)));
   function bizTile() {
-    const n = k => (S.biz || []).filter(x => x.part === k).length, gs = (S.bigGoals || []).filter(g => g.file === 'work' || g.file === 'charity'), m = gs.filter(g => g.status === 'month').length;
+    const n = k => (S.biz || []).filter(x => x.part === k).length, gs = liveGoals().filter(g => g.file === 'work' || g.file === 'charity'), m = gs.filter(g => g.status === 'month').length;
     return `<a class="card" data-s="work" href="#file?f=work" style="text-decoration:none;color:inherit"><h2>الأعمال</h2><div class="small muted">الشخصية ${E.ar(n('work'))} مجالات · الخيرية ${E.ar(n('charity'))} مجالات</div><div class="small">${E.ar(gs.length)} هدف تطوير، منها ${E.ar(m)} هذا الشهر</div></a>`;
   }
   /** One goal = its title, then its steps with a tick each, and a box to add a step. */
@@ -7186,7 +7196,7 @@ ${onceCard}
   }
   /** 14 Dec (user): the section at the end of ملف الأعمال الشخصية — write a goal, tick it «تم», and give it steps. */
   function devGoalsCard() {
-    const L = (S.bigGoals || []).filter(g => g.file === 'work' && g.dev);
+    const L = (S.bigGoals || []).filter(g => g.file === 'work' && g.dev && goalTypeOf(g) === 'goal');
     const row = (g, i) => {
       const st = g.steps || [], d = st.filter(x => x.done).length;
       return `<li class="bzg devg${g.done ? ' is-done' : ''}" style="display:block;--gc:${BZ_HUES[i % BZ_HUES.length]}">
@@ -7425,7 +7435,7 @@ ${onceCard}
       : `<div class="dh-helper">مفيش خطوات مكتملة في الأسبوع ده${stuck.length ? ` — ${E.ar(stuck.length)} هدف واقف بلا حركة` : ''}.</div>`}</div>`;
     return `${commitCard}<div class="sec"></div>${goalsCard}<div class="sec"></div><div class="grid g2"><div class="card"><h2>الأوراد (${E.ar(daysSoFar)} أيام حتى الآن)</h2><ul class="list">${aw.map(x => `<li><span style="flex:1">${esc(x.w.title)}</span><span>${E.ar(x.n)}/${E.ar(daysSoFar)}</span></li>`).join('')}</ul></div>
       <div class="card">${(() => { const x = E.sleepStats(S, we < today() ? we : today(), 7); return `<div class="card" data-s="sleep" style="margin-top:14px"><h2>النوم هذا الأسبوع</h2>${x.count ? `<div>النومة الأساسية <bdi dir="ltr">${x.bed}–${x.wake}</bdi> · المجموع ${E.ar(x.total)} ساعة في اليوم · أيام فيها أكتر من نومة ${E.ar(x.naps)} · في الميعاد ${E.ar(x.onTime)}/${E.ar(x.count)}</div><table class="small" style="margin-top:6px"><tbody>${x.rows.map(r => `<tr><td>${E.DAY_NAMES[E.weekday(r.day)]}</td><td>${r.sessions.map(z => `<bdi dir="ltr">${z.from}–${z.to}</bdi>`).join('، ')}</td><td>${D(r.total)}</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">لا سجل نوم هذا الأسبوع.</div>'}</div>`; })()}</div></div>
-      <div class="sec"></div>${V.reports(q)}${reviewCard(q.get('d') || today())}`;
+      <div class="sec"></div>${reviewCard(q.get('d') || today())}`;
   };
   /** «المحاسبة» at the end of the week report: positives, negatives, last week's focus, and next week's focus. */
   function reviewCard(d) {
@@ -8346,7 +8356,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010221';
+    const BUILD = '2027010222';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
