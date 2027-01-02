@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010211</title>
+<title>Life OS · معاينة 2027010212</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1276,7 +1276,7 @@ body.is-preview .top{top:var(--prev-h,0px)}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010211';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010212';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -6150,7 +6150,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <div class="small" style="margin-bottom:8px"><strong>أهداف الشهر:</strong> ${mg.map(g => { const st = goalWeekStats(g); return esc(g.title) + (st.target ? ` (${E.ar(st.done)}/${E.ar(st.target)})` : ''); }).join(' · ') || '—'}</div>
       <div class="wk">${days.map(d => `<div class="wk-day ${d === today() ? 'is-today' : ''}"><div class="wk-h"><a href="#day?d=${d}">${fmtDate(d)}</a></div>${cell(d)}</div>`).join('')}</div>
       <div class="small muted" style="margin-top:8px">الصلوات والوجبات محجوزة ولا تظهر. الألوان حسب الملف: ${E.FILES.map(f => `<span style="color:${f.color}">■</span> ${f.name}`).join(' · ')}</div>
-    </div>`;
+    </div>
+    <div class="card noprint" style="margin-top:14px"><h2>تقرير الأسبوع<span class="sp"></span><a class="btn" href="#report">افتح التقرير</a></h2>
+      <div class="small muted">مراجعة الأسبوع: اللي خلص واللي اتأخر، ووقت كل مجال، ونصيحة واحدة للأسبوع الجاي.</div></div>`;
   };
 
   V.goals2 = (q) => {
@@ -6354,7 +6356,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     </div>`;
   };
   V.files = () => {
-    return `<div class="card" style="margin-bottom:10px"><div class="small">التعليم على المهام من صفحة <a href="#today">اليوم</a>. الحسابات والفلوس في ملف <a href="#file?f=accounts">الحسابات</a>، والمهام والمشتريات في مهام جوجل؛ هنا التطوير بس.</div></div><div class="row noprint" style="margin-bottom:10px"><a class="btn" href="#goals2">أرشيف الأهداف</a><a class="btn" href="#report">تقرير الأسبوع</a></div><div class="grid g3">${E.FILES.filter(f => f.id !== 'charity').map(f => { if (f.id === 'work') return bizTile(); const gs = (S.bigGoals || []).filter(g => g.file === f.id), m = gs.filter(g => g.status === 'month').length;
+    return `<div class="card" style="margin-bottom:10px"><div class="small">التعليم على المهام من صفحة <a href="#today">اليوم</a>. الحسابات والفلوس في ملف <a href="#file?f=accounts">الحسابات</a>، والمهام والمشتريات في مهام جوجل؛ هنا التطوير بس.</div></div><div class="grid g3">${E.FILES.filter(f => f.id !== 'charity').map(f => { if (f.id === 'work') return bizTile(); const gs = (S.bigGoals || []).filter(g => g.file === f.id), m = gs.filter(g => g.status === 'month').length;
       const [ws, we] = E.periodRange('week', today()); const mins = S.logs.filter(l => f.areas.includes(l.area) && l.date >= ws && l.date <= we).reduce((a, l) => a + l.minutes, 0);
       if (f.id === 'accounts') return `<a class="card" href="#file?f=accounts" style="text-decoration:none;color:inherit;border-top:4px solid var(--info)"><h2>الحسابات</h2><div class="small muted">أرصدة بأسعار، والتزامات شهرية، ومشتريات.</div></a>`;
       return `<a class="card" data-s="${f.id}" href="#file?f=${f.id}" style="text-decoration:none;color:inherit"><h2>${f.name}</h2><div class="small muted">${gs.length} أهداف، منها ${m} هذا الشهر</div><div class="small">وقت هذا الأسبوع: ${D(mins)}</div></a>`; }).join('')}
@@ -8049,7 +8051,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010211';
+    const BUILD = '2027010212';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
