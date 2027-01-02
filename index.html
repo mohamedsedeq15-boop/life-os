@@ -1248,7 +1248,7 @@ a.qm-tag{text-decoration:none}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '202701020730';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '202701020755';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -5949,21 +5949,23 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const accIn = v => { const n = +v; return (v == null || v === '' || !isFinite(n)) ? '' : n.toLocaleString('en-US', { maximumFractionDigits: 2 }); };
   const ACC_SRC = 'الذهب: gold-api.com · العملات: er-api.com';
   const accBusy = A => !!A.rfBusy && (Date.now() - A.rfBusy) < 30000; // لو التطبيق اتقفل في نص التحديث الزرار ما يعلقش
-  /** 2 Jan (user): دايرة نصاب الزكاة — صافي اللي ليّا مقابل ٨٥ جرام ذهب عيار ٢١. */
+  /** 2 Jan (user): دايرة نصاب الزكاة — صافي اللي ليّا مقابل النصاب: ٨٥ جم ذهب خالص = ٩٧.١٤ جم عيار ٢١ (دار الإفتاء بتحسب النقود على العيار ٢١). */
+  const NISAB_G21 = 85 / 0.875; // ٨٥ جم خالص بالعيار ٢١ ≈ ٩٧.١٤ جم
   function accZakat(net, P) {
-    const g = +P.g21 || 0, nisab = 85 * g, over = g > 0 && net >= nisab, zakat = over ? net * 0.025 : 0;
+    const g = +P.g21 || 0, nisab = NISAB_G21 * g, over = g > 0 && net >= nisab, zakat = over ? net * 0.025 : 0;
     const pct = g > 0 ? Math.max(0, net / nisab * 100) : 0, shown = Math.min(100, Math.round(pct)), rest = nisab - net;
     const pctTxt = E.ar(Math.max(0, Math.round(pct)));
     const line = !(g > 0) ? `<div class="zr"><span>سجّل سعر جرام الذهب ٢١ الأول</span></div>`
-      : over ? `<div class="zpass">عدّيت النصاب — الزكاة ٢.٥٪ = ${accMoney(zakat)}</div>`
+      : over ? `<div class="zpass">عدّيت النصاب — والزكاة تجب بعد مرور الحول: ٢.٥٪ = ${accMoney(zakat)}</div>`
         : `<div class="zr"><span>باقي للوصول للنصاب</span><b>${accMoney(rest > 0 ? rest : 0)}</b></div>`;
     return `<div class="card zcard${over ? ' over' : ''}" id="acc-zakat">
       <div class="zring" style="--p:${shown}"><span>${pctTxt}٪</span></div>
       <div class="zb">
         <div class="zt">نصاب الزكاة${over ? ' — عدّيته' : ''}</div>
         <div class="zr"><span>الصافي اللي ليّا</span><b>${accMoney(net)}</b></div>
-        <div class="zr"><span>النصاب · ٨٥ جم × ${accMoney(g)}</span><b>${accMoney(nisab)}</b></div>
+        <div class="zr"><span>النصاب · ٩٧.١٤ جم عيار ٢١ × ${accMoney(g)}</span><b>${accMoney(nisab)}</b></div>
         ${line}
+        <div class="small muted" style="margin-top:6px">٨٥ جم خالص = ٩٧.١٤ جم عيار ٢١ بسعر اليوم · أساس تاني: ٥٩٥ جم فضة (اختيار فقهي)</div>
       </div>
     </div>`;
   }
@@ -7751,7 +7753,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202701020730';
+    const BUILD = '202701020755';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
