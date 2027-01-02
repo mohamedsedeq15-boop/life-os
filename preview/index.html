@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010236</title>
+<title>Life OS · معاينة 2027010238</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1308,8 +1308,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .dh-y{font-size:22px;font-weight:700;letter-spacing:-.02em}
 .dh-q{font-size:12px;color:var(--muted)}
 .kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.kpi .k{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:center;min-width:0}
-.kpi .k b{display:block;font-size:20px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.kpi .k{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 8px 10px;text-align:center;min-width:0}
+.kpi .k b{display:block;font-size:32px;font-weight:700;line-height:1.1;margin:0 0 7px;font-variant-numeric:tabular-nums;letter-spacing:0}
 .kpi .k span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dhead-mid{display:flex;align-items:center;gap:14px;margin:14px 0 12px}
 .dhead-mid .ring{width:66px;height:66px;flex:none;font-size:15px}
@@ -1333,8 +1333,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .achvcard .achv{gap:12px;align-items:center;min-width:0}
 .prio .list li{min-height:36px;padding:4px 0}
 @media(max-width:760px){
-  .kpi{grid-template-columns:repeat(3,1fr)}
-  .kpi .k b{font-size:18px}
+  .kpi{grid-template-columns:repeat(3,1fr);gap:7px}
+  .kpi .k b{font-size:31px}
   .kpi .k span{font-size:10px}
   .dh-y{font-size:20px}
   .pseg{position:sticky;top:0;z-index:26;background:var(--bg);padding:8px 0 6px;margin:-2px 0 10px;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
@@ -1545,7 +1545,7 @@ textarea{height:auto;padding:8px 10px;line-height:1.6}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010236';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010238';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -6342,6 +6342,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <textarea data-a="rev" data-k="${k}" rows="3" style="width:100%" placeholder="اكتب مراجعة الفترة هنا — بتتحفظ لوحدها">${esc(r && r.note || '')}</textarea>
       ${r && r.at ? `<div class="small muted" style="margin-top:4px">آخر حفظ: ${fmtDate(r.at.slice(0, 10))}</div>` : ''}</div>`;
   }
+  // 2 Jan (user): أرقام صف الأرقام باللاتيني — العربي «٥» دايرة و«٠» نقطة فبيتلخبطوا في حجم صغير
+  const num = n => String(n);
   function planHead(y) {
     const live = devGoals();
     const liveCount = live.length;
@@ -6365,11 +6367,11 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return `<div class="card plan-head">
       <div class="dhead-top"><div><span class="small muted">خطة</span> <b class="dh-y">${E.ar(y)}</b></div><span class="dh-q">الربع ${['الأول','الثاني','الثالث','الرابع'][q - 1]} · ${PLAN_QNAMES[q - 1]}</span><span style="flex:1"></span>${yLinks}</div>
       <div class="kpi">
-        <div class="k"><b>${noData ? '—' : E.ar(liveCount)}</b><span>أهداف</span></div>
-        <div class="k"><b>${noData ? '—' : E.ar(pjCount)}</b><span>مشروعات</span></div>
-        <div class="k"><b>${noData ? '—' : E.ar(openTasks)}</b><span>مهام مفتوحة</span></div>
-        <div class="k"><b>${noData || pct == null ? '—' : E.ar(pct) + '٪'}</b><span>نسبة الإنجاز</span></div>
-        <div class="k"><b>${noData ? '—' : E.ar(commit) + '٪'}</b><span>التزام الأوراد</span></div>
+        <div class="k"><b>${noData ? '—' : num(liveCount)}</b><span>أهداف</span></div>
+        <div class="k"><b>${noData ? '—' : num(pjCount)}</b><span>مشروعات</span></div>
+        <div class="k"><b>${noData ? '—' : num(openTasks)}</b><span>مهام مفتوحة</span></div>
+        <div class="k"><b>${noData || pct == null ? '—' : num(pct) + '%'}</b><span>نسبة الإنجاز</span></div>
+        <div class="k"><b>${noData ? '—' : num(commit) + '%'}</b><span>التزام الأوراد</span></div>
       </div>
       <div class="dhead-mid">
         <div class="ring ${pct == null ? 'off' : ''}" style="--p:${pct || 0}"><span>${pct == null ? '—' : E.ar(pct) + '٪'}</span></div>
@@ -8597,7 +8599,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010236';
+    const BUILD = '2027010238';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
