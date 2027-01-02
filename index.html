@@ -625,7 +625,9 @@ body{
 .zring>span.xl{font-size:9.5px}
 .zb{flex:1;min-width:0;font-size:12.5px;color:var(--ink2)}
 .zb .zt{font-weight:700;color:var(--ink);font-size:13.5px;margin-bottom:4px}
-.zb .zr{display:flex;justify-content:space-between;gap:10px;margin-top:3px}
+.zb .zr{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:1px 10px;margin-top:3px}
+.zb .zr>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.zb .zr>b{flex:0 0 auto;margin-inline-start:auto}
 .zb b{font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
 .zb .zpass{margin-top:7px;padding:5px 9px;border-radius:9px;background:color-mix(in srgb,var(--ok) 13%,var(--panel2));color:var(--ok);font-weight:700}
 .zb .hawl{margin-top:9px}
@@ -1256,7 +1258,7 @@ a.qm-tag{text-decoration:none}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '202701020810';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '202701020825';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -2135,7 +2137,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     L.push(`التقرير ${label}: ${from} إلى ${to}`);
     L.push(`الإنجاز الحقيقي (وقت مسجل كإنجاز فعلي): ${fmtDur(a.actual.achievement)}`);
     L.push(`الالتزام بالخطة: ${a.adherence == null ? 'لا توجد مهام مخططة بعد' : Math.round(a.adherence * 100) + '% (' + fmtDur(a.doneTaskMin) + ' من ' + fmtDur(a.plannedTaskMin) + ')'}`);
-    L.push('توزيع الوقت المنفذ:'); for (const [k, v] of Object.entries(a.actual)) if (v) L.push(`  • ${CATS[k]}: ${fmtDur(v)} (المخطط ${fmtDur(a.planned[k] || 0)})`);
+    L.push('توزيع الوقت المنفذ:'); for (const [k, v] of Object.entries(a.actual)) if (v) L.push(`  • ${CATS[k] || 'غير مصنّف'}: ${fmtDur(v)} (المخطط ${fmtDur(a.planned[k] || 0)})`);
     L.push('تقدم الأهداف:'); for (const gl of a.goals) L.push(`  • ${gl.name}: ${gl.hasData ? fmtDur(gl.actual) + ' من ' + fmtDur(gl.target) + (gl.actual < gl.min ? ' ⚠️ تحت الحد الأدنى' : '') : 'لا توجد سجلات بعد (المستهدف ' + fmtDur(gl.target) + ')'}`);
     const pj = a.projects.filter(p => p.minutes || p.milestones.length); if (pj.length) { L.push('المشروعات:'); for (const p of pj) L.push(`  • ${p.name}: ${fmtDur(p.minutes)}${p.milestones.length ? ` · مراحل ${p.done}/${p.milestones.length}` : ''}`); }
     L.push(`الوقت الضائع (غير مخطط ومسجل): ${fmtDur(a.wasted)} · وقت يقظة غير مسجل تقديريًا: ${fmtDur(a.untracked)}`);
@@ -2171,7 +2173,7 @@ window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62bl
     if (has('وقتي', 'يذهب')) {
       const w = analyze(state, ws, we, day), tot = Object.values(w.actual).reduce((x, y) => x + y, 0);
       if (!tot) return 'لم تسجل أي نشاط هذا الأسبوع بعد، فلا أستطيع أن أقول أين يذهب وقتك. استخدم «تسجيل نشاط».';
-      return 'هذا الأسبوع حسب سجلاتك: ' + Object.entries(w.actual).filter(([, v]) => v).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${CATS[k]} ${fmtDur(v)} (${Math.round(v / tot * 100)}%)`).join('، ') + '.';
+      return 'هذا الأسبوع حسب سجلاتك: ' + Object.entries(w.actual).filter(([, v]) => v).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${CATS[k] || 'غير مصنّف'} ${fmtDur(v)} (${Math.round(v / tot * 100)}%)`).join('، ') + '.';
     }
     if (has('المشروع العلمي', 'الدكتوراة')) {
       const phd = Object.values(state.projects).find(p => p.name === 'المشروع العلمي');
@@ -7747,12 +7749,13 @@ ${onceCard}
     } catch (e) { history.replaceState(null, '', location.pathname + location.search + '#today'); toast('الرابط ده مش سليم'); }
     render(); return true;
   }
-  window.addEventListener('hashchange', () => { if (takeProducts() || takePricing() || takeStudents() || takePlan()) return; if (location.hash === '#sync') { history.replaceState(null, '', location.pathname + location.search + '#today'); render(); syncCalendarLive(); } else render(); });
+  window.addEventListener('hashchange', () => { if (!S) return; if (takeProducts() || takePricing() || takeStudents() || takePlan()) return; if (location.hash === '#sync') { history.replaceState(null, '', location.pathname + location.search + '#today'); render(); syncCalendarLive(); } else render(); });
   window.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
   // ------------------------------------------------------------- shell
   function updateSaveBadge() { const b = $('#savebadge'); if (b) { b.className = 'pill ' + (Store.error ? 'bad' : 'ok'); b.textContent = Store.error || 'محفوظ'; } }
   function render() {
+    if (!S) return; // 2 Jan: مفيش حالة = مفيش رسم؛ قبل كده كان بيطلع «تعذر عرض القسم» TypeError
     while (charts.length) charts.pop().destroy();
     const r = route(), q = new URLSearchParams(location.hash.split('?')[1] || ''), sec = SECTIONS.find(s => s[0] === r) || SECTIONS[0];
     const navOn = MAIN.some(m => m[0] === sec[0]) ? sec[0] : sec[0] === 'month' ? 'plan' : sec[0] === 'goals2' || sec[0] === 'report' || sec[0] === 'file' || sec[0] === 'appts' || ['quran', 'qmap', 'qmapall', 'qhizb', 'qlearn', 'qdrill', 'phd', 'books', 'work', 'projects', 'family', 'health', 'ideas'].includes(sec[0]) ? 'files' : sec[0] === 'day' ? 'today' : sec[0] === 'reports' || sec[0] === 'time' ? 'report' : 'today';
@@ -7787,7 +7790,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202701020810';
+    const BUILD = '202701020825';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
