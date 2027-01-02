@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010224</title>
+<title>Life OS · معاينة 2027010225</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1414,7 +1414,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010224';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010225';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -4687,6 +4687,20 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     S.goalTypesV1 = { habits: h, appts: a, goals: k, at: today() };
     save();
   }
+  /** 2 Jan (user): الأهداف الشغالة اللي كانت متأرشفة من النسخة القديمة — ترقية مرة واحدة،
+   *  والحسابات والأعمال (شغل معيار/دارس/خارجي) تفضل في الأرشيف زي ما هي. */
+  const PROMOTE_V1 = ['الدكتوراه', 'الجواهر', 'قراءة', 'ضبط الوجبات', 'كورس التسريبات', 'الأشخاص'];
+  function promoteArchivedGoals() {
+    if (S.promoteV1) return;
+    let n = 0; const moved = [];
+    for (const g of (S.bigGoals || [])) {
+      if (g.status !== 'archive' || goalTypeOf(g) !== 'goal') continue;
+      const t = g.title || '';
+      if (PROMOTE_V1.some(k => t.includes(k))) { g.status = 'month'; n++; moved.push(t); }
+    }
+    S.promoteV1 = { n, moved, at: today() };
+    save();
+  }
   /** اللي خلص النهارده بالاسم — أوراد ومواعيد وخطوات. */
   function doneToday(d) {
     const log = (S.awradLog || {})[d] || {};
@@ -5872,9 +5886,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         return `<div class="small muted" style="margin:10px 0 4px"><b>${lbl}</b> · ${E.ar(sub.length)}</div>` + sub.map(g => { const subs = g.steps || [], dn = subs.filter(x => x.done).length;
         const fc = fileColor(g.file);
         return `<div class="pgoal"><div class="pg-h"><span class="ftag" style="border-color:${fc};color:${fc}">${esc((allFiles().find(f => f.id === g.file) || {}).name || '')}</span><b style="flex:1">${esc(g.title)}</b>${subs.length ? `<span class="tag">${E.ar(dn)}/${E.ar(subs.length)}</span>` : ''}
-          <button class="btn sm ghost danger noprint" data-a="plan-gdel" data-id="${g.id}" aria-label="حذف الهدف">${ic('x')}</button></div>
+          <button class="kdel noprint" data-a="plan-gdel" data-id="${g.id}" aria-label="حذف الهدف">${ic('x')}</button></div>
           ${subs.map(x => `<div class="prow sub${x.done ? ' on' : ''}"><button class="tick${x.done ? ' on' : ''}" data-a="plan-gtick" data-g="${g.id}" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button><span class="px">${esc(x.title)}</span>
-            <button class="btn sm ghost danger noprint" data-a="plan-gstep-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">${ic('x')}</button></div>`).join('')}
+            <button class="kdel noprint" data-a="plan-gstep-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">${ic('x')}</button></div>`).join('')}
           ${kidsOf(g.id).map(k => `<div class="prow sub"><span class="px small">↳ ${esc(k.title)} <span class="muted">${k.m ? '· شهر ' + E.ar(k.m) : ''}${k.w ? ' · أسبوع ' + fmtDate(k.w) : ''}</span></span></div>`).join('')}
           <form class="pform sub noprint" data-form="plan-sub" data-g="${g.id}"><label class="f"><input type="text" name="title" placeholder="＋ هدف صغير" required></label><button class="btn sm">${ic('plus')}</button></form>
         </div>`; }).join(''); }).join('') : '<div class="muted small" style="margin-top:6px">مفيش أهداف جارية في «هذا الشهر». حوّل هدف من الأرشيف أو اكتب واحد فوق.</div>'}
@@ -8347,6 +8361,7 @@ ${onceCard}
   function updateSaveBadge() { const b = $('#savebadge'); if (b) { b.className = 'pill ' + (Store.error ? 'bad' : 'ok'); b.textContent = Store.error || 'محفوظ'; } }
   function render() {
     migrateGoalTypes();
+    promoteArchivedGoals();
     if (!S) return; // 2 Jan: مفيش حالة = مفيش رسم؛ قبل كده كان بيطلع «تعذر عرض القسم» TypeError
     while (charts.length) charts.pop().destroy();
     const r = route(), q = new URLSearchParams(location.hash.split('?')[1] || ''), sec = SECTIONS.find(s => s[0] === r) || SECTIONS[0];
@@ -8382,7 +8397,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010224';
+    const BUILD = '2027010225';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
