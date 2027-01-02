@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010223</title>
+<title>Life OS · معاينة 2027010224</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1340,6 +1340,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 }
 
 
+
+/* --- P6: knowledge branches read as a tree; quiet delete icon; domain colours --- */
+.kbr-b{position:relative;margin:6px 0 4px;padding-inline-start:16px;display:grid;gap:2px}
+.kbr-b::before{content:'';position:absolute;inset-inline-start:6px;top:2px;bottom:8px;width:1px;background:var(--line2);opacity:.7}
+.krow{position:relative}
+.krow::before{content:'';position:absolute;inset-inline-start:-10px;top:50%;width:8px;height:1px;background:var(--line2);opacity:.7}
+.kbr-h{padding:4px 0}
+.kbr[open]{margin-bottom:2px}
+.kdel{width:22px;height:22px;min-width:22px;border:0!important;background:none!important;color:var(--muted);opacity:.55;display:grid;place-items:center;padding:0}
+.kdel:hover,.kdel:focus-visible{opacity:1;color:var(--bad);background:none!important}
+.kdel .ic{width:15px;height:15px}
+.kbr-h .kv{font-size:11px;color:var(--muted);font-weight:600}
+.ftag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;border:1px solid;border-radius:99px;padding:1px 8px;background:transparent}
 /* --- P5: foldable sections on اليوم --- */
 .fold{border:0;margin:0}
 .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted);padding:6px 2px}
@@ -1401,7 +1414,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010223';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010224';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -5857,7 +5870,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       ${G.length ? [['main', 'أهداف رئيسية'], ['support', 'أهداف مساندة'], ['', 'باقي الأهداف']].map(([k, lbl]) => {
         const sub = G.filter(g => (g.kind || '') === k); if (!sub.length) return '';
         return `<div class="small muted" style="margin:10px 0 4px"><b>${lbl}</b> · ${E.ar(sub.length)}</div>` + sub.map(g => { const subs = g.steps || [], dn = subs.filter(x => x.done).length;
-        return `<div class="pgoal"><div class="pg-h"><b>${esc(g.title)}</b>${subs.length ? `<span class="tag">${E.ar(dn)}/${E.ar(subs.length)}</span>` : ''}
+        const fc = fileColor(g.file);
+        return `<div class="pgoal"><div class="pg-h"><span class="ftag" style="border-color:${fc};color:${fc}">${esc((allFiles().find(f => f.id === g.file) || {}).name || '')}</span><b style="flex:1">${esc(g.title)}</b>${subs.length ? `<span class="tag">${E.ar(dn)}/${E.ar(subs.length)}</span>` : ''}
           <button class="btn sm ghost danger noprint" data-a="plan-gdel" data-id="${g.id}" aria-label="حذف الهدف">${ic('x')}</button></div>
           ${subs.map(x => `<div class="prow sub${x.done ? ' on' : ''}"><button class="tick${x.done ? ' on' : ''}" data-a="plan-gtick" data-g="${g.id}" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button><span class="px">${esc(x.title)}</span>
             <button class="btn sm ghost danger noprint" data-a="plan-gstep-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">${ic('x')}</button></div>`).join('')}
@@ -8368,7 +8382,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010223';
+    const BUILD = '2027010224';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
