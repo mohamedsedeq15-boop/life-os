@@ -1380,6 +1380,9 @@ b,strong{font-weight:600}
 .btn.danger{background:transparent;border-color:color-mix(in srgb,var(--bad) 34%,var(--line2));color:var(--bad);font-weight:600}
 .btn.danger:hover{background:color-mix(in srgb,var(--bad) 8%,var(--panel))}
 .btn:disabled,.btn[disabled]{opacity:.5;pointer-events:none}
+:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px;border-radius:8px}
+.btn:focus-visible{outline-offset:2px}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:0;border-color:var(--accent)}
 .linkbtn{background:none;border:0;color:var(--info);font-size:var(--fs-sm);padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 input,select,textarea{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-size:14px}
 textarea{height:auto;padding:8px 10px;line-height:1.6}
@@ -4095,7 +4098,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     document.querySelectorAll('details[data-qm-s]').forEach(x => { x.hidden = false; }); }
 
   // ------------------------------------------------------------ events
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => {
     const t = e.target.closest('[data-qm]'); if (!t) return; const a = t.dataset.qm, { state: S, save, render, toast } = L();
     if (a === 'lv') { e.preventDefault(); e.stopPropagation(); const q = +t.dataset.q, v = M.setLevel(S, q, t.dataset.lv); save();
       document.querySelectorAll(`.qm-lv button[data-q="${q}"]`).forEach(b => { const on = b.dataset.lv === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -4239,12 +4242,12 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     </div>`;
   }
 
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => {
     const t = e.target.closest('[data-gt]'); if (!t || t.tagName === 'INPUT') return;
     const a = t.dataset.gt;
     if (a === 'connect') connect();
     else if (a === 'refresh') refresh(false);
-    else if (a === 'del') { const it = St().items.find(x => x.id === t.dataset.id); if (it && confirm('تمسح «' + it.title + '» من مهام جوجل؟')) del(t.dataset.id); }
+    else if (a === 'del') { const it = St().items.find(x => x.id === t.dataset.id); if (it && await ask('تمسح «' + it.title + '» من مهام جوجل؟')) del(t.dataset.id); }
     else if (a === 'later') { showLater = !showLater; repaint(); }
   });
   document.addEventListener('change', e => { const t = e.target.closest('[data-gt="chk"]'); if (t) setDone(t.dataset.id, t.checked); });
@@ -4406,12 +4409,12 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <button class="btn sm" style="margin-top:6px" data-a="instinct-copy">انسخ الكلام</button>`}
     </div>`;
   }
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => {
     const t = e.target.closest('[data-a^="instinct-"]'); if (!t) return;
     const a = t.dataset.a; e.stopPropagation();
     if (a === 'instinct-on') connect();
     else if (a === 'instinct-sync') sync(true);
-    else if (a === 'instinct-off') { if (confirm('توقّف تحديث تقويم Life OS؟ (التقويم نفسه هيفضل في جوجل، تقدر تمسحه من هناك)')) { St().on = false; L().save(); L().render(); } }
+    else if (a === 'instinct-off') { if (await ask('توقّف تحديث تقويم Life OS؟ (التقويم نفسه هيفضل في جوجل، تقدر تمسحه من هناك)')) { St().on = false; L().save(); L().render(); } }
     else if (a === 'instinct-copy') { const x = document.querySelector('#instinct-say'); if (x && navigator.clipboard) navigator.clipboard.writeText(x.textContent).then(() => L().toast('اتنسخ ✓'), () => L().toast('انسخه بإيدك')); }
   }, true);
 
@@ -4791,6 +4794,19 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     S.businessArchiveV1 = { archived: n, at: today() };
     save();
   }
+  /** 2 Jan (user): الأهداف اللي من غير ربع تتسند للربع الحالي مرة واحدة، عشان الكارت والخطة يتفقوا. */
+  function assignQuarterV1() {
+    if (S.quarterAssignV1) return;
+    const q = quarterOf(today()), y = planYear();
+    let n = 0;
+    for (const g of (S.bigGoals || [])) {
+      if (!devGoal(g) || g.status === 'archive') continue;
+      if (g.q && g.year) continue;
+      g.q = g.q || q; g.year = g.year || y; n++;
+    }
+    S.quarterAssignV1 = { q, y, n, at: today() };
+    save();
+  }
   /** اللي خلص النهارده بالاسم — أوراد ومواعيد وخطوات. */
   function doneToday(d) {
     const log = (S.awradLog || {})[d] || {};
@@ -4837,6 +4853,16 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const f = m.querySelector('input,select,textarea,button:not(.mx)'); if (f) f.focus();
   }
   function closeModal() { const m = $('#modal'); if (m) m.remove(); }
+  /** 2 Jan (user): تأكيد الحذف بشكل التطبيق، مش نافذة المتصفح. */
+  function ask(msg, okLabel) {
+    return new Promise(res => {
+      modal(`<h2>تأكيد</h2><div class="small muted" style="margin-bottom:14px;line-height:1.8">${esc(msg)}</div>
+        <div class="row" style="gap:8px"><button class="btn danger" id="ask-yes">${esc(okLabel || 'أيوه، كمّل')}</button><span style="flex:1"></span><button class="btn ghost" id="ask-no">إلغاء</button></div>`, m => {
+        m.querySelector('#ask-no').onclick = () => { closeModal(); res(false); };
+        m.querySelector('#ask-yes').onclick = () => { closeModal(); res(true); };
+      });
+    });
+  }
   function download(name, text, type) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
@@ -6259,7 +6285,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     for (const d of E.range(E.addDays(d0, -6), d0)) { const lg = (S.awradLog || {})[d] || {}; for (const w of (S.awrad || [])) { if (w.days && !w.days.includes(E.weekday(d))) continue; tot++; if (lg[w.id]) hit++; } }
     const commit = tot ? Math.round(hit * 100 / tot) : 0;
     const qs = [1, 2, 3, 4].map(n => {
-      const gl = live.filter(g => +g.q === n);
+      const anyQ = live.some(g => g.q);
+      const gl = live.filter(g => anyQ ? +g.q === n : n === q);
       const st = gl.reduce((a, g) => a + (g.steps || []).length, 0), dn = gl.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0);
       return { n, cnt: gl.length, pct: st ? Math.round(dn * 100 / st) : null };
     });
@@ -6338,7 +6365,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const next = `<div class="card"><h2>أهم الخطوات القادمة</h2>${d.openSteps.length ? `<ul class="list">${d.openSteps.slice(0, 6).map(x => `<li><span style="flex:1">${esc(x.t)}</span><span class="small muted">${esc(x.src)}</span></li>`).join('')}</ul>` : '<div class="small muted">مفيش خطوات مفتوحة.</div>'}</div>`;
     const domains = `<div class="card"><h2>المجالات الستة</h2><div class="grid g3">${DASH_DOMAINS.map(([name, files]) => {
       const gs = liveGoals().filter(g => files.includes(g.file)), pj = d.pjs.filter(p => files.includes((dashGoalOf(p) || {}).file));
-      return `<div class="dtile" style="border-inline-start:4px solid ${dashFile(files[0]).color}"><div><b>${name}</b></div><div class="small muted">${E.ar(gs.length)} هدف · ${E.ar(pj.length)} مشروع</div><div class="small muted">${(() => { const gl = gs, st = gl.reduce((a, g) => a + (g.steps || []).length, 0), dn = gl.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0); return st ? `${E.ar(dn)} من ${E.ar(st)} خطوة` : 'مفيش خطوات مسجلة'; })()}</div></div>`; }).join('')}</div></div>`;
+      return `<div class="dtile" style="border-inline-start:4px solid ${dashFile(files[0]).color}"><div><b>${name}</b></div><div class="small muted">${(() => { const devN = gs.filter(devGoal).length, bizN = gs.length - devN; if (!devN && bizN) return `${E.ar(bizN)} أهداف في ملفها — مش في تبويب الأهداف`; return `${E.ar(devN)} هدف · ${E.ar(pj.length)} مشروع`; })()}</div><div class="small muted">${(() => { const gl = gs, st = gl.reduce((a, g) => a + (g.steps || []).length, 0), dn = gl.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0); return st ? `${E.ar(dn)} من ${E.ar(st)} خطوة` : 'مفيش خطوات مسجلة'; })()}</div></div>`; }).join('')}</div></div>`;
     const pjs = `<div class="card"><h2>المشروعات<span class="sp"></span><a class="small noprint" href="#file?f=projects">التفاصيل</a></h2>
       ${d.pjs.length ? d.pjs.slice().sort((a, b) => (a.status === 'active' ? 0 : 1) - (b.status === 'active' ? 0 : 1)).slice(0, 4).map(p => { const pg = E.projProgress(p), g = dashGoalOf(p), f = g ? dashFile(g.file) : dashFile('');
         return `<div class="pgoal"><div class="pg-h"><span class="tag" style="border-color:${f.color};color:${f.color}">${esc(f.name)}</span><b style="flex:1">${esc(p.title)}</b><span class="small muted">${DASH_PJ[p.status] || p.status}</span></div>
@@ -7942,8 +7969,8 @@ ${onceCard}
     _lpT = setTimeout(() => { _lpFired = true; kItemMenu(idEl.dataset.id); }, 400); }, true);
   document.addEventListener('pointermove', e => { if (_lpT && (Math.abs((e.clientX || 0) - _lpX) > 12 || Math.abs((e.clientY || 0) - _lpY) > 12)) clearTimeout(_lpT); }, true);
   ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(_lpT), true));
-  document.addEventListener('click', e => { if (_lpFired) { _lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => { if (_lpFired) { _lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('click', async e => {
     const t = e.target.closest('[data-a]'); if (!t) return;
     const a = t.dataset.a;
     if (t.tagName === 'INPUT' || t.tagName === 'SELECT') return;
@@ -7961,7 +7988,7 @@ ${onceCard}
         const d = t.dataset.d, plan = E.currentPlan(S, d), b = plan && plan.blocks.find(x => x.id === t.dataset.b); if (!b) { closeModal(); break; }
         const v = t.dataset.v, to = v === 'to' ? t.dataset.to : v === 'date' ? ($('#blk-date') || {}).value : null;
         if (v === 'date' && (!to || to <= d)) { toast('اختار يوم بعد ' + fmtDate(d)); break; }
-        if (v === 'forever' && !confirm('«' + b.title + '» مش هتظهر تاني. متأكد؟')) break;
+        if (v === 'forever' && !await ask('«' + b.title + '» مش هتظهر تاني. متأكد؟')) break;
         try { E.dropBlock(S, d, b, { to, forever: v === 'forever' }); } catch (err) { toast(err.message); break; }
         closeModal(); save(); render(); toast(to ? `اتأجلت لـ ${fmtDate(to)} ✓` : v === 'forever' ? 'اتمسحت خالص ✓ (تقدر ترجعها من تحت الجدول)' : 'اتمسحت من اليوم ✓ (تقدر ترجعها من تحت الجدول)'); break;
       }
@@ -7980,7 +8007,7 @@ ${onceCard}
       case 'go-week': location.hash = 'week?d=' + t.dataset.d; break;
       case 'gen-week': { let c = 0; for (const d of E.range(t.dataset.d, E.addDays(t.dataset.d, 6))) if (d >= today() && !E.currentPlan(S, d)) { E.savePlan(S, d, E.planDay(S, d, { today: today() }), 'خطة الأسبوع'); c++; } save(); render(); toast(c ? `وُلدت ${c} خطط` : 'كل الأيام المتبقية لها خطط'); break; }
       case 'del-log': { const i = S.logs.findIndex(l => l.id === t.dataset.id); if (i >= 0) { const l = S.logs[i]; S.logs.splice(i, 1); if (l.instance && S.taskStatus[l.instance]) { const st = S.taskStatus[l.instance]; st.minutes = Math.max(0, (st.minutes || 0) - l.minutes); if (l.complete || st.done) st.done = false; } save(); render(); } break; }
-      case 'del-task': { const tk = S.tasks.find(x => x.id === t.dataset.id); if (tk && confirm('أشيل المهمة «' + tk.title + '»؟ سجل إنجازها القديم هيفضل محفوظ.')) { S.tasks = S.tasks.filter(x => x.id !== t.dataset.id); save(); render(); } break; }
+      case 'del-task': { const tk = S.tasks.find(x => x.id === t.dataset.id); if (tk && await ask('أشيل المهمة «' + tk.title + '»؟ سجل إنجازها القديم هيفضل محفوظ.')) { S.tasks = S.tasks.filter(x => x.id !== t.dataset.id); save(); render(); } break; }
       case 'quarter': quarterDialog(t.dataset.id); break;
       case 'resolve': { const c = E.resolveConflict(S, t.dataset.id, t.dataset.o); save(); render(); toast('سُجل قرارك' + (S.outbox.some(o => o.payload && o.payload.conflict === c.key) ? '، واقتراح تعديل التقويم ينتظر موافقتك' : '')); break; }
       case 'ob-reject': { const o = S.outbox.find(x => x.id === t.dataset.id); o.status = 'rejected'; save(); render(); break; }
@@ -7990,7 +8017,7 @@ ${onceCard}
       case 'sync-live': syncLive(); break;
       case 'drive-backup': backupNow(); break;
       case 'backup': download(`life-os-backup-${today()}.json`, JSON.stringify(S, null, 1), 'application/json'); break;
-      case 'reset': if (confirm('سيُمسح كل ما سجلته في هذا المتصفح. هل نزّلت نسخة احتياطية؟')) { Store.flush(E.bootstrap(null, SNAP)).then(() => location.reload()); } break;
+      case 'reset': if (await ask('سيُمسح كل ما سجلته في هذا المتصفح. هل نزّلت نسخة احتياطية؟')) { Store.flush(E.bootstrap(null, SNAP)).then(() => location.reload()); } break;
       case 'theme': { const r = document.documentElement, cur = r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); r.dataset.theme = cur === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('lifeos-theme', r.dataset.theme); } catch (e) { } render(); break; }
       case 'rep-print': window.print(); break;
       case 'rep-txt': download(`life-os-report-${today()}.txt`, window.__lastReport.text); break;
@@ -8004,9 +8031,9 @@ ${onceCard}
       case 'sleep-del': E.delSleep(S, today(), t.dataset.id); save(); render(); break;
       case 'st-up': E.moveStep(S, t.dataset.p, t.dataset.s, -1); save(); render(); break;
       case 'st-dn': E.moveStep(S, t.dataset.p, t.dataset.s, 1); save(); render(); break;
-      case 'st-del': { const p = (S.sciProjects || []).find(x => x.id === t.dataset.p), st = p && p.steps.find(x => x.id === t.dataset.s); if (st && confirm('حذف الخطوة «' + st.title + '»؟')) { p.steps = p.steps.filter(x => x !== st); save(); render(); } break; }
+      case 'st-del': { const p = (S.sciProjects || []).find(x => x.id === t.dataset.p), st = p && p.steps.find(x => x.id === t.dataset.s); if (st && await ask('حذف الخطوة «' + st.title + '»؟')) { p.steps = p.steps.filter(x => x !== st); save(); render(); } break; }
       case 'st-today': { const p = (S.sciProjects || []).find(x => x.id === t.dataset.p), st = p && p.steps.find(x => x.id === t.dataset.s); if (st) { st.when = 'day'; save(); render(); } break; }
-      case 'pj-del': { const p = (S.sciProjects || []).find(x => x.id === t.dataset.p); if (p && confirm('أشيل المشروع «' + p.title + '»؟ الهدف المرتبط بيه هيفضل في الأرشيف بخطواته وسجله.')) { S.sciProjects = S.sciProjects.filter(x => x !== p); const g = S.bigGoals.find(x => x.id === p.goalId); if (g) { g.status = 'archive'; g.projectRef = null; E.syncGoalTasks(S); } save(); render(); toast('المشروع اتشال، والهدف فضل في الأرشيف'); } break; }
+      case 'pj-del': { const p = (S.sciProjects || []).find(x => x.id === t.dataset.p); if (p && await ask('أشيل المشروع «' + p.title + '»؟ الهدف المرتبط بيه هيفضل في الأرشيف بخطواته وسجله.')) { S.sciProjects = S.sciProjects.filter(x => x !== p); const g = S.bigGoals.find(x => x.id === p.goalId); if (g) { g.status = 'archive'; g.projectRef = null; E.syncGoalTasks(S); } save(); render(); toast('المشروع اتشال، والهدف فضل في الأرشيف'); } break; }
       case 'qy-done': { const q = qiyamCur(), h = String(t.dataset.h);
         q.done[h] = !q.done[h];
         if (q.done[1] && q.done[2]) {
@@ -8037,23 +8064,23 @@ ${onceCard}
         if (st) { E.checkGoalStep(S, g.id, st.id, !st.done); save(); render(); } break; }
       case 'plan-gstep-del': E.delGoalStep(S, t.dataset.g, t.dataset.id); save(); render(); break;
       case 'plan-gdel': { const g = (S.bigGoals || []).find(x => x.id === t.dataset.id);
-        if (g && confirm('أشيل الهدف «' + g.title + '» من «هذا الشهر»؟ بيرجع الأرشيف مش بيتمسح.')) { g.status = 'archive'; save(); render(); toast('رجع الأرشيف'); } break; }
-      case 'gs-del': { const g = (S.bigGoals || []).find(x => x.id === t.dataset.g), st = g && (g.steps || []).find(x => x.id === t.dataset.id); if (st && confirm('أشيل الخطوة «' + st.title + '»؟' + (st.done ? ' الخطوة دي متعلمة خلصت، وسجلها هيتشال.' : ''))) { E.delGoalStep(S, t.dataset.g, t.dataset.id); save(); render(); } break; }
-      case 'bz-del': { const it = (S.biz || []).find(x => x.id === t.dataset.id); if (it && confirm('أمسح مجال «' + it.title + '»؟ أهدافه هتفضل في «أهداف عامة».')) { E.delBizItem(S, it.id); save(); render(); } break; }
+        if (g && await ask('أشيل الهدف «' + g.title + '» من «هذا الشهر»؟ بيرجع الأرشيف مش بيتمسح.')) { g.status = 'archive'; save(); render(); toast('رجع الأرشيف'); } break; }
+      case 'gs-del': { const g = (S.bigGoals || []).find(x => x.id === t.dataset.g), st = g && (g.steps || []).find(x => x.id === t.dataset.id); if (st && await ask('أشيل الخطوة «' + st.title + '»؟' + (st.done ? ' الخطوة دي متعلمة خلصت، وسجلها هيتشال.' : ''))) { E.delGoalStep(S, t.dataset.g, t.dataset.id); save(); render(); } break; }
+      case 'bz-del': { const it = (S.biz || []).find(x => x.id === t.dataset.id); if (it && await ask('أمسح مجال «' + it.title + '»؟ أهدافه هتفضل في «أهداف عامة».')) { E.delBizItem(S, it.id); save(); render(); } break; }
       case 'gw-open': whatIsIt(); break;
       case 'type-pick': { const k = t.dataset.t; closeModal(); if (k === 'goal') goalWizard(); else if (k === 'habit') document.querySelector('[data-a="wird-new"]')?.click() || (location.hash = '#file?f=worship'); else dayAddDialog(today()); break; }
       case 'plan-promote-one': { const g = (S.bigGoals || []).find(x => x.id === t.dataset.id); if (g) { g.status = 'month'; save(); render(); toast('بقى في «هذا الشهر»'); } break; }
       case 'cg-open': childGoalDialog(t.dataset.id, t.dataset.mode || 'm'); break;
-      case 'g-arch': { const g = (S.bigGoals || []).find(x => x.id === t.dataset.id); if (g && confirm('أنقل «' + g.title + '» للأرشيف؟ بياناته وخطواته وسجله بيفضلوا محفوظين.')) { g.status = 'archive'; g.archivedAt = nowStamp(); E.syncGoalTasks(S); save(); render(); toast('اتنقل للأرشيف'); } break; }
+      case 'g-arch': { const g = (S.bigGoals || []).find(x => x.id === t.dataset.id); if (g && await ask('أنقل «' + g.title + '» للأرشيف؟ بياناته وخطواته وسجله بيفضلوا محفوظين.')) { g.status = 'archive'; g.archivedAt = nowStamp(); E.syncGoalTasks(S); save(); render(); toast('اتنقل للأرشيف'); } break; }
       case 'g-unarch': { const g = (S.bigGoals || []).find(x => x.id === t.dataset.id); if (g) { g.status = 'month'; delete g.archivedAt; E.syncGoalTasks(S); save(); render(); toast('رجع للشهر'); } break; }
       case 'pri-del': { const k = t.dataset.k, L = (S.priorities || {})[k] || []; S.priorities[k] = L.filter(x => x.id !== t.dataset.id); save(); render(); break; }
-      case 'g-del': { const g = S.bigGoals.find(x => x.id === t.dataset.id); if (g && confirm('حذف الهدف «' + g.title + '»؟')) { S.bigGoals = S.bigGoals.filter(x => x !== g); const tk = S.tasks.find(x => x.id === 'goal:' + g.id); if (tk) tk.status = 'paused'; save(); render(); } break; }
-      case 'wird-del': { const w = (S.awrad || [])[+t.dataset.i]; if (w && confirm('أشيل الورد «' + w.title + '»؟ تسجيلاته القديمة بتفضل محفوظة.')) { S.awrad.splice(+t.dataset.i, 1); save(); render(); } break; }
-      case 'k-del': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (it && confirm('حذف «' + it.title + '»؟')) { S.knowledge.items = S.knowledge.items.filter(x => x !== it); save(); render(); } break; }
+      case 'g-del': { const g = S.bigGoals.find(x => x.id === t.dataset.id); if (g && await ask('حذف الهدف «' + g.title + '»؟')) { S.bigGoals = S.bigGoals.filter(x => x !== g); const tk = S.tasks.find(x => x.id === 'goal:' + g.id); if (tk) tk.status = 'paused'; save(); render(); } break; }
+      case 'wird-del': { const w = (S.awrad || [])[+t.dataset.i]; if (w && await ask('أشيل الورد «' + w.title + '»؟ تسجيلاته القديمة بتفضل محفوظة.')) { S.awrad.splice(+t.dataset.i, 1); save(); render(); } break; }
+      case 'k-del': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (it && await ask('حذف «' + it.title + '»؟')) { S.knowledge.items = S.knowledge.items.filter(x => x !== it); save(); render(); } break; }
       case 'k-step-del': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); it.steps.splice(+t.dataset.i, 1); save(); render(); break; }
       case 'k-freeze-all': { const act = S.knowledge.items.filter(i => i.status === 'active');
         if (!act.length) { toast('مفيش بند شغال'); break; }
-        if (!confirm('أجمّد ' + E.ar(act.length) + ' بند شغال؟ هيرجعوا «متجمد» وترجّعهم واحد واحد لما تحب.')) break;
+        if (!await ask('أجمّد ' + E.ar(act.length) + ' بند شغال؟ هيرجعوا «متجمد» وترجّعهم واحد واحد لما تحب.')) break;
         act.forEach(i => { i.status = 'paused'; }); save(); render(); toast('اتجمد ' + E.ar(act.length) + ' بند'); break; }
       case 'k-move': { const it = S.knowledge.items.find(x => x.id === t.dataset.id); if (!it) break;
         const cur = kColOf(it.track);
@@ -8216,12 +8243,12 @@ ${onceCard}
       case 'qweak': if (t.dataset.r !== 'weak') E.rateWeakAgain(S, today(), t.dataset.from, t.dataset.part); else toast('يبقى في قائمة الإعادة'); save(); render(); break;
       case 'qismail': E.ismailRecited(S, today(), t.dataset.r); save(); render(); toast('سُجّل التسميع، والحزب التالي جاهز'); break;
       case 'assistant': assistantDialog(); break;
-      case 'log-del': if (confirm('أشيل النشاط ده؟')) { S.logs = S.logs.filter(x => x.id !== t.dataset.id); save(); render(); } break;
+      case 'log-del': if (await ask('أشيل النشاط ده؟')) { S.logs = S.logs.filter(x => x.id !== t.dataset.id); save(); render(); } break;
       case 'ses-add': sessionDialog(t.dataset.id, t.dataset.d); break;
       case 'ses-sum': summaryDialog(t.dataset.id, +t.dataset.k); break;
-      case 'ses-del': if (confirm('أمسح الحصة دي؟')) { const st = S.work2.students.find(x => x.id === t.dataset.id); st.sessions = st.sessions.filter(x => x.id !== t.dataset.x); save(); render(); } break;
-      case 'stu-del': if (confirm('أمسح الطالب وكل حصصه؟')) { S.work2.students = S.work2.students.filter(x => x.id !== t.dataset.id); save(); render(); } break;
-      case 'idea-del': if (confirm('حذف الفكرة؟')) { S.ideas = S.ideas.filter(x => x.id !== t.dataset.id); save(); render(); } break;
+      case 'ses-del': if (await ask('أمسح الحصة دي؟')) { const st = S.work2.students.find(x => x.id === t.dataset.id); st.sessions = st.sessions.filter(x => x.id !== t.dataset.x); save(); render(); } break;
+      case 'stu-del': if (await ask('أمسح الطالب وكل حصصه؟')) { S.work2.students = S.work2.students.filter(x => x.id !== t.dataset.id); save(); render(); } break;
+      case 'idea-del': if (await ask('حذف الفكرة؟')) { S.ideas = S.ideas.filter(x => x.id !== t.dataset.id); save(); render(); } break;
       case 'cal-sync': syncCalendarLive(); break;
     }
   });
@@ -8270,7 +8297,7 @@ ${onceCard}
     if (out !== t.value) { t.value = out; if (atEnd) { try { t.setSelectionRange(out.length, out.length); } catch (err) { } } }
     accLive(t);
   });
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => {
     const b = e.target.closest && e.target.closest('[data-a="acc-refresh"]'); if (!b) return;
     e.preventDefault(); accRefresh();
   });
@@ -8429,7 +8456,8 @@ ${onceCard}
       const b = location.hash.slice(10).replace(/-/g, '+').replace(/_/g, '/'), rows = JSON.parse(decodeURIComponent(escape(atob(b))));
       const P = rows.map(([name, cost, price]) => ({ name, cost: +cost || 0, price: +price || 0 }));
       history.replaceState(null, '', location.pathname + location.search + '#file?f=work');
-      if (confirm(`أحفظ قائمة المنتجات (${E.ar(P.length)} صنف) بأسعار البيع والجملة؟`)) { S.work2.products = P; save(); toast('اتحفظت قائمة المنتجات'); }
+      ask(`أحفظ قائمة المنتجات (${E.ar(P.length)} صنف) بأسعار البيع والجملة؟`).then(ok => { if (!ok) return; S.work2.products = P; save(); toast('اتحفظت قائمة المنتجات'); render(); });
+      render(); return true;
     } catch (e) { history.replaceState(null, '', location.pathname + location.search + '#today'); toast('الرابط ده مش سليم'); }
     render(); return true;
   }
@@ -8452,6 +8480,7 @@ ${onceCard}
     migrateGoalTypes();
     promoteArchivedGoals();
     businessGoalsToFiles();
+    assignQuarterV1();
     if (!S) return; // 2 Jan: مفيش حالة = مفيش رسم؛ قبل كده كان بيطلع «تعذر عرض القسم» TypeError
     while (charts.length) charts.pop().destroy();
     const r = route(), q = new URLSearchParams(location.hash.split('?')[1] || ''), sec = SECTIONS.find(s => s[0] === r) || SECTIONS[0];
