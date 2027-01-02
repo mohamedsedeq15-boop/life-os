@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010218</title>
+<title>Life OS · معاينة 2027010219</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1316,17 +1316,20 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .ring.off{opacity:.4}
 .dh-lbl{font-size:12px;color:var(--muted)}
 .dh-helper{font-size:12px;line-height:1.6;color:var(--muted)}
-.qs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.qcell{position:relative;display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:11px;padding:8px 6px 10px;text-align:center;overflow:hidden;background:var(--panel)}
-.qcell .ql{display:block;font-size:11px;color:var(--muted)}
-.qcell b{display:block;font-size:17px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
-.qcell .qp{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.qs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.qcell{position:relative;display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:6px 4px 8px;text-align:center;overflow:hidden;background:var(--panel)}
+.qcell .ql{display:block;font-size:10.5px;color:var(--muted)}
+.qcell b{display:block;font-size:15px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.qcell .qp{display:block;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .qcell i{position:absolute;inset-inline-start:0;bottom:0;height:3px;background:var(--accent);opacity:.45}
 .qcell.on{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
 .qcell.on b{color:var(--accent)}
 .qcell.on i{opacity:1}
-.achvcard .ring{width:56px;height:56px;font-size:14px}
-.achvcard .achv{gap:12px;align-items:center}
+.achvcard .ring{width:64px;height:64px;font-size:13px;position:relative}
+.achvcard .ring span{position:relative;z-index:1;font-size:13px;font-weight:700;line-height:1}
+.achvcard .achv{flex-wrap:wrap}
+.achvcard .achv-n{font-size:14px;font-weight:600}
+.achvcard .achv{gap:12px;align-items:center;min-width:0}
 .prio .list li{min-height:36px;padding:4px 0}
 @media(max-width:760px){
   .kpi .k b{font-size:18px}
@@ -1334,6 +1337,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
   .dh-y{font-size:20px}
   .pseg{position:sticky;top:0;z-index:26;background:var(--bg);padding:8px 0 6px;margin:-2px 0 10px;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
 }
+
+/* --- P4b: today's Quran card is a summary, not a map --- */
+.qpcard .qp-tl{font-size:12px;color:var(--muted);margin-bottom:2px}
+.qpcard .qp-tv{font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+.qpcard .qp-ts{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.qpcard .qp-tb{display:flex;align-items:center;gap:10px}
+.qpcard .qp-tb .bar{flex:1;margin:0}
+.qpcard .qp-tb span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.qpcard .qp-tf{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}
 /* --- P3: empty states, sheet shell, row rhythm --- */
 .es{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px 10px 14px}
 .es .esi{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--accent)}
@@ -1380,7 +1392,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010218';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010219';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -4949,21 +4961,21 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     }).join('');
   }
 
-  /** كارت «خطة القرآن» — بيظهر في صفحة اليوم وقسم القرآن. */
+  /** 2 Jan (user): كارت اليوم بقى ملخص — ورد النهارده + شريط واحد + سطر واحد. المربعات في الصفحة الكاملة بس. */
   function qpTodayCard(d) {
-    const it = qpItems(d), st = it.st, nw = it.nw, nr = it.nr, fr = it.fr;
+    const it = qpItems(d), st = it.st, nw = it.nw, nr = it.nr;
     const toRam = Math.max(0, qpN(d, QP_ST[2].from));
-    return `<div class="card" data-s="worship" style="margin-top:14px"><h2>خطة القرآن<span class="sp"></span><a class="btn sm" href="#qplan">الصفحة الكاملة</a></h2>
-      <div class="small muted qp-sub">${st.name} · يوم ${E.ar(nw.i + 1)} من ${E.ar(nw.n)} · باقي ${E.ar(toRam)} يوم على رمضان</div>
-      ${qpLateHTML(d)}
-      ${qpRowHTML(d, 'n', 'الجديد', `${E.ar(it.n.count)} ربع`, `${qpSpan(nw.from, nw.to)} · ${qpSur(nw.from)} · ج${E.ar(qpJuz(nw.from))}`, it.n)}
-      ${qpRowHTML(d, 'q', 'القريب', `${E.ar(it.q.count)} ربع · ${qpJuz(nr.from) === qpJuz(nr.to) ? 'ج' + E.ar(qpJuz(nr.from)) : 'ج' + E.ar(qpJuz(nr.from)) + '–ج' + E.ar(qpJuz(nr.to))}`, `${qpSpan(nr.from, nr.to)} · ${qpSur(nr.from)}`, it.q)}
-      ${qpRowHTML(d, 'f', 'التراكمي', `${E.ar(it.f.count)} ربع · ج${E.ar(qpJuz(fr.from))}`, `${qpSpan(fr.from, fr.to)} · دورة ١٠ أيام`, it.f)}
-      <div class="small muted" style="margin-top:8px">فاضل ${E.ar(Math.max(0, qpLen(st) - (qpN(st.from, d) + 1)))} يوم في المرحلة · للختم ${E.ar(Math.max(0, qpN(d, QP_ST[2].to)))} يوم · واصل ص ${E.ar(nw.to)} · ${qpSur(nw.to)}</div>
-      ${qpUndoLine()}
+    const on = qpSqCount(d, 'n', it.n), cnt = it.n.count, pct = Math.round(on * 100 / Math.max(1, cnt));
+    const lateN = qpLateList(d).reduce((a, r) => a + r.idxs.length, 0);
+    return `<div class="card qpcard" data-s="worship" style="margin-top:14px"><h2>خطة القرآن<span class="sp"></span><a class="small" href="#qplan">الصفحة الكاملة</a></h2>
+      <div class="qp-tl">ورد النهارده</div>
+      <div class="qp-tv">${esc(qpSur(nw.from))}</div>
+      <div class="qp-ts">${qpSpan(nw.from, nw.to)} · ج${E.ar(qpJuz(nw.from))} · ${E.ar(cnt)} ربع</div>
+      <div class="qp-tb"><div class="bar"><i style="width:${pct}%"></i></div><span>${E.ar(on)} من ${E.ar(cnt)} · ${E.ar(pct)}٪</span></div>
+      <div class="qp-tf">${st.name} · يوم ${E.ar(nw.i + 1)} من ${E.ar(nw.n)} · باقي ${E.ar(toRam)} يوم على رمضان${lateN ? ` · <span class="qd-late">${E.ar(lateN)} ربع متأخر</span>` : ''}</div>
+      <div class="row" style="margin-top:10px"><a class="btn primary" href="#qplan">افتح الورد</a>${on >= cnt ? '<span class="tag hard">تم ✓</span>' : ''}</div>
     </div>`;
   }
-
   /** جدول الأيام الجاية بنفس الوحدات — بيستخدمه قسم «خطة القرآن» وقسم القرآن. */
   function qpNextTable(d) {
     const nxt = [0, 1, 2, 3, 4, 5, 6].map(i => qpAdd(d, i));
@@ -8274,7 +8286,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010218';
+    const BUILD = '2027010219';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
