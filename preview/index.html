@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010220</title>
+<title>Life OS · معاينة 2027010221</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1393,7 +1393,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010220';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010221';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -4640,6 +4640,43 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return Math.max(0, free);
   }
   /** 14 Dec (user): the day's ring counts finished items, not minutes — اليوم's tasks, the عادات due today and the قرآن. */
+  /** 2 Jan (user): فصل الأنواع — الهدف له خطوات وتاريخ ونسبة من الخطوات، العادة بتتكرر وبتتقاس بالاستمرار،
+   *  والموعد له وقت وبيتعلم «تم» أو «فات». التلاتة مايتخلطوش في قائمة ولا في رقم. */
+  const GOAL_TYPE = { goal: 'هدف', habit: 'عادة', appt: 'موعد' };
+  const goalTypeOf = g => (g && GOAL_TYPE[g.type]) ? g.type : 'goal';
+  const liveGoals = () => (S.bigGoals || []).filter(g => goalTypeOf(g) === 'goal');
+  function goalTypeGuess(g) {
+    const t = (g.title || '').trim();
+    if (/رياضة|قيام|أذكار|السنن|الصلاة على النبي/.test(t)) return 'habit';
+    if (g.file === 'family') return 'habit';
+    if (/^تحضير|^مراجعة درس|حصر الشهريات/.test(t)) return 'appt';
+    return 'goal';
+  }
+  /** ترحيل مرة واحدة: اللي مالوش خطوات بيتحول لنوعه الصح، ومافيش أي بيانات بتتمسح. */
+  function migrateGoalTypes() {
+    if (S.goalTypesV1) return;
+    let h = 0, a = 0, k = 0;
+    for (const g of (S.bigGoals || [])) {
+      if (GOAL_TYPE[g.type]) continue;
+      if ((g.steps || []).length) { g.type = 'goal'; k++; continue; }
+      const t = goalTypeGuess(g); g.type = t;
+      if (t === 'habit') h++; else if (t === 'appt') a++; else k++;
+    }
+    S.goalTypesV1 = { habits: h, appts: a, goals: k, at: today() };
+    save();
+  }
+  /** اللي خلص النهارده بالاسم — أوراد ومواعيد وخطوات. */
+  function doneToday(d) {
+    const log = (S.awradLog || {})[d] || {};
+    const plan = E.currentPlan(S, d) || { blocks: [] };
+    const ws = (S.awrad || []).filter(w => log[w.id] && (!w.days || w.days.includes(E.weekday(d)))).map(w => w.title);
+    const evs = plan.blocks.filter(b => b.type === 'event' && b.eventId && ((S.taskStatus['ev:' + b.eventId + '@' + d] || {}).done)).map(b => b.title);
+    const tks = plan.blocks.filter(b => b.instance && (S.taskStatus[b.instance] || {}).done).map(b => b.title);
+    const sts = (S.bigGoals || []).filter(g => goalTypeOf(g) === 'goal').flatMap(g => (g.steps || []).filter(x => x.done && x.doneAt === d).map(x => x.title));
+    const all = [...new Set([...ws, ...evs, ...tks, ...sts])];
+    if (!all.length) return `<div class="card" style="margin-top:14px"><h2>خلص النهارده</h2><div class="dh-helper">لسه مفيش حاجة اتعلمت عليها ✓ النهارده.</div></div>`;
+    return `<div class="card" style="margin-top:14px"><h2>خلص النهارده<span class="sp"></span><span class="achv-n">${E.ar(all.length)}</span></h2><ul class="list">${all.slice(0, 8).map(t => `<li><span class="tag hard">✓</span><span style="flex:1">${esc(t)}</span></li>`).join('')}</ul></div>`;
+  }
   function completion(plan) {
     if (!plan) return { pct: 0, done: 0, total: 0 };
     const d = plan.day || today();
@@ -5536,7 +5573,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
    *  a weekly counter with an evaluation, a one-tap «سجّل تنفيذ», the goal's own steps (a number written in a step turns
    *  into an اتصال button), and the appointments that belong to it: the fixed ones and anything he adds to the calendar. */
   const famGoalsCard = () => {
-    const gs = (S.bigGoals || []).filter(g => g.file === 'family');
+    const gs = (S.bigGoals || []).filter(g => g.file === 'family' && goalTypeOf(g) === 'goal');
     const logOf = id => ((S.famLog || {})[id] || []);
     const phoneIn = t => { const m = String(t || '').match(/(\+?\d[\d\s-]{6,}\d)/); return m ? m[1].replace(/[\s-]/g, '') : null; };
     const words = t => String(t || '').split(/[\s،,.«»"']+/).filter(w => w.length >= 3 && !['مع', 'على', 'في', 'من', 'إلى', 'عن', 'هذا', 'هذه', 'كل', 'بعد', 'قبل'].includes(w));
@@ -5756,7 +5793,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return `<div class="card"><h2>تقييم العبادات<span class="sp"></span><span class="small muted">آخر ٧ أيام</span></h2><ul class="list">${rows.map(r => `<li><span style="flex:1">${esc(r.w.title)}</span><span class="small muted">${E.ar(r.done)} من ${E.ar(r.due)}</span><div class="bar" style="width:80px;flex:none"><i style="width:${r.pct}%"></i></div><span class="small" style="width:44px;text-align:end">${E.ar(r.pct)}٪</span></li>`).join('')}</ul></div>`;
   }
   const fileOfBlock = b => E.fileOfArea(b.area);
-  function monthGoals() { return (S.bigGoals || []).filter(g => g.status === 'month'); }
+  function monthGoals() { return (S.bigGoals || []).filter(g => g.status === 'month' && goalTypeOf(g) === 'goal'); }
   function goalWeekStats(g) {
     const [ws, we] = E.periodRange('week', today()), tid = 'goal:' + g.id;
     const done = Object.keys(S.taskStatus).filter(k => k.startsWith(tid + '@') && S.taskStatus[k].done && k.split('@')[1] >= ws && k.split('@')[1] <= we).length;
@@ -5804,7 +5841,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   function planGoals() {
     const G = (S.bigGoals || []).filter(g => g.status === 'month' && !g.parentId);
     const kidsOf = id => (S.bigGoals || []).filter(g => g.parentId === id && g.status !== 'archive');
-    const arch = (S.bigGoals || []).filter(g => g.status === 'archive');
+    const arch = (S.bigGoals || []).filter(g => g.status === 'archive' && goalTypeOf(g) === 'goal');
     return `<div class="card printable plan-b"><h2>أهداف كبيرة وأهداف صغيرة<span class="sp"></span>${planPrintBtn}</h2>
       <div class="row noprint" style="margin-bottom:10px"><button class="btn primary" data-a="gw-open">＋ إضافة هدف</button></div>
       ${G.length ? [['main', 'أهداف رئيسية'], ['support', 'أهداف مساندة'], ['', 'من غير تصنيف']].map(([k, lbl]) => {
@@ -5850,7 +5887,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       appts.push({ d, t: String(e.start).slice(11, 16), title: e.title });
     }
     const wirds = (S.awrad || []).filter(w => !w.days || w.days.length);
-    const goals = (S.bigGoals || []).filter(g => g.status === 'month').map(g => ({ g, subs: (g.steps || []).filter(x => !x.done) })).filter(x => x.subs.length);
+    const goals = (S.bigGoals || []).filter(g => g.status === 'month' && goalTypeOf(g) === 'goal').map(g => ({ g, subs: (g.steps || []).filter(x => !x.done) })).filter(x => x.subs.length);
     const weekGoals = (S.bigGoals || []).filter(g => g.status === 'month' && g.w && g.w >= ws && g.w <= we);
     const psteps = E.projectSteps(S, 'week');
     const todos = E.dayTodos(S, today()).filter(x => !x.done).slice(0, 8);
@@ -5931,8 +5968,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     return out;
   }
   const planOldCounts = () => ({
-    goals: (S.bigGoals || []).filter(g => g.status === 'month').length,
-    steps: (S.bigGoals || []).filter(g => g.status === 'month').reduce((a, g) => a + (g.steps || []).filter(x => !x.done).length, 0),
+    goals: (S.bigGoals || []).filter(g => g.status === 'month' && goalTypeOf(g) === 'goal').length,
+    steps: (S.bigGoals || []).filter(g => g.status === 'month' && goalTypeOf(g) === 'goal').reduce((a, g) => a + (g.steps || []).filter(x => !x.done).length, 0),
     evs: planUpcomingEvents(7).length,
     todos: E.dayTodos(S, today()).filter(x => !x.done).length
   });
@@ -5994,7 +6031,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const dashGoalOf = p => (S.bigGoals || []).find(g => g.id === p.goalId) || null;
   function dashData() {
     const d0 = today(), ms = d0.slice(0, 7) + '-01', since = E.addDays(d0, -13);
-    const live = (S.bigGoals || []).filter(g => g.status === 'month');
+    const live = (S.bigGoals || []).filter(g => g.status === 'month' && goalTypeOf(g) === 'goal');
     const pjs = S.sciProjects || [], logs = S.logs || [];
     const monthLogs = logs.filter(l => l.date >= ms && l.date <= d0);
     const openSteps = [];
@@ -6074,15 +6111,15 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       ${r && r.at ? `<div class="small muted" style="margin-top:4px">آخر حفظ: ${fmtDate(r.at.slice(0, 10))}</div>` : ''}</div>`;
   }
   function planHead(y) {
-    const live = (S.bigGoals || []).filter(g => g.status !== 'archive' && inYear(g, y));
+    const live = (S.bigGoals || []).filter(g => g.status !== 'archive' && inYear(g, y) && goalTypeOf(g) === 'goal');
     const steps = live.reduce((a, g) => a + (g.steps || []).length, 0), done = live.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0);
     const pct = steps ? Math.round(done * 100 / steps) : null;
     const q = quarterOf(today());
     const d0 = today(), ms = d0.slice(0, 7) + '-01';
     const openTasks = E.dayTodos(S, d0).filter(x => !x.done).length;
-    const logged = new Set((S.logs || []).filter(l => l.date >= ms && l.date <= d0).map(l => l.date)).size;
-    const elapsed = +d0.slice(8, 10) || 1;
-    const commit = Math.min(100, Math.round(logged * 100 / elapsed));
+    let hit = 0, tot = 0;
+    for (const d of E.range(E.addDays(d0, -6), d0)) { const lg = (S.awradLog || {})[d] || {}; for (const w of (S.awrad || [])) { if (w.days && !w.days.includes(E.weekday(d))) continue; tot++; if (lg[w.id]) hit++; } }
+    const commit = tot ? Math.round(hit * 100 / tot) : 0;
     const qs = [1, 2, 3, 4].map(n => {
       const gl = live.filter(g => +g.q === n);
       const st = gl.reduce((a, g) => a + (g.steps || []).length, 0), dn = gl.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0);
@@ -6095,7 +6132,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <div class="k"><b>${E.ar(live.length)}</b><span>الأهداف</span></div>
         <div class="k"><b>${E.ar(openTasks)}</b><span>مهام مفتوحة</span></div>
         <div class="k"><b>${pct == null ? '—' : E.ar(pct) + '٪'}</b><span>نسبة الإنجاز</span></div>
-        <div class="k"><b>${E.ar(commit)}٪</b><span>الالتزام</span></div>
+        <div class="k"><b>${E.ar(commit)}٪</b><span>التزام الأوراد</span></div>
       </div>
       <div class="dhead-mid">
         <div class="ring ${pct == null ? 'off' : ''}" style="--p:${pct || 0}"><span>${pct == null ? '—' : E.ar(pct) + '٪'}</span></div>
@@ -6107,7 +6144,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   function planMonth(qp) {
     const y = +(qp && qp.get && qp.get('y')) || planYear(), curM = +today().slice(5, 7);
     const showM = +(qp && qp.get && qp.get('m')) || curM;
-    const live = (S.bigGoals || []).filter(g => g.status !== 'archive' && inYear(g, y));
+    const live = (S.bigGoals || []).filter(g => g.status !== 'archive' && inYear(g, y) && goalTypeOf(g) === 'goal');
     const inM = live.filter(g => g.m && +g.m === showM && !g.w);
     const loose = live.filter(g => !g.m && !g.w);
     const doneIn = g => { const st = g.steps || []; return { n: st.filter(x => x.done).length, t: st.length }; };
@@ -6129,7 +6166,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   function planQuarter(qp) {
     const y = +(qp && qp.get && qp.get('y')) || planYear(), cur = quarterOf(today());
     const showQ = +(qp && qp.get && qp.get('q')) || cur;
-    const live = (S.bigGoals || []).filter(g => g.status !== 'archive' && inYear(g, y));
+    const live = (S.bigGoals || []).filter(g => g.status !== 'archive' && inYear(g, y) && goalTypeOf(g) === 'goal');
     const assigned = live.filter(g => g.q && +g.q === showQ);
     const loose = live.filter(g => !g.q);
     const doneIn = g => { const st = g.steps || []; return { n: st.filter(x => x.done).length, t: st.length }; };
@@ -6163,7 +6200,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const next = `<div class="card"><h2>أهم الخطوات القادمة</h2>${d.openSteps.length ? `<ul class="list">${d.openSteps.slice(0, 6).map(x => `<li><span style="flex:1">${esc(x.t)}</span><span class="small muted">${esc(x.src)}</span></li>`).join('')}</ul>` : '<div class="small muted">مفيش خطوات مفتوحة.</div>'}</div>`;
     const domains = `<div class="card"><h2>المجالات الستة</h2><div class="grid g3">${DASH_DOMAINS.map(([name, files]) => {
       const gs = d.live.filter(g => files.includes(g.file)), pj = d.pjs.filter(p => files.includes((dashGoalOf(p) || {}).file));
-      return `<div class="dtile" style="border-inline-start:4px solid ${dashFile(files[0]).color}"><div><b>${name}</b></div><div class="small muted">${E.ar(gs.length)} هدف · ${E.ar(pj.length)} مشروع</div><div class="small muted">${(() => { const m = files.reduce((a, f) => a + weekMins(f), 0); return m ? 'وقت الأسبوع: ' + D(m) : 'مفيش وقت مسجل الأسبوع ده'; })()}</div></div>`; }).join('')}</div></div>`;
+      return `<div class="dtile" style="border-inline-start:4px solid ${dashFile(files[0]).color}"><div><b>${name}</b></div><div class="small muted">${E.ar(gs.length)} هدف · ${E.ar(pj.length)} مشروع</div><div class="small muted">${(() => { const gl = d.live.filter(g => files.includes(g.file)), st = gl.reduce((a, g) => a + (g.steps || []).length, 0), dn = gl.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0); return st ? `${E.ar(dn)} من ${E.ar(st)} خطوة` : 'مفيش خطوات مسجلة'; })()}</div></div>`; }).join('')}</div></div>`;
     const pjs = `<div class="card"><h2>المشروعات<span class="sp"></span><a class="small noprint" href="#file?f=projects">التفاصيل</a></h2>
       ${d.pjs.length ? d.pjs.slice().sort((a, b) => (a.status === 'active' ? 0 : 1) - (b.status === 'active' ? 0 : 1)).slice(0, 4).map(p => { const pg = E.projProgress(p), g = dashGoalOf(p), f = g ? dashFile(g.file) : dashFile('');
         return `<div class="pgoal"><div class="pg-h"><span class="tag" style="border-color:${f.color};color:${f.color}">${esc(f.name)}</span><b style="flex:1">${esc(p.title)}</b><span class="small muted">${DASH_PJ[p.status] || p.status}</span></div>
@@ -6171,7 +6208,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
           <div class="small muted">${E.ar(pg.done)} من ${E.ar(pg.total)} خطوة${pg.next ? ` · الجاية: ${esc(pg.next.title)}` : ''}</div></div>`; }).join('') : '<div class="small muted">مفيش مشروعات مسجلة.</div>'}</div>`;
     const stepsDone = (S.bigGoals || []).reduce((a, g) => a + (g.steps || []).filter(x => x.done && x.doneAt && x.doneAt >= d.ms).length, 0);
     const month = `<div class="card"><h2>إنجاز الشهر<span class="sp"></span><span class="small muted">${fmtDate(d.ms)} → النهارده</span></h2>
-      <div class="row" style="gap:18px;flex-wrap:wrap"><div><div class="small muted">إنجاز مسجل</div><div style="font-size:20px;font-weight:700">${D(d.monthLogs.filter(l => l.category === 'achievement').reduce((a, l) => a + (+l.minutes || 0), 0))}</div></div>
+      <div class="row" style="gap:18px;flex-wrap:wrap"><div><div class="small muted">أهداف اتحركت</div><div style="font-size:20px;font-weight:700">${E.ar(new Set((S.bigGoals || []).filter(g => goalTypeOf(g) === 'goal').filter(g => (g.steps || []).some(x => x.done && x.doneAt && x.doneAt >= d.ms)).map(g => g.id)).size)}</div></div>
       <div><div class="small muted">أيام فيها تسجيل</div><div style="font-size:20px;font-weight:700">${E.ar(new Set(d.monthLogs.map(l => l.date)).size)}</div></div>
       <div><div class="small muted">خطوات خلصت</div><div style="font-size:20px;font-weight:700">${E.ar(stepsDone)}</div></div></div></div>`;
     const late = d.late.length ? `<div class="card"><h2>محتاج انتباه<span class="sp"></span><span class="small muted">مفيش حركة من ١٤ يوم</span></h2><ul class="list">${d.late.slice(0, 5).map(g => `<li><span style="flex:1">${esc(g.title)}</span><span class="tag">${esc(dashFile(g.file).name)}</span></li>`).join('')}</ul></div>` : '';
@@ -6183,7 +6220,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const seg = `<div class="pseg noprint">${PLAN_B.map(([k, n]) => `<a class="pb${k === b ? ' on' : ''}" href="#plan?b=${k}">${n}</a>`).join('')}</div>`;
     if (b === 'month') return seg + planMonth(q);
     if (b === 'dash') return seg + planDash();
-    if (b === 'goals') return seg + planGoals();
+    if (b === 'goals') return seg + `<div class="dh-helper" style="margin:-2px 0 10px">الهدف له خطوات وتاريخ ونسبة من خطواته. العادة بتتكرر وبتتقاس بالاستمرار. الموعد له وقت وبيتعلم «تم» أو «فات».</div>` + planGoals();
     if (b === 'week') return seg + planWeek();
     if (b === 'quarter') return seg + planQuarter(q);
     if (b === 'archive') return seg + planArchive();
@@ -6244,6 +6281,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     ${GCID() && (daysSinceDrive() == null || daysSinceDrive() >= 2) ? `<div class="card noprint" style="margin-bottom:12px;padding:10px 14px"><div class="row"><span class="small" style="flex:1">${daysSinceDrive() == null ? 'لسه مفيش نسخة من بياناتك على درايف.' : `آخر نسخة على درايف من ${E.ar(daysSinceDrive())} أيام.`}</span><button class="btn sm primary" data-a="drive-backup">احفظ على درايف</button></div></div>` : ''}
     <div class="card${cur ? '' : ' nowx'}"><h2>الآن</h2>${cur ? todayRow(cur, d, n).replace('class="blk ', 'class="blk now-hl ') : `<div class="nl"><span class="muted">وقت متاح</span><span style="flex:1"></span><a class="small" href="#day">الجدول الكامل</a></div>`}<div class="muted small" style="margin-top:6px">غير محجوز حتى النوم: ${D(freeAfterNow(plan))}</div></div>
     <div class="card achvcard" style="margin-top:14px"><h2>إنجاز اليوم<span class="sp"></span><span class="achv-n"><bdi>${E.ar(comp.done)}</bdi> من <bdi>${E.ar(comp.total)}</bdi> · ${E.ar(comp.pct)}٪</span></h2><div class="bar achv-bar"><i style="width:${comp.pct}%"></i></div>${firstGap ? `<div class="dh-helper" style="margin-top:8px">أول حاجة ناقصة: ${esc(firstGap)}</div>` : ''}</div>
+      ${doneToday(d)}
       ${addedCard(d)}
       <div class="card" data-s="worship" style="margin-top:14px"><h2>الأوراد والعادات<span class="sp"></span><button class="btn sm ghost" data-a="wird-new" aria-label="إضافة ورد">＋ ورد</button></h2><div class="wirds">${(S.awrad || []).filter(w => !w.days || w.days.includes(E.weekday(d))).map(w => [w, wirdWhen(w, plan)]).sort((a, b) => a[1].min - b[1].min).map(([w, x]) => `<button title="${esc(w.note || '')}" data-a="wird" data-id="${w.id}" class="wd ${log[w.id] ? 'on' : ''}"><b>${esc(w.title).replace('ﷺ', '<span class="sym">ﷺ</span>')}</b><span>${esc(x.txt)}</span></button>`).join('')}</div></div>
       ${qpTodayCard(d)}
@@ -6587,7 +6625,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     </div>`;
   };
   V.files = () => {
-    return `<div class="card" style="margin-bottom:10px"><div class="small">التعليم على المهام من صفحة <a href="#today">اليوم</a>. الحسابات والفلوس في ملف <a href="#file?f=accounts">الحسابات</a>، والمهام والمشتريات في مهام جوجل؛ هنا التطوير بس.</div></div><div class="grid g3">${E.FILES.filter(f => f.id !== 'charity').map(f => { if (f.id === 'work') return bizTile(); const gs = (S.bigGoals || []).filter(g => g.file === f.id), m = gs.filter(g => g.status === 'month').length;
+    return `<div class="card" style="margin-bottom:10px"><div class="small">التعليم على المهام من صفحة <a href="#today">اليوم</a>. الحسابات والفلوس في ملف <a href="#file?f=accounts">الحسابات</a>، والمهام والمشتريات في مهام جوجل؛ هنا التطوير بس.</div></div><div class="grid g3">${E.FILES.filter(f => f.id !== 'charity').map(f => { if (f.id === 'work') return bizTile(); const gs = (S.bigGoals || []).filter(g => g.file === f.id && goalTypeOf(g) === 'goal'), m = gs.filter(g => g.status === 'month').length;
       const [ws, we] = E.periodRange('week', today()); const mins = S.logs.filter(l => f.areas.includes(l.area) && l.date >= ws && l.date <= we).reduce((a, l) => a + l.minutes, 0);
       if (f.id === 'accounts') return `<a class="card" href="#file?f=accounts" style="text-decoration:none;color:inherit;border-top:4px solid var(--info)"><h2>الحسابات</h2><div class="small muted">أرصدة بأسعار، والتزامات شهرية، ومشتريات.</div></a>`;
       return `<a class="card" data-s="${f.id}" href="#file?f=${f.id}" style="text-decoration:none;color:inherit"><h2>${f.name}</h2><div class="small muted">${gs.length} أهداف، منها ${m} هذا الشهر</div><div class="small">وقت هذا الأسبوع: ${D(mins)}</div></a>`; }).join('')}
@@ -6610,8 +6648,8 @@ ${onceCard}
   };
   V.file = (q) => {
     const f = E.FILES.find(x => x.id === q.get('f')) || E.FILES[0];
-    const gs = (S.bigGoals || []).filter(g => g.file === f.id);
-    const goalsCard = f.id === 'knowledge' ? '' : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li class="grow"><div class="gname"><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}${g.parentId ? ' <span class="small muted">· فرعي</span>' : ''}</span></div><div class="gmeta">
+    const gs = (S.bigGoals || []).filter(g => g.file === f.id && goalTypeOf(g) === 'goal');
+    const goalsCard = f.id === 'knowledge' ? '' : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li class="grow"><div class="gname"><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}${g.parentId ? ' <span class="small muted">· فرعي</span>' : ''}${(g.steps || []).length ? ` <span class="small muted">· ${E.ar((g.steps || []).filter(x => x.done).length)} من ${E.ar((g.steps || []).length)}</span>` : ' <span class="tag warn">محتاج خطوات</span>'}</span></div><div class="gmeta">
       <label class="gsel"><span>الربع</span><select data-a="g-edit" data-id="${g.id}" data-f="q" aria-label="الربع">${[1, 2, 3, 4].map(n => `<option value="${n}" ${+g.q === n ? 'selected' : ''}>ر${E.ar(n)}</option>`).join('')}<option value="" ${g.q ? '' : 'selected'}>—</option></select></label>
       <label class="gsel"><span>الشهر</span><select data-a="g-edit" data-id="${g.id}" data-f="m" aria-label="الشهر">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `<option value="${n}" ${+g.m === n ? 'selected' : ''}>${E.ar(n)}</option>`).join('')}<option value="" ${g.m ? '' : 'selected'}>—</option></select></label>
       <label class="gsel"><span>النوع</span><select data-a="g-edit" data-id="${g.id}" data-f="kind" aria-label="النوع"><option value="" ${g.kind ? '' : 'selected'}>—</option><option value="main" ${g.kind === 'main' ? 'selected' : ''}>رئيسي</option><option value="support" ${g.kind === 'support' ? 'selected' : ''}>مساند</option></select></label></div></li>`).join('') || `<li>${esBox('goal', 'الملف ده لسه مفيش فيه أهداف.', '<a class="btn primary" href="#goals2">افتح الأهداف</a>')}</li>`}</ul></div>`;
@@ -7133,7 +7171,7 @@ ${onceCard}
     catch (e) { if (navigator.share) { try { await navigator.share({ text: t }); } catch (x) { } } else modal(`<h2>انسخ النص</h2><textarea rows="12" style="width:100%">${esc(t)}</textarea>`); }
   }
   // ------------------------------------------------------------- v8: «الأعمال» = personal work + charity, a calm place to grow each field (no money here)
-  const bizGoals = (part, itemId) => (S.bigGoals || []).filter(g => g.file === part && !g.dev && (itemId ? g.item === itemId : !g.item || !(S.biz || []).some(x => x.id === g.item)));
+  const bizGoals = (part, itemId) => (S.bigGoals || []).filter(g => goalTypeOf(g) === 'goal' && g.file === part && !g.dev && (itemId ? g.item === itemId : !g.item || !(S.biz || []).some(x => x.id === g.item)));
   function bizTile() {
     const n = k => (S.biz || []).filter(x => x.part === k).length, gs = (S.bigGoals || []).filter(g => g.file === 'work' || g.file === 'charity'), m = gs.filter(g => g.status === 'month').length;
     return `<a class="card" data-s="work" href="#file?f=work" style="text-decoration:none;color:inherit"><h2>الأعمال</h2><div class="small muted">الشخصية ${E.ar(n('work'))} مجالات · الخيرية ${E.ar(n('charity'))} مجالات</div><div class="small">${E.ar(gs.length)} هدف تطوير، منها ${E.ar(m)} هذا الشهر</div></a>`;
@@ -7359,15 +7397,35 @@ ${onceCard}
   }
   V.report = (q) => {
     const [ws, we] = E.periodRange('week', q.get('d') || today());
-    const rows = E.FILES.map(f => { let planned = 0, done = 0;
-      for (const d of E.range(ws, we)) { const p = E.currentPlan(S, d); if (!p) continue; for (const b of p.blocks) if (b.instance && f.areas.includes(b.area)) { const m = b.endMin - b.startMin; if (d <= today()) { planned += m; if (blockState(b) === 'done') done += m; } } }
-      return { f, planned, done, logged: S.logs.filter(l => f.areas.includes(l.area) && l.date >= ws && l.date <= we).reduce((a, l) => a + l.minutes, 0) }; });
     const aw = (S.awrad || []).map(w => ({ w, n: E.range(ws, we).filter(d => d <= today() && ((S.awradLog || {})[d] || {})[w.id]).length }));
     const daysSoFar = E.range(ws, we).filter(d => d <= today()).length;
-    return `<div class="grid g2"><div class="card"><h2>الملفات هذا الأسبوع</h2><table><thead><tr><th>الملف</th><th>المخطط حتى اليوم</th><th>المنجز</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td><span style="color:${r.f.color}">■</span> ${r.f.name}</td><td>${D(r.planned)}</td><td>${D(r.done)}</td><td style="width:30%"><div class="bar"><i style="width:${r.planned ? Math.round(r.done / r.planned * 100) : 0}%"></i></div></td></tr>`).join('')}</tbody></table></div>
-      <div class="card"><h2>الأوراد (${E.ar(daysSoFar)} أيام حتى الآن)</h2><ul class="list">${aw.map(x => `<li><span style="flex:1">${esc(x.w.title)}</span><span>${E.ar(x.n)}/${E.ar(daysSoFar)}</span></li>`).join('')}</ul></div></div>
-      ${(() => { const x = E.sleepStats(S, we < today() ? we : today(), 7); return `<div class="card" data-s="sleep" style="margin-top:14px"><h2>النوم هذا الأسبوع</h2>${x.count ? `<div>النومة الأساسية <bdi dir="ltr">${x.bed}–${x.wake}</bdi> · المجموع ${E.ar(x.total)} ساعة في اليوم · أيام فيها أكتر من نومة ${E.ar(x.naps)} · في الميعاد ${E.ar(x.onTime)}/${E.ar(x.count)}</div><table class="small" style="margin-top:6px"><tbody>${x.rows.map(r => `<tr><td>${E.DAY_NAMES[E.weekday(r.day)]}</td><td>${r.sessions.map(z => `<bdi dir="ltr">${z.from}–${z.to}</bdi>`).join('، ')}</td><td>${D(r.total)}</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">لا سجل نوم هذا الأسبوع.</div>'}</div>`; })()}
-      <div style="margin-top:14px"></div>${V.reports(q)}${reviewCard(q.get('d') || today())}`;
+    const days = E.range(ws, we).filter(d => d <= today());
+    // الالتزام: أوراد + مواعيد بس (سلوك، مش نتيجة)
+    let wHit = 0, wTot = 0, evDone = 0, evTot = 0;
+    for (const d of days) { const lg = (S.awradLog || {})[d] || {};
+      for (const w of (S.awrad || [])) { if (w.days && !w.days.includes(E.weekday(d))) continue; wTot++; if (lg[w.id]) wHit++; }
+      const p = E.currentPlan(S, d); if (!p) continue;
+      for (const bl of p.blocks) if (bl.type === 'event') { const es = (bl.eventId && S.taskStatus['ev:' + bl.eventId + '@' + d]) || {}; if (es.cancel && es.cancel !== 'lazy') continue; evTot++; if (es.done) evDone++; } }
+    const commit = (wTot + evTot) ? Math.round((wHit + evDone) * 100 / (wTot + evTot)) : null;
+    const best = aw.slice().sort((x, y) => (y.n / Math.max(1, daysSoFar)) - (x.n / Math.max(1, daysSoFar)))[0];
+    const worst = aw.slice().filter(x => x.n < daysSoFar).sort((x, y) => x.n - y.n)[0];
+    // الأهداف: نتيجة من الخطوات
+    const goals = (S.bigGoals || []).filter(g => goalTypeOf(g) === 'goal');
+    const stepsWeek = goals.flatMap(g => (g.steps || []).filter(x => x.done && x.doneAt && x.doneAt >= ws && x.doneAt <= we).map(x => ({ t: x.title, g: g.title })));
+    const moved = goals.filter(g => (g.steps || []).some(x => x.done && x.doneAt && x.doneAt >= ws && x.doneAt <= we));
+    const stuck = goals.filter(g => g.status === 'month' && !(g.steps || []).some(x => x.done && x.doneAt && x.doneAt >= E.addDays(ws, -21)));
+    const overdue = goals.filter(g => g.end && g.end < today() && g.status !== 'done');
+    const commitCard = `<div class="card"><h2>تقييم الالتزام<span class="sp"></span><span class="achv-n">${commit == null ? '—' : E.ar(commit) + '٪'}</span></h2>
+      <div class="bar"><i style="width:${commit || 0}%"></i></div>
+      <div class="dh-helper" style="margin-top:8px">الأوراد ${E.ar(wHit)} من ${E.ar(wTot)} · المواعيد ${E.ar(evDone)} من ${E.ar(evTot)}</div>
+      <ul class="list" style="margin-top:6px">${best ? `<li><span style="flex:1">أطول استمرار</span><span class="small muted">${esc(best.w.title)} · ${E.ar(best.n)} من ${E.ar(daysSoFar)}</span></li>` : ''}${worst ? `<li><span style="flex:1">أكتر حاجة بتتفوّت</span><span class="small muted">${esc(worst.w.title)} · ${E.ar(worst.n)} من ${E.ar(daysSoFar)}</span></li>` : ''}</ul></div>`;
+    const goalsCard = `<div class="card"><h2>تقدم الأهداف<span class="sp"></span><span class="achv-n">${E.ar(stepsWeek.length)} خطوة</span></h2>
+      ${stepsWeek.length ? `<ul class="list">${stepsWeek.slice(0, 6).map(x => `<li><span class="tag hard">✓</span><span style="flex:1">${esc(x.t)}</span><span class="small muted">${esc(x.g)}</span></li>`).join('')}</ul>
+        <div class="dh-helper" style="margin-top:6px">${E.ar(moved.length)} هدف اتحرك${stuck.length ? ` · ${E.ar(stuck.length)} واقف بلا حركة` : ''}${overdue.length ? ` · ${E.ar(overdue.length)} متأخر عن تاريخه` : ''}</div>`
+      : `<div class="dh-helper">مفيش خطوات مكتملة في الأسبوع ده${stuck.length ? ` — ${E.ar(stuck.length)} هدف واقف بلا حركة` : ''}.</div>`}</div>`;
+    return `${commitCard}<div class="sec"></div>${goalsCard}<div class="sec"></div><div class="grid g2"><div class="card"><h2>الأوراد (${E.ar(daysSoFar)} أيام حتى الآن)</h2><ul class="list">${aw.map(x => `<li><span style="flex:1">${esc(x.w.title)}</span><span>${E.ar(x.n)}/${E.ar(daysSoFar)}</span></li>`).join('')}</ul></div>
+      <div class="card">${(() => { const x = E.sleepStats(S, we < today() ? we : today(), 7); return `<div class="card" data-s="sleep" style="margin-top:14px"><h2>النوم هذا الأسبوع</h2>${x.count ? `<div>النومة الأساسية <bdi dir="ltr">${x.bed}–${x.wake}</bdi> · المجموع ${E.ar(x.total)} ساعة في اليوم · أيام فيها أكتر من نومة ${E.ar(x.naps)} · في الميعاد ${E.ar(x.onTime)}/${E.ar(x.count)}</div><table class="small" style="margin-top:6px"><tbody>${x.rows.map(r => `<tr><td>${E.DAY_NAMES[E.weekday(r.day)]}</td><td>${r.sessions.map(z => `<bdi dir="ltr">${z.from}–${z.to}</bdi>`).join('، ')}</td><td>${D(r.total)}</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">لا سجل نوم هذا الأسبوع.</div>'}</div>`; })()}</div></div>
+      <div class="sec"></div>${V.reports(q)}${reviewCard(q.get('d') || today())}`;
   };
   /** «المحاسبة» at the end of the week report: positives, negatives, last week's focus, and next week's focus. */
   function reviewCard(d) {
@@ -8252,6 +8310,7 @@ ${onceCard}
   // ------------------------------------------------------------- shell
   function updateSaveBadge() { const b = $('#savebadge'); if (b) { b.className = 'pill ' + (Store.error ? 'bad' : 'ok'); b.textContent = Store.error || 'محفوظ'; } }
   function render() {
+    migrateGoalTypes();
     if (!S) return; // 2 Jan: مفيش حالة = مفيش رسم؛ قبل كده كان بيطلع «تعذر عرض القسم» TypeError
     while (charts.length) charts.pop().destroy();
     const r = route(), q = new URLSearchParams(location.hash.split('?')[1] || ''), sec = SECTIONS.find(s => s[0] === r) || SECTIONS[0];
@@ -8287,7 +8346,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010220';
+    const BUILD = '2027010221';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
