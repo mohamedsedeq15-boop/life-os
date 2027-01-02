@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010213</title>
+<title>Life OS · معاينة 2027010214</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1276,7 +1276,7 @@ body.is-preview .top{top:var(--prev-h,0px)}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010213';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010214';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -5651,7 +5651,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   const planGoalFile = () => (E.FILES[0] || { id: 'worship' }).id;
   const planFileSel = (name) => `<label class="f"><span>المجال</span><select name="${name || 'file'}">${E.FILES.map(f => `<option value="${f.id}">${f.name}</option>`).join('')}</select></label>`;
   function planGoals() {
-    const G = (S.bigGoals || []).filter(g => g.status === 'month');
+    const G = (S.bigGoals || []).filter(g => g.status === 'month' && !g.parentId);
+    const kidsOf = id => (S.bigGoals || []).filter(g => g.parentId === id && g.status !== 'archive');
     const arch = (S.bigGoals || []).filter(g => g.status === 'archive');
     return `<div class="card printable plan-b"><h2>أهداف كبيرة وأهداف صغيرة<span class="sp"></span>${planPrintBtn}</h2>
       <div class="row noprint" style="margin-bottom:10px"><button class="btn primary" data-a="gw-open">＋ إضافة هدف</button></div>
@@ -5662,6 +5663,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
           <button class="btn sm ghost danger noprint" data-a="plan-gdel" data-id="${g.id}" aria-label="حذف الهدف">✕</button></div>
           ${subs.map(x => `<div class="prow sub${x.done ? ' on' : ''}"><button class="tick${x.done ? ' on' : ''}" data-a="plan-gtick" data-g="${g.id}" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button><span class="px">${esc(x.title)}</span>
             <button class="btn sm ghost danger noprint" data-a="plan-gstep-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">✕</button></div>`).join('')}
+          ${kidsOf(g.id).map(k => `<div class="prow sub"><span class="px small">↳ ${esc(k.title)} <span class="muted">${k.m ? '· شهر ' + E.ar(k.m) : ''}${k.w ? ' · أسبوع ' + fmtDate(k.w) : ''}</span></span></div>`).join('')}
           <form class="pform sub noprint" data-form="plan-sub" data-g="${g.id}"><label class="f"><input type="text" name="title" placeholder="＋ هدف صغير" required></label><button class="btn sm">＋</button></form>
         </div>`; }).join(''); }).join('') : '<div class="muted small" style="margin-top:6px">مفيش أهداف في «هذا الشهر». حوّل هدف من الأرشيف أو اكتب واحد فوق.</div>'}
       <div class="noprint" style="margin-top:14px">
@@ -5852,7 +5854,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   }
   // 2 Jan (user): خطة السنة — السنة/الربع/الشهر على الهدف نفسه (حقول اختيارية)، ومفيش مخزن جديد للأهداف.
   // 2 Jan (user): إضافة الهدف بقت سلسلة: اسم → مجال (وفيه «أخرى») → ربع. ومفيش حقول فوق القائمة.
-  const allFiles = () => E.FILES.concat(S.customFiles || []);
+  const OTHER_FILE = { id: 'other', name: 'أخرى', areas: [], color: '#6b7280' };
+  const allFiles = () => E.FILES.concat([OTHER_FILE]);
   const dashFile2 = id => allFiles().find(f => f.id === id) || { name: '', areas: [], color: 'var(--line2)' };
   function addChildGoal(parentId, patch) {
     const p = (S.bigGoals || []).find(g => g.id === parentId); if (!p) return null;
@@ -5868,23 +5871,23 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       m.querySelector('#gw-n').onclick = () => { const v = (m.querySelector('#gw-t').value || '').trim(); if (!v) return toast('اكتب اسم الهدف'); st.title = v; step2(m); }; };
     const step2 = m => { shell(m).innerHTML = `<h2>هدف جديد</h2><div class="small muted">٢ من ٣ · المجال</div>
       <div style="display:grid;gap:6px;margin-top:8px">${allFiles().map(f => `<button class="btn ${st.file === f.id ? 'primary' : ''}" data-f="${f.id}">${esc(f.name)}</button>`).join('')}
-      <button class="btn ghost" id="gw-other">＋ مجال تاني</button></div>
+      <button class="btn ghost" id="gw-other">أخرى — أي حاجة مش في الستة</button></div>
       <div class="row" style="margin-top:12px"><button class="btn ghost" id="gw-b">رجوع</button></div>`;
       m.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { st.file = b.dataset.f; step3(m); });
-      m.querySelector('#gw-other').onclick = () => { const nm = (prompt('اسم المجال الجديد؟') || '').trim(); if (!nm) return; S.customFiles = S.customFiles || []; const f = { id: 'cf' + Date.now().toString(36), name: nm, areas: [], color: '#6b7280' }; S.customFiles.push(f); save(); st.file = f.id; step3(m); };
+      m.querySelector('#gw-other').onclick = () => { st.file = OTHER_FILE.id; step3(m); };
       m.querySelector('#gw-b').onclick = () => step1(m); };
     const step3 = m => { shell(m).innerHTML = `<h2>هدف جديد</h2><div class="small muted">٣ من ٣ · الربع</div>
       <div style="display:grid;gap:6px;margin-top:8px">${[1, 2, 3, 4].map(n => `<button class="btn" data-q="${n}">الربع ${['الأول','الثاني','الثالث','الرابع'][n - 1]} · ${PLAN_QNAMES[n - 1]}</button>`).join('')}
-      <button class="btn ghost" data-q="">من غير ربع دلوقتي</button></div>
+      <button class="btn ghost" data-q="">الربع الحالي (افتراضي)</button></div>
       <div class="row" style="margin-top:12px"><button class="btn ghost" id="gw-b2">رجوع</button></div>`;
       m.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { st.q = b.dataset.q ? +b.dataset.q : null; goalWizardSave(st); });
       m.querySelector('#gw-b2').onclick = () => step2(m); };
     modal('', m => step1(m));
   }
   function goalWizardSave(st) {
-    const g = { id: E.uid('g'), file: st.file, title: st.title, status: 'month', perWeek: 1, minutes: 60, days: null, energy: 'med', priority: 2, note: '', steps: [], year: planYear(), q: st.q || null };
+    const g = { id: E.uid('g'), file: st.file, title: st.title, status: 'month', perWeek: 1, minutes: 60, days: null, energy: 'med', priority: 2, note: '', steps: [], year: planYear(), q: st.q || quarterOf(today()) };
     S.bigGoals.push(g); E.syncGoalTasks(S); save(); closeModal(); render();
-    toast('اتضاف' + (st.q ? ' في الربع ' + E.ar(st.q) : ''));
+    toast('اتضاف في الربع ' + E.ar(st.q || quarterOf(today())) + ' — تقدر تنقله من الخطة الربعية');
   }
   function childGoalDialog(parentId, mode) {
     const p = (S.bigGoals || []).find(g => g.id === parentId); if (!p) return;
@@ -5938,8 +5941,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const y = +(qp && qp.get && qp.get('y')) || planYear(), curM = +today().slice(5, 7);
     const showM = +(qp && qp.get && qp.get('m')) || curM;
     const live = (S.bigGoals || []).filter(g => g.status !== 'archive' && inYear(g, y));
-    const inM = live.filter(g => g.m && +g.m === showM);
-    const loose = live.filter(g => !g.m);
+    const inM = live.filter(g => g.m && +g.m === showM && !g.w);
+    const loose = live.filter(g => !g.m && !g.w);
     const doneIn = g => { const st = g.steps || []; return { n: st.filter(x => x.done).length, t: st.length }; };
     const row = g => { const d = doneIn(g), f = dashFile(g.file), pj = (S.sciProjects || []).filter(p => p.goalId === g.id);
       return `<li><span class="tag" style="border-color:${f.color};color:${f.color}">${esc(f.name)}</span><span style="flex:1">${esc(g.title)}${pj.length ? ` <span class="small muted">· ${E.ar(pj.length)} مشروع</span>` : ''}</span>
@@ -5984,7 +5987,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
   }
   function planDash() {
     const d = dashData(), rg = E.periodRange('week', d.d0), ws = rg[0], we = rg[1];
-    const top = d.live.filter(g => !g.builtIn).sort((a, b) => (a.priority || 2) - (b.priority || 2) || (b.steps || []).length - (a.steps || []).length).slice(0, 6);
+    const top = d.live.filter(g => !g.builtIn && !g.parentId).sort((a, b) => (a.priority || 2) - (b.priority || 2) || (b.steps || []).length - (a.steps || []).length).slice(0, 6);
     const weekMins = f => d.logs.filter(l => l.date >= ws && l.date <= we && dashFile(f).areas.includes(l.area)).reduce((a, l) => a + (+l.minutes || 0), 0);
     const goals = `<div class="card"><h2>أهم الأهداف الحالية<span class="sp"></span><a class="small noprint" href="#goals2">كل الأهداف</a></h2>
       ${top.length ? `<ul class="list">${top.map(g => { const st = g.steps || [], dn = st.filter(x => x.done).length, wk = goalWeekStats(g), f = dashFile(g.file);
@@ -6437,7 +6440,10 @@ ${onceCard}
   V.file = (q) => {
     const f = E.FILES.find(x => x.id === q.get('f')) || E.FILES[0];
     const gs = (S.bigGoals || []).filter(g => g.file === f.id);
-    const goalsCard = f.id === 'knowledge' ? '' : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}</span></li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
+    const goalsCard = f.id === 'knowledge' ? '' : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span style="flex:1">${esc(g.title)}${g.parentId ? ' <span class="small muted">· فرعي</span>' : ''}</span>
+      <select data-a="g-edit" data-id="${g.id}" data-f="q" aria-label="الربع" title="الربع">${[1, 2, 3, 4].map(n => `<option value="${n}" ${+g.q === n ? 'selected' : ''}>ر${E.ar(n)}</option>`).join('')}<option value="" ${g.q ? '' : 'selected'}>—</option></select>
+      <select data-a="g-edit" data-id="${g.id}" data-f="m" aria-label="الشهر" title="الشهر">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `<option value="${n}" ${+g.m === n ? 'selected' : ''}>${E.ar(n)}</option>`).join('')}<option value="" ${g.m ? '' : 'selected'}>—</option></select>
+      <select data-a="g-edit" data-id="${g.id}" data-f="kind" aria-label="النوع" title="النوع"><option value="" ${g.kind ? '' : 'selected'}>—</option><option value="main" ${g.kind === 'main' ? 'selected' : ''}>رئيسي</option><option value="support" ${g.kind === 'support' ? 'selected' : ''}>مساند</option></select></li>`).join('') || '<li class="empty">لا أهداف بعد.</li>'}</ul></div>`;
     let extra = '';
     if (f.id === 'worship') extra = wardEval() + `<div class="card"><button class="btn" data-a="wird-new">＋ أضيف حاجة</button></div>`;
     if (f.id === 'knowledge') extra = V.knowledge();
@@ -8110,7 +8116,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010213';
+    const BUILD = '2027010214';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
