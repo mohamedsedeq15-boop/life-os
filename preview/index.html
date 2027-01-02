@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010210</title>
+<title>Life OS · معاينة 2027010211</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1276,7 +1276,7 @@ body.is-preview .top{top:var(--prev-h,0px)}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010210';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010211';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -5658,13 +5658,15 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         <label class="f"><span>هدف كبير</span><input type="text" name="title" placeholder="مثال: أخلّص الرسالة" required></label>
         <div class="pin"><label class="f"><span>المجال</span><select name="file">${E.FILES.map(f => `<option value="${f.id}">${f.name}</option>`).join('')}</select></label><button class="btn primary">＋ أضف هدف</button></div>
       </form>
-      ${G.length ? G.map(g => { const subs = g.steps || [], dn = subs.filter(x => x.done).length;
+      ${G.length ? [['main', 'أهداف رئيسية'], ['support', 'أهداف مساندة'], ['', 'من غير تصنيف']].map(([k, lbl]) => {
+        const sub = G.filter(g => (g.kind || '') === k); if (!sub.length) return '';
+        return `<div class="small muted" style="margin:10px 0 4px"><b>${lbl}</b> · ${E.ar(sub.length)}</div>` + sub.map(g => { const subs = g.steps || [], dn = subs.filter(x => x.done).length;
         return `<div class="pgoal"><div class="pg-h"><b>${esc(g.title)}</b>${subs.length ? `<span class="tag">${E.ar(dn)}/${E.ar(subs.length)}</span>` : ''}
           <button class="btn sm ghost danger noprint" data-a="plan-gdel" data-id="${g.id}" aria-label="حذف الهدف">✕</button></div>
           ${subs.map(x => `<div class="prow sub${x.done ? ' on' : ''}"><button class="tick${x.done ? ' on' : ''}" data-a="plan-gtick" data-g="${g.id}" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button><span class="px">${esc(x.title)}</span>
             <button class="btn sm ghost danger noprint" data-a="plan-gstep-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">✕</button></div>`).join('')}
           <form class="pform sub noprint" data-form="plan-sub" data-g="${g.id}"><label class="f"><input type="text" name="title" placeholder="＋ هدف صغير" required></label><button class="btn sm">＋</button></form>
-        </div>`; }).join('') : '<div class="muted small" style="margin-top:6px">مفيش أهداف في «هذا الشهر». حوّل هدف من الأرشيف أو اكتب واحد فوق.</div>'}
+        </div>`; }).join(''); }).join('') : '<div class="muted small" style="margin-top:6px">مفيش أهداف في «هذا الشهر». حوّل هدف من الأرشيف أو اكتب واحد فوق.</div>'}
       <div class="noprint" style="margin-top:14px">
         ${arch.length ? `<form class="pform sub" data-form="plan-promote"><label class="f"><select name="id">${arch.map(g => `<option value="${g.id}">${esc(g.title)}</option>`).join('')}</select></label><button class="btn sm">حوّله للشهر</button></form>` : ''}
         <details class="ppaste"><summary>لصق قائمة أهداف</summary>
@@ -5722,7 +5724,19 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         ${todos.length ? `<ul class="list">${todos.map(x => `<li><span style="flex:1">${esc(x.t.title)}</span>${x.from ? `<span class="tag warn">من ${fmtDate(x.from)}</span>` : ''}</li>`).join('')}</ul><div class="small muted noprint" style="margin-top:6px"><a href="#today">التنفيذ من صفحة اليوم</a></div>`
           : '<div class="muted small">مفيش مهام مفتوحة النهارده.</div>'}
       </div>
-    </div>`;
+    </div>` + `<div style="margin-top:14px">${reviewBox(prioW(ws), 'مراجعة الأسبوع', 'إيه اللي خلص، إيه اللي اتأجل، وإيه اللي تحب تغيّره الأسبوع الجاي.')}</div>`;
+  }
+  function planPeriods() {
+    const R = S.reviews || {};
+    const keys = Object.keys(R).sort().reverse();
+    const label = k => {
+      const p = String(k).split(':');
+      if (p[0] === 'Q') return `الربع ${E.ar(p[2])} · ${E.ar(p[1])}`;
+      if (p[0] === 'M') return `شهر ${E.ar(p[2])} · ${E.ar(p[1])}`;
+      return `أسبوع ${fmtDate(p[1])} · ${E.ar(p[1].slice(0, 4))}`;
+    };
+    return `<div class="card" style="margin-top:14px"><h2>ملاحظات الفترات <span class="tag">${E.ar(keys.length)}</span></h2>
+      ${keys.length ? `<ul class="list">${keys.map(k => `<li style="align-items:flex-start"><div style="flex:1"><b class="small">${label(k)}</b><div class="small muted" style="white-space:pre-wrap">${esc((R[k] || {}).note || '')}</div></div></li>`).join('')}</ul>` : '<div class="small muted">مفيش مراجعات محفوظة لسه — بتتحفظ لما تكتب مراجعة الربع أو الشهر أو الأسبوع.</div>'}</div>`;
   }
   function goalYearKey(g) { return g.year ? String(g.year) : 'بدون سنة'; }
   function planArchive() {
@@ -5745,7 +5759,8 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
           <button class="btn sm ghost" data-a="g-unarch" data-id="${g.id}">رجّعه للشهر</button></li>`).join('') || '<li class="empty">مفيش حاجة هنا.</li>'}</ul></div>`;
     };
     return `<div class="card"><div class="small">الأرشيف بيحفظ الهدف بحالته وسجله وخطواته. «رجّعه للشهر» بيدخّله جدولك تاني، ومفيش أي بيانات بتتحذف. التفاصيل الكاملة في <a href="#goals2">محرر الأهداف</a>.</div></div>`
-      + (keys.length ? keys.map(yearCard).join('') : '<div class="card" style="margin-top:14px"><div class="small muted">مفيش أهداف في الأرشيف.</div></div>');
+      + (keys.length ? keys.map(yearCard).join('') : '<div class="card" style="margin-top:14px"><div class="small muted">مفيش أهداف في الأرشيف.</div></div>')
+      + planPeriods();
   }
   function planArchiveOld() {
     return `<div class="card" style="margin-bottom:14px"><div class="small">الأرشيف بيحفظ كل هدف بحالته وسجله. الهدف اللي بترجّعه لـ«هذا الشهر» بيدخل جدولك تاني، ومفيش أي بيانات بتتحذف.</div></div>` + V.goals2(new URLSearchParams('a=1'));
@@ -8034,7 +8049,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010210';
+    const BUILD = '2027010211';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
