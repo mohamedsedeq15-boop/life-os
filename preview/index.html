@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 20270102-2</title>
+<title>Life OS · معاينة 20270102-3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1146,6 +1146,7 @@ a.qm-tag{text-decoration:none}
 /* 29 Dec (user): قسم «الخطة» — سبوراته التلاتة + ورقة الأسبوع */
 .st-name{flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit;padding:2px 0;border-bottom:1px dashed transparent}
 .st-name:focus{outline:0;border-bottom-color:var(--accent)}
+.prev-bar{position:sticky;top:0;z-index:300;background:#7a4a00;color:#fff;font-size:12.5px;font-weight:600;padding:6px 10px;text-align:center;letter-spacing:.2px}
 .pseg{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
 .pseg .pb{flex:none;text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--ink2);background:var(--panel);white-space:nowrap}
 .pseg .pb.on{background:var(--accent);border-color:transparent;color:var(--accent-ink);font-weight:600}
@@ -1260,7 +1261,7 @@ a.qm-tag{text-decoration:none}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '20270102-2';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '20270102-3';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -4221,6 +4222,10 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
 (function () {
   'use strict';
   const E = window.LifeOS, SNAP = window.LIFEOS_SNAPSHOT;
+  // 2 Jan (user): نسخة المعاينة ليها تخزين منفصل تمامًا؛ البناء بيقلب العلم ده لـtrue في preview/ بس.
+  const PREVIEW = true;
+  const LS_STATE = PREVIEW ? 'lifeos_preview_v1' : 'lifeos-state';
+  const IDB_NAME = PREVIEW ? 'lifeos-preview' : 'lifeos';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const H = E.hm, D = E.fmtDur;
@@ -4237,7 +4242,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     mode: 'local', server: null, idb: null, saving: null, lastSaved: null, error: null,
     async open() {
       try {
-        this.idb = await new Promise((res, rej) => { const r = indexedDB.open('lifeos', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+        this.idb = await new Promise((res, rej) => { const r = indexedDB.open(IDB_NAME, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
       } catch (e) { this.idb = null; }
       if (/^https?:$/.test(location.protocol)) {
         try { const r = await fetch('api/status', { cache: 'no-store' }); if (r.ok) { this.server = await r.json(); this.mode = 'server'; } } catch (e) { /* standalone */ }
@@ -4246,7 +4251,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     async loadLocal() {
       let v = null, ls = null;
       if (this.idb) v = await new Promise(res => { const tx = this.idb.transaction('kv').objectStore('kv').get('state'); tx.onsuccess = () => res(tx.result); tx.onerror = () => res(null); });
-      try { const t = localStorage.getItem('lifeos-state'); ls = t ? JSON.parse(t) : null; } catch (e) { ls = null; }
+      try { const t = localStorage.getItem(LS_STATE); ls = t ? JSON.parse(t) : null; } catch (e) { ls = null; }
       if (v && ls) return (ls.savedAt || '') > (v.savedAt || '') ? ls : v;
       return v || ls;
     },
@@ -4266,9 +4271,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       const json = JSON.stringify(state);
       try {
         if (this.idb) await new Promise((res, rej) => { const tx = this.idb.transaction('kv', 'readwrite'); tx.objectStore('kv').put(JSON.parse(json), 'state'); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
-        else localStorage.setItem('lifeos-state', json);
+        else localStorage.setItem(LS_STATE, json);
         this.error = null;
-      } catch (e) { try { localStorage.setItem('lifeos-state', json); } catch (e2) { this.error = 'تعذر الحفظ المحلي: ' + e2.message; } }
+      } catch (e) { try { localStorage.setItem(LS_STATE, json); } catch (e2) { this.error = 'تعذر الحفظ المحلي: ' + e2.message; } }
       if (this.mode === 'server') {
         try { const r = await fetch('api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: json }); if (!r.ok) throw new Error(r.status); } catch (e) { this.error = 'تعذر الحفظ على الخادم؛ البيانات محفوظة محليًا'; }
       }
@@ -6851,12 +6856,13 @@ ${onceCard}
   };
 
   // ------------------------------------------------------------- live Google Calendar read (browser-only OAuth, read-only scope; no secrets in code)
-  const GCID = () => (S.settings.googleClientId || window.LIFEOS_GCID || '').trim();
+  const GCID = () => PREVIEW ? '' : (S.settings.googleClientId || window.LIFEOS_GCID || '').trim();
   // Redirect (implicit) flow: works inside an installed home-screen app where popups are blocked.
   const REDIRECT = () => /github\.io$/.test(location.hostname) ? location.origin + '/life-os/' : location.origin + location.pathname; // must equal the URI registered at Google
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function getToken(silent) {
+    if (PREVIEW) return Promise.resolve(null);
     const t = lsGet('lifeos-gtoken'); if (t && t.exp > Date.now() + 60000) return Promise.resolve(t.t);
     const st = Math.random().toString(36).slice(2); lsSet('lifeos-gstate', st);
     const u = 'https://accounts.google.com/o/oauth2/v2/auth?response_type=token&include_granted_scopes=true'
@@ -6878,6 +6884,7 @@ ${onceCard}
   // ------------------------------------------------------------- automatic backup to the user's own Google Drive (drive.file: only files this app made; free)
   const tokenNow = () => { const t = lsGet('lifeos-gtoken'); return t && t.exp > Date.now() + 60000 ? t.t : null; };
   async function driveBackup(tok, quiet) {
+    if (PREVIEW) return; // المعاينة مابتكتبش على درايف خالص
     const H2 = { Authorization: 'Bearer ' + tok }, api = 'https://www.googleapis.com/drive/v3/files';
     const q = async query => { const r = await fetch(api + '?fields=files(id,name)&q=' + encodeURIComponent(query), { headers: H2 }); if (!r.ok) throw new Error(await r.text()); return (await r.json()).files || []; };
     try {
@@ -6914,6 +6921,7 @@ ${onceCard}
     getToken(true); return true;
   }
   async function syncCalendarLive(quiet) {
+    if (PREVIEW) return; // المعاينة مابتلمسش جوجل
     if (!GCID()) { toast('محتاج مفتاح الربط من جوجل الأول (الإعدادات)'); location.hash = 'settings'; return; }
     const from = E.addDays(today(), -1), to = E.addDays(today(), 60);
     try {
@@ -7852,7 +7860,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '20270102-2';
+    const BUILD = '20270102-3';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
@@ -7876,7 +7884,22 @@ ${onceCard}
         const y = scrollY; f.classList.toggle('fab-hide', y > 140 && y > y0); y0 = y;
       }, { passive: true });
     }
+    if (PREVIEW) {
+      try { document.body.insertAdjacentHTML('afterbegin', '<div class="prev-bar">معاينة — شغالة على نسخة من بياناتك، والنسخة الحية ما اتلمستش</div>'); } catch (e) { }
+    }
     await Store.open();
+    if (PREVIEW && !(await Store.loadLocal())) { // أول مرة: ننسخ حالة النسخة الحية نسخة كاملة، مش ربط
+      try {
+        const live = await (async () => {
+          let v = null;
+          try { v = await new Promise(res => { const r = indexedDB.open('lifeos', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('state'); g.onsuccess = () => res(g.result || null); g.onerror = () => res(null); }; r.onerror = () => res(null); }); } catch (e) { v = null; }
+          let l = null; try { const t = localStorage.getItem('lifeos-state'); l = t ? JSON.parse(t) : null; } catch (e) { l = null; }
+          if (v && l) return (l.savedAt || '') > (v.savedAt || '') ? l : v;
+          return v || l;
+        })();
+        if (live) await Store.flush(JSON.parse(JSON.stringify(live)));
+      } catch (e) { }
+    }
     const gBack = DEMO ? null : takeGoogleReturn();
     S = E.bootstrap(DEMO ? demoDataset() : await Store.load(), SNAP);
     if (DEMO) { try { document.body.classList.add('is-demo'); } catch (e) { } }
@@ -7900,7 +7923,7 @@ ${onceCard}
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => { }); });
       }).catch(() => { });
     } // installed copy works offline
-    window.addEventListener('pagehide', () => { try { S.savedAt = new Date().toISOString(); localStorage.setItem('lifeos-state', JSON.stringify(S)); } catch (e) { } });
+    window.addEventListener('pagehide', () => { try { S.savedAt = new Date().toISOString(); localStorage.setItem(LS_STATE, JSON.stringify(S)); } catch (e) { } });
     window.__lifeos = { get state() { return S; }, E, Store, render, save, modal, closeModal, toast, today, tokenNow, getToken, wirdWhen };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
