@@ -621,6 +621,8 @@ body{
 .zcard.over{border-top-color:var(--ok);--zc:var(--ok)}
 .zring{--p:0;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--zc) calc(var(--p)*1%),var(--panel2) 0);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px var(--line)}
 .zring>span{width:74px;height:74px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:800;font-size:17px;color:var(--zc);font-variant-numeric:tabular-nums}
+.zring>span.lg{font-size:12.5px}
+.zring>span.xl{font-size:9.5px}
 .zb{flex:1;min-width:0;font-size:12.5px;color:var(--ink2)}
 .zb .zt{font-weight:700;color:var(--ink);font-size:13.5px;margin-bottom:4px}
 .zb .zr{display:flex;justify-content:space-between;gap:10px;margin-top:3px}
@@ -1254,7 +1256,7 @@ a.qm-tag{text-decoration:none}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '202701020755';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '202701020810';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -5975,6 +5977,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const g = +P.g21 || 0, nisab = NISAB_G21 * g, over = g > 0 && net >= nisab, zakat = over ? net * 0.025 : 0;
     const pct = g > 0 ? Math.max(0, net / nisab * 100) : 0, shown = Math.min(100, Math.round(pct)), rest = nisab - net;
     const pctTxt = E.ar(Math.max(0, Math.round(pct)));
+    const pctCls = pct >= 1000 ? ' xl' : pct >= 100 ? ' lg' : ''; // 2 Jan: رقم النسبة يتصغّر لما يعدّي ٣ خانات عشان مايتقطعش جوه الدايرة
     const hs = accHawlState(over, g);
     const hawl = hs.none
       ? (hs.note ? `<div class="small muted" style="margin-top:6px">جه الحول ${fmtDate(hs.note.at)} وانت تحت النصاب — مفيش زكاة، والعداد رجع من الأول</div>` : '')
@@ -5988,7 +5991,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       : over ? `<div class="zpass">${hs.done ? 'حال الحول — الزكاة واجبة: ٢.٥٪ = ' + accMoney(zakat) : 'عدّيت النصاب — والزكاة تجب بعد مرور الحول: ٢.٥٪ = ' + accMoney(zakat)}</div>`
         : `<div class="zr"><span>باقي للوصول للنصاب</span><b>${accMoney(rest > 0 ? rest : 0)}</b></div>`;
     return `<div class="card zcard${over ? ' over' : ''}" id="acc-zakat">
-      <div class="zring" style="--p:${shown}"><span>${pctTxt}٪</span></div>
+      <div class="zring" style="--p:${shown}"><span class="${pctCls}">${pctTxt}٪</span></div>
       <div class="zb">
         <div class="zt">نصاب الزكاة${over ? ' — عدّيته' : ''}</div>
         <div class="zr"><span>الصافي اللي ليّا</span><b>${accMoney(net)}</b></div>
@@ -7784,7 +7787,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '202701020755';
+    const BUILD = '202701020810';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
