@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010233</title>
+<title>Life OS · معاينة 2027010234</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1512,6 +1512,17 @@ textarea{height:auto;padding:8px 10px;line-height:1.6}
   .list li{min-height:40px}
   .es{padding:14px 6px 10px}
 }
+
+/* --- P10b: one border on all four sides, no single-edge bar (parent: «حد مش شريط») --- */
+.dtile{--dc:var(--line2);border:1.5px solid color-mix(in srgb,var(--dc) 45%,var(--line))!important;border-radius:11px}
+.pj{border-inline-start-width:1.5px!important;border-inline-start-color:color-mix(in srgb,var(--pc) 52%,var(--line))!important}
+.pj.is-paused{border-inline-start-width:1.5px!important}
+@media (prefers-color-scheme: dark){
+  .dtile{border-color:color-mix(in srgb,var(--dc) 24%,var(--line))!important}
+  .pj{border-inline-start-color:color-mix(in srgb,var(--pc) 30%,var(--line))!important}
+}
+:root[data-theme="dark"] .dtile{border-color:color-mix(in srgb,var(--dc) 24%,var(--line))!important}
+:root[data-theme="dark"] .pj{border-inline-start-color:color-mix(in srgb,var(--pc) 30%,var(--line))!important}
 </style>
 </head>
 <body>
@@ -1533,7 +1544,7 @@ textarea{height:auto;padding:8px 10px;line-height:1.6}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010233';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010234';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -6423,7 +6434,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
     const next = `<div class="card"><h2>أهم الخطوات القادمة</h2>${d.openSteps.length ? `<ul class="list">${d.openSteps.slice(0, 6).map(x => `<li><span style="flex:1">${esc(x.t)}</span><span class="small muted">${esc(x.src)}</span></li>`).join('')}</ul>` : '<div class="small muted">مفيش خطوات مفتوحة.</div>'}</div>`;
     const domains = `<div class="card"><h2>المجالات الستة</h2><div class="grid g3">${DASH_DOMAINS.map(([name, files]) => {
       const gs = liveGoals().filter(g => files.includes(g.file)), pj = d.pjs.filter(p => files.includes((dashGoalOf(p) || {}).file));
-      return `<div class="dtile" style="border-inline-start:4px solid ${dashFile(files[0]).color}"><div><b>${name}</b></div><div class="small muted">${(() => { const devN = gs.filter(devGoal).length, bizN = gs.length - devN; if (!devN && bizN) return `${E.ar(bizN)} أهداف في ملفها — مش في تبويب الأهداف`; return `${E.ar(devN)} هدف · ${E.ar(pj.length)} مشروع`; })()}</div><div class="small muted">${(() => { const gl = gs, st = gl.reduce((a, g) => a + (g.steps || []).length, 0), dn = gl.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0); return st ? `${E.ar(dn)} من ${E.ar(st)} خطوة` : 'مفيش خطوات مسجلة'; })()}</div></div>`; }).join('')}</div></div>`;
+      return `<div class="dtile" style="--dc:${dashFile(files[0]).color}"><div><b>${name}</b></div><div class="small muted">${(() => { const devN = gs.filter(devGoal).length, bizN = gs.length - devN; if (!devN && bizN) return `${E.ar(bizN)} أهداف في ملفها — مش في تبويب الأهداف`; return `${E.ar(devN)} هدف · ${E.ar(pj.length)} مشروع`; })()}</div><div class="small muted">${(() => { const gl = gs, st = gl.reduce((a, g) => a + (g.steps || []).length, 0), dn = gl.reduce((a, g) => a + (g.steps || []).filter(x => x.done).length, 0); return st ? `${E.ar(dn)} من ${E.ar(st)} خطوة` : 'مفيش خطوات مسجلة'; })()}</div></div>`; }).join('')}</div></div>`;
     const pjs = `<div class="card"><h2>المشروعات<span class="sp"></span><a class="small noprint" href="#file?f=projects">التفاصيل</a></h2>
       ${d.pjs.length ? d.pjs.slice().sort((a, b) => (a.status === 'active' ? 0 : 1) - (b.status === 'active' ? 0 : 1)).slice(0, 4).map(p => { const pg = E.projProgress(p), g = dashGoalOf(p), f = g ? dashFile(g.file) : dashFile('');
         return `<div class="pgoal"><div class="pg-h"><span class="tag" style="border-color:${f.color};color:${f.color}">${esc(f.name)}</span><b style="flex:1">${esc(p.title)}</b><span class="small muted">${DASH_PJ[p.status] || p.status}</span></div>
@@ -8583,7 +8594,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010233';
+    const BUILD = '2027010234';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
