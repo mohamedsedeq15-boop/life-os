@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010232</title>
+<title>Life OS · معاينة 2027010233</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1348,6 +1348,21 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 .sq-pct,.sq-pct *{background:var(--panel2)!important;border-color:var(--line2)!important;color:var(--ink2)!important}
 
 
+
+/* --- P10: each card's border carries its domain colour, 1.5px, quiet in dark --- */
+.card[data-s]{border-color:color-mix(in srgb,var(--sc) 30%,var(--line));border-width:1.5px}
+.pj{border:1.5px solid color-mix(in srgb,var(--pc) 52%,var(--line))!important;border-inline-start-width:3px!important;border-inline-start-color:var(--pc)!important}
+.pgoal{--fc:var(--line2);border:1.5px solid color-mix(in srgb,var(--fc) 45%,var(--line));border-radius:11px;padding:9px 11px;margin-bottom:8px;background:var(--panel)}
+.grow{--fc:var(--line2);border:1.5px solid color-mix(in srgb,var(--fc) 45%,var(--line));border-radius:11px;padding:8px 10px;margin-bottom:8px}
+.list li.grow{border-bottom:1.5px solid color-mix(in srgb,var(--fc) 45%,var(--line))}
+@media (prefers-color-scheme: dark){
+  .card[data-s]{border-color:color-mix(in srgb,var(--sc) 26%,var(--line))}
+  .pj{border-color:color-mix(in srgb,var(--pc) 30%,var(--line))!important}
+  .pgoal,.grow,.list li.grow{border-color:color-mix(in srgb,var(--fc) 22%,var(--line))}
+}
+:root[data-theme="dark"] .card[data-s]{border-color:color-mix(in srgb,var(--sc) 26%,var(--line))}
+:root[data-theme="dark"] .pj{border-color:color-mix(in srgb,var(--pc) 30%,var(--line))!important}
+:root[data-theme="dark"] .pgoal,:root[data-theme="dark"] .grow,:root[data-theme="dark"] .list li.grow{border-color:color-mix(in srgb,var(--fc) 22%,var(--line))}
 /* --- P9: Quran full page — no overlap, clear stage blocks --- */
 .qp-row{display:block;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:10px;border-top:1px solid var(--line)}
 .qp-main{width:100%;min-width:0}
@@ -1518,7 +1533,7 @@ textarea{height:auto;padding:8px 10px;line-height:1.6}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010232';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010233';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -6042,7 +6057,7 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
         const sub = G.filter(g => (g.kind || '') === k); if (!sub.length) return '';
         return `<div class="small muted" style="margin:10px 0 4px"><b>${lbl}</b> · ${E.ar(sub.length)}</div>` + sub.map(g => { const subs = g.steps || [], dn = subs.filter(x => x.done).length;
         const fc = fileColor(g.file);
-        return `<div class="pgoal"><div class="pg-h"><span class="ftag" style="border-color:${fc};color:${fc}">${esc((allFiles().find(f => f.id === g.file) || {}).name || '')}</span><b style="flex:1">${esc(g.title)}</b>${subs.length ? `<span class="tag">${E.ar(dn)}/${E.ar(subs.length)}</span>` : ''}
+        return `<div class="pgoal" style="--fc:${fc};border-color:color-mix(in srgb,${fc} 45%,var(--line))"><div class="pg-h"><span class="ftag" style="border-color:${fc};color:${fc}">${esc((allFiles().find(f => f.id === g.file) || {}).name || '')}</span><b style="flex:1">${esc(g.title)}</b>${subs.length ? `<span class="tag">${E.ar(dn)}/${E.ar(subs.length)}</span>` : ''}
           <button class="kdel noprint" data-a="plan-gdel" data-id="${g.id}" aria-label="حذف الهدف">${ic('x')}</button></div>
           ${subs.map(x => `<div class="prow sub${x.done ? ' on' : ''}"><button class="tick${x.done ? ' on' : ''}" data-a="plan-gtick" data-g="${g.id}" data-id="${x.id}" aria-label="تم">${x.done ? '✓' : ''}</button><span class="px">${esc(x.title)}</span>
             <button class="kdel noprint" data-a="plan-gstep-del" data-g="${g.id}" data-id="${x.id}" aria-label="حذف">${ic('x')}</button></div>`).join('')}
@@ -6856,7 +6871,7 @@ ${onceCard}
   V.file = (q) => {
     const f = E.FILES.find(x => x.id === q.get('f')) || E.FILES[0];
     const gs = (S.bigGoals || []).filter(g => g.file === f.id && goalTypeOf(g) === 'goal');
-    const goalsCard = f.id === 'knowledge' ? '' : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li class="grow"><div class="gname"><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}${g.parentId ? ' <span class="small muted">· فرعي</span>' : ''}${(g.steps || []).length ? ` <span class="small muted">· ${E.ar((g.steps || []).filter(x => x.done).length)} من ${E.ar((g.steps || []).length)}</span>` : ' <span class="tag warn">محتاج خطوات</span>'}</span></div><div class="gmeta">
+    const goalsCard = f.id === 'knowledge' ? '' : `<div class="card"><h2>الأهداف<span class="sp"></span><a class="small" href="#goals2">تعديل</a></h2><ul class="list">${gs.map(g => `<li class="grow" style="--fc:${f.color};border-color:color-mix(in srgb,${f.color} 45%,var(--line))"><div class="gname"><span class="tag ${g.status === 'month' ? 'hard' : ''}">${E.GOAL_STATUS[g.status]}</span><span>${esc(g.title)}${g.parentId ? ' <span class="small muted">· فرعي</span>' : ''}${(g.steps || []).length ? ` <span class="small muted">· ${E.ar((g.steps || []).filter(x => x.done).length)} من ${E.ar((g.steps || []).length)}</span>` : ' <span class="tag warn">محتاج خطوات</span>'}</span></div><div class="gmeta">
       <label class="gsel"><span>الربع</span><select data-a="g-edit" data-id="${g.id}" data-f="q" aria-label="الربع">${[1, 2, 3, 4].map(n => `<option value="${n}" ${+g.q === n ? 'selected' : ''}>ر${E.ar(n)}</option>`).join('')}<option value="" ${g.q ? '' : 'selected'}>—</option></select></label>
       <label class="gsel"><span>الشهر</span><select data-a="g-edit" data-id="${g.id}" data-f="m" aria-label="الشهر">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `<option value="${n}" ${+g.m === n ? 'selected' : ''}>${E.ar(n)}</option>`).join('')}<option value="" ${g.m ? '' : 'selected'}>—</option></select></label>
       <label class="gsel"><span>النوع</span><select data-a="g-edit" data-id="${g.id}" data-f="kind" aria-label="النوع"><option value="" ${g.kind ? '' : 'selected'}>—</option><option value="main" ${g.kind === 'main' ? 'selected' : ''}>رئيسي</option><option value="support" ${g.kind === 'support' ? 'selected' : ''}>مساند</option></select></label></div></li>`).join('') || `<li>${esBox('goal', 'الملف ده لسه مفيش فيه أهداف.', '<a class="btn primary" href="#goals2">افتح الأهداف</a>')}</li>`}</ul></div>`;
@@ -8568,7 +8583,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010232';
+    const BUILD = '2027010233';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
