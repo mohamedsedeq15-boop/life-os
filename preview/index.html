@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2e6b5e">
-<title>Life OS · معاينة 2027010235</title>
+<title>Life OS · معاينة 2027010236</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Life OS — calm, quiet palette. One neutral base; each section keeps its own accent (--sc). */
@@ -1545,7 +1545,7 @@ textarea{height:auto;padding:8px 10px;line-height:1.6}
 //# sourceMappingURL=chart.umd.js.map
 </script>
 <script>
-window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010235';</script>
+window.LIFEOS_SNAPSHOT = null; window.LIFEOS_GCID = '946305917910-6s85cednrt62blj85s1qi48561s42grh.apps.googleusercontent.com'; window.LIFEOS_BUILD = '2027010236';</script>
 <script>
 /* Life OS — core engine (no DOM). Runs in the browser and in Node (tests, server).
  * Contents: time utils · prayer times · state model · sync (upsert + conflicts) ·
@@ -6367,9 +6367,9 @@ globalThis.QM_DATA = {"q":[[1,1,1,"بِسۡمِ ٱللَّهِ ٱلرَّحۡم�
       <div class="kpi">
         <div class="k"><b>${noData ? '—' : E.ar(liveCount)}</b><span>أهداف</span></div>
         <div class="k"><b>${noData ? '—' : E.ar(pjCount)}</b><span>مشروعات</span></div>
-        <div class="k"><b>${E.ar(openTasks)}</b><span>مهام مفتوحة</span></div>
-        <div class="k"><b>${pct == null ? '—' : E.ar(pct) + '٪'}</b><span>نسبة الإنجاز</span></div>
-        <div class="k"><b>${E.ar(commit)}٪</b><span>التزام الأوراد</span></div>
+        <div class="k"><b>${noData ? '—' : E.ar(openTasks)}</b><span>مهام مفتوحة</span></div>
+        <div class="k"><b>${noData || pct == null ? '—' : E.ar(pct) + '٪'}</b><span>نسبة الإنجاز</span></div>
+        <div class="k"><b>${noData ? '—' : E.ar(commit) + '٪'}</b><span>التزام الأوراد</span></div>
       </div>
       <div class="dhead-mid">
         <div class="ring ${pct == null ? 'off' : ''}" style="--p:${pct || 0}"><span>${pct == null ? '—' : E.ar(pct) + '٪'}</span></div>
@@ -8597,7 +8597,7 @@ ${onceCard}
   }
   async function boot() {
     // 14 Dec: a stale cached shell can never keep him on an old build — build id vs the one stored on the device
-    const BUILD = '2027010235';
+    const BUILD = '2027010236';
     try {
       const seen = localStorage.getItem('lifeos-build');
       const already = new URLSearchParams(location.search).get('v') === BUILD;
@@ -8631,6 +8631,8 @@ ${onceCard}
         setH(); addEventListener('resize', setH); setTimeout(setH, 400);
       } catch (e) { }
     }
+    // 2 Jan (user): أول لحظة رسم ما تعرضش أصفار كاذبة — بنرسم «بيحمّل بياناتك…» قبل ما نقرا التخزين
+    try { const v = document.querySelector('#view'); if (v) v.innerHTML = '<div class="card"><div class="small muted">بيحمّل بياناتك…</div></div>'; } catch (e) { }
     await Store.open();
     if (PREVIEW && !(await Store.loadLocal())) { // أول مرة: ننسخ حالة النسخة الحية نسخة كاملة، مش ربط
       try {
